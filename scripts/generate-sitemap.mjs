@@ -165,15 +165,25 @@ const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
 
   let blogCount = 0;
   try {
-    const { data: blogArticles, error: blogErr } = await supabase
-      .from("blog_articles")
+    const blogUrl = IS_STAGING_MODE
+      ? URL
+      : (process.env.VITE_CRM_SUPABASE_URL || process.env.CRM_SUPABASE_URL || "https://lpbdwmpglwdedqdiovqu.supabase.co");
+    const blogKey = IS_STAGING_MODE
+      ? KEY
+      : (process.env.VITE_CRM_SUPABASE_ANON_KEY || process.env.CRM_SUPABASE_ANON_KEY || "sb_publishable_utQg3elK6ABDBg2mREJRQg_cL3782kP");
+    const blogClient = createClient(blogUrl, blogKey);
+    const articlesTbl = IS_STAGING_MODE ? "blog_articles" : "public_blog_articles";
+    const catsTbl = IS_STAGING_MODE ? "blog_categories" : "public_blog_categories";
+
+    const { data: blogArticles, error: blogErr } = await blogClient
+      .from(articlesTbl)
       .select(`
         id, slug, title, subtitle, excerpt, author_name, content_body, faqs,
         featured_image_url, featured_image_alt, seo_title, meta_description,
         canonical_url, og_image_url, focus_keyword, secondary_keywords,
         reading_time_minutes, published_at, content_updated_at, noindex,
         related_location_slugs,
-        category:blog_categories(name, slug)
+        category:${catsTbl}(name, slug)
       `)
       .eq("publish_status", "published")
       .eq("noindex", false)

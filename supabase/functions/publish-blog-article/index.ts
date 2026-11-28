@@ -23,6 +23,15 @@ import { createClient } from "npm:@supabase/supabase-js@2.48.0";
 const LPBD_URL = Deno.env.get("SUPABASE_URL") || "https://lpbdwmpglwdedqdiovqu.supabase.co";
 const LPBD_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
+const BLOG_PUBLIC_TABLES_TARGET = Deno.env.get("BLOG_PUBLIC_TABLES_TARGET") || "external_hadx";
+const USE_LPBD_PUBLIC_MIRROR = BLOG_PUBLIC_TABLES_TARGET === "lpbd_public_tables";
+const TARGET_PREFIX = USE_LPBD_PUBLIC_MIRROR ? "public_blog_" : "blog_";
+const T_CATEGORIES = `${TARGET_PREFIX}categories`;
+const T_TAGS = `${TARGET_PREFIX}tags`;
+const T_ARTICLES = `${TARGET_PREFIX}articles`;
+const T_ARTICLE_TAGS = `${TARGET_PREFIX}article_tags`;
+const T_ARTICLE_IMAGES = `${TARGET_PREFIX}article_images`;
+
 const IS_STAGING_LPBD = LPBD_URL.includes("bhwoenqfxbgkbrsmahjt");
 const HADX_URL =
   Deno.env.get("HADX_SUPABASE_URL") ||
@@ -30,6 +39,15 @@ const HADX_URL =
 const HADX_SERVICE_ROLE_KEY = Deno.env.get("HADX_SERVICE_ROLE_KEY") || "";
 
 function getHadxConfigError(): string | null {
+  if (USE_LPBD_PUBLIC_MIRROR) {
+    if (IS_STAGING_LPBD) {
+      return "Staging Safety Guard: lpbd_public_tables mirror mode is disabled on staging LPBD.";
+    }
+    if (!LPBD_SERVICE_ROLE_KEY) {
+      return "Server Configuration Error: Missing SUPABASE_SERVICE_ROLE_KEY.";
+    }
+    return null;
+  }
   if (!HADX_URL) {
     return IS_STAGING_LPBD
       ? "Staging Safety Guard: Missing HADX_SUPABASE_URL on staging LPBD."
@@ -45,6 +63,15 @@ function getHadxConfigError(): string | null {
     return "Server Configuration Error: Missing HADX_SERVICE_ROLE_KEY.";
   }
   return null;
+}
+
+function createPublicTargetAdmin() {
+  if (USE_LPBD_PUBLIC_MIRROR) {
+    return lpbdAdmin;
+  }
+  return createClient(HADX_URL, HADX_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }
 
 const corsHeaders = {
@@ -179,12 +206,10 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ error: hadxConfigErr }, 500);
       }
 
-      const hadxAdmin = createClient(HADX_URL, HADX_SERVICE_ROLE_KEY, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
+      const hadxAdmin = createPublicTargetAdmin();
 
       const { error: hadxDelErr } = await hadxAdmin
-        .from("blog_articles")
+        .from(T_ARTICLES)
         .delete()
         .eq("id", article.id);
 
@@ -218,7 +243,7 @@ Deno.serve(async (req: Request) => {
 
       // Verify HADX deletion before updating LPBD status
       const { data: leftoverRow, error: verifyDelErr } = await hadxAdmin
-        .from("blog_articles")
+        .from(T_ARTICLES)
         .select("id")
         .eq("id", article.id)
         .maybeSingle();
@@ -363,9 +388,7 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: hadxConfigErr }, 500);
     }
 
-    const hadxAdmin = createClient(HADX_URL, HADX_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    const hadxAdmin = createPublicTargetAdmin();
 
     let hadxExistedBefore = false;
     let hadxArticleUpsertedThisRun = false;
@@ -382,7 +405,7 @@ Deno.serve(async (req: Request) => {
         if (catFetchErr) throw new Error(`Category fetch failed: ${catFetchErr.message}`);
         if (cat) {
           const { error: catErr } = await hadxAdmin
-            .from("blog_categories")
+            .from(T_CATEGORIES)
             .upsert(cat, { onConflict: "id" });
           if (catErr) throw new Error(`Category sync failed: ${catErr.message}`);
         }
@@ -406,7 +429,7 @@ Deno.serve(async (req: Request) => {
         if (tagsFetchErr) throw new Error(`Tags fetch failed: ${tagsFetchErr.message}`);
         if (tagRows && tagRows.length > 0) {
           const { error: tagErr } = await hadxAdmin
-            .from("blog_tags")
+            .from(T_TAGS)
             .upsert(tagRows, { onConflict: "id" });
           if (tagErr) throw new Error(`Tag sync failed: ${tagErr.message}`);
         }
@@ -415,8 +438,8 @@ Deno.serve(async (req: Request) => {
       // 6c. Guard against slug collision with different UUID and detect prior live HADX row
       const [{ data: slugOwner, error: slugCheckErr }, { data: existingHadxRow, error: existingHadxErr }] =
         await Promise.all([
-          hadxAdmin.from("blog_articles").select("id").eq("slug", article.slug).maybeSingle(),
-          hadxAdmin.from("blog_articles").select("id, published_at").eq("id", article.id).maybeSingle(),
+          hadxAdmin.from(T_ARTICLES).select("id").eq("slug", article.slug).maybeSingle(),
+          hadxAdmin.from(T_ARTICLES).select("id, published_at").eq("id", article.id).maybeSingle(),
         ]);
 
       if (slugCheckErr) {
@@ -475,7 +498,7 @@ Deno.serve(async (req: Request) => {
       };
 
       const { error: articleSyncErr } = await hadxAdmin
-        .from("blog_articles")
+        .from(T_ARTICLES)
         .upsert(hadxArticlePayload, { onConflict: "id" });
 
       if (articleSyncErr) {
@@ -486,7 +509,7 @@ Deno.serve(async (req: Request) => {
       // 6e. Sync article_tags safely (upsert first, then prune removed tags)
       if (tagIds.length > 0) {
         const { error: upsertTagsErr } = await hadxAdmin
-          .from("blog_article_tags")
+          .from(T_ARTICLE_TAGS)
           .upsert(
             tagIds.map((tag_id: string) => ({ article_id: article.id, tag_id })),
             { onConflict: "article_id,tag_id", ignoreDuplicates: true }
@@ -494,7 +517,7 @@ Deno.serve(async (req: Request) => {
         if (upsertTagsErr) throw new Error(`HADX tag upsert failed: ${upsertTagsErr.message}`);
 
         const { data: existingTagLinks, error: existingTagsErr } = await hadxAdmin
-          .from("blog_article_tags")
+          .from(T_ARTICLE_TAGS)
           .select("tag_id")
           .eq("article_id", article.id);
         if (existingTagsErr) throw new Error(`HADX tag read failed: ${existingTagsErr.message}`);
@@ -505,7 +528,7 @@ Deno.serve(async (req: Request) => {
 
         if (staleTagIds.length > 0) {
           const { error: delTagsErr } = await hadxAdmin
-            .from("blog_article_tags")
+            .from(T_ARTICLE_TAGS)
             .delete()
             .eq("article_id", article.id)
             .in("tag_id", staleTagIds);
@@ -513,7 +536,7 @@ Deno.serve(async (req: Request) => {
         }
       } else {
         const { error: delTagsErr } = await hadxAdmin
-          .from("blog_article_tags")
+          .from(T_ARTICLE_TAGS)
           .delete()
           .eq("article_id", article.id);
         if (delTagsErr) throw new Error(`HADX tag cleanup failed: ${delTagsErr.message}`);
@@ -529,12 +552,12 @@ Deno.serve(async (req: Request) => {
       const nextImgIds = (imageRows || []).map((r: { id: string }) => r.id);
       if (imageRows && imageRows.length > 0) {
         const { error: upsertImgsErr } = await hadxAdmin
-          .from("blog_article_images")
+          .from(T_ARTICLE_IMAGES)
           .upsert(imageRows, { onConflict: "id" });
         if (upsertImgsErr) throw new Error(`HADX image upsert failed: ${upsertImgsErr.message}`);
 
         const { data: existingImgLinks, error: existingImgsErr } = await hadxAdmin
-          .from("blog_article_images")
+          .from(T_ARTICLE_IMAGES)
           .select("id")
           .eq("article_id", article.id);
         if (existingImgsErr) throw new Error(`HADX image read failed: ${existingImgsErr.message}`);
@@ -545,7 +568,7 @@ Deno.serve(async (req: Request) => {
 
         if (staleImgIds.length > 0) {
           const { error: delImgsErr } = await hadxAdmin
-            .from("blog_article_images")
+            .from(T_ARTICLE_IMAGES)
             .delete()
             .eq("article_id", article.id)
             .in("id", staleImgIds);
@@ -553,7 +576,7 @@ Deno.serve(async (req: Request) => {
         }
       } else {
         const { error: delImgsErr } = await hadxAdmin
-          .from("blog_article_images")
+          .from(T_ARTICLE_IMAGES)
           .delete()
           .eq("article_id", article.id);
         if (delImgsErr) throw new Error(`HADX image cleanup failed: ${delImgsErr.message}`);
@@ -561,7 +584,7 @@ Deno.serve(async (req: Request) => {
 
       // 7. Verify HADX row (ID, slug, publish_status) before marking LPBD published
       const { data: verifiedRow, error: verifyErr } = await hadxAdmin
-        .from("blog_articles")
+        .from(T_ARTICLES)
         .select("id, slug, publish_status")
         .eq("id", article.id)
         .maybeSingle();
@@ -628,7 +651,7 @@ Deno.serve(async (req: Request) => {
       // so LPBD never reports publication_failed while an incomplete article remains live on HADX.
       if (!hadxExistedBefore && hadxArticleUpsertedThisRun) {
         const { error: rollbackErr } = await hadxAdmin
-          .from("blog_articles")
+          .from(T_ARTICLES)
           .delete()
           .eq("id", article.id);
         msg += rollbackErr

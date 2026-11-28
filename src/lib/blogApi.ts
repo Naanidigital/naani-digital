@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { createClient } from "@supabase/supabase-js";
 import { crmSupabase } from "@/integrations/supabase/crmClient";
 import type {
   BlogArticle,
@@ -8,21 +8,34 @@ import type {
   BlogTag,
 } from "@/types/blog";
 
-// Untyped helper cast because blog tables are introduced via migration
-// and may not yet be reflected in generated supabase types.
-const publicDb = supabase as any;
+// Sessionless public-read client targeting published-only mirror tables (public_blog_*)
+// on LPBD (lpbdwmpglwdedqdiovqu) using the public publishable anon key.
+// Master editorial tables (blog_*) remain locked behind staff RLS.
+const IS_STAGING_MODE = import.meta.env.VITE_STAGING_MODE === "true";
+const PUBLIC_BLOG_URL = IS_STAGING_MODE
+  ? (import.meta.env.VITE_CRM_SUPABASE_URL || "")
+  : (import.meta.env.VITE_CRM_SUPABASE_URL || "https://lpbdwmpglwdedqdiovqu.supabase.co");
+const PUBLIC_BLOG_KEY = IS_STAGING_MODE
+  ? (import.meta.env.VITE_CRM_SUPABASE_ANON_KEY || "")
+  : (import.meta.env.VITE_CRM_SUPABASE_ANON_KEY || "sb_publishable_utQg3elK6ABDBg2mREJRQg_cL3782kP");
+
+const publicBlogSupabase = createClient(PUBLIC_BLOG_URL, PUBLIC_BLOG_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+const publicDb = publicBlogSupabase as any;
 const crmDb = crmSupabase as any;
 
 // ==============================================================================
-// PUBLIC READ API (HADX: hadxpgwzmvxqslcyykyw)
+// PUBLIC READ API (Published-only mirror tables: public_blog_*)
 // ==============================================================================
 
 export async function fetchPublishedBlogArticles(): Promise<BlogArticle[]> {
   const { data, error } = await publicDb
-    .from("blog_articles")
+    .from("public_blog_articles")
     .select(`
       *,
-      category:blog_categories(*)
+      category:public_blog_categories(*)
     `)
     .eq("publish_status", "published")
     .order("published_at", { ascending: false })
@@ -34,7 +47,7 @@ export async function fetchPublishedBlogArticles(): Promise<BlogArticle[]> {
 
 export async function fetchPublishedBlogCategories(): Promise<BlogCategory[]> {
   const { data, error } = await publicDb
-    .from("blog_categories")
+    .from("public_blog_categories")
     .select("*")
     .order("display_order", { ascending: true })
     .order("name", { ascending: true });
@@ -47,10 +60,10 @@ export async function fetchPublishedBlogArticleBySlug(
   slug: string
 ): Promise<BlogArticle | null> {
   const { data, error } = await publicDb
-    .from("blog_articles")
+    .from("public_blog_articles")
     .select(`
       *,
-      category:blog_categories(*)
+      category:public_blog_categories(*)
     `)
     .eq("slug", slug)
     .eq("publish_status", "published")
@@ -61,8 +74,8 @@ export async function fetchPublishedBlogArticleBySlug(
 
   // Fetch associated tags
   const { data: tagRows } = await publicDb
-    .from("blog_article_tags")
-    .select("tag:blog_tags(*)")
+    .from("public_blog_article_tags")
+    .select("tag:public_blog_tags(*)")
     .eq("article_id", data.id);
 
   const tags: BlogTag[] = (tagRows ?? [])
@@ -81,8 +94,8 @@ export async function fetchRelatedPublishedArticles(
 ): Promise<BlogArticle[]> {
   if (article.related_article_ids && article.related_article_ids.length > 0) {
     const { data } = await publicDb
-      .from("blog_articles")
-      .select("*, category:blog_categories(*)")
+      .from("public_blog_articles")
+      .select("*, category:public_blog_categories(*)")
       .in("id", article.related_article_ids)
       .eq("publish_status", "published")
       .limit(limit);
@@ -93,8 +106,8 @@ export async function fetchRelatedPublishedArticles(
   }
 
   let query = publicDb
-    .from("blog_articles")
-    .select("*, category:blog_categories(*)")
+    .from("public_blog_articles")
+    .select("*, category:public_blog_categories(*)")
     .eq("publish_status", "published")
     .neq("id", article.id)
     .order("published_at", { ascending: false })
@@ -109,8 +122,8 @@ export async function fetchRelatedPublishedArticles(
 
   // Fallback to latest articles if category has no siblings
   const { data: fallback } = await publicDb
-    .from("blog_articles")
-    .select("*, category:blog_categories(*)")
+    .from("public_blog_articles")
+    .select("*, category:public_blog_categories(*)")
     .eq("publish_status", "published")
     .neq("id", article.id)
     .order("published_at", { ascending: false })

@@ -6,15 +6,35 @@ const DEFAULT_OG = `${SITE}/naani-projects-logo.png`;
 
 const IS_STAGING_MODE =
   process.env.STAGING_MODE === "true" || process.env.VITE_STAGING_MODE === "true";
-const SUPABASE_URL =
-  process.env.VITE_SUPABASE_URL ||
-  process.env.SUPABASE_URL ||
-  (IS_STAGING_MODE ? "" : "https://hadxpgwzmvxqslcyykyw.supabase.co");
-const SUPABASE_ANON_KEY =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.SUPABASE_PUBLISHABLE_KEY ||
-  process.env.SUPABASE_ANON_KEY ||
-  (IS_STAGING_MODE ? "" : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhZHhwZ3d6bXZ4cXNsY3l5a3l3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxMzM0MDAsImV4cCI6MjA5MzcwOTQwMH0.YKhaf3k4vtusmBi2HNbWh_OEnzaKozlD-DJYxVU2pes");
+const SUPABASE_URL = IS_STAGING_MODE
+  ? (
+      process.env.VITE_SUPABASE_URL ||
+      process.env.SUPABASE_URL ||
+      process.env.VITE_CRM_SUPABASE_URL ||
+      ""
+    )
+  : (
+      process.env.VITE_CRM_SUPABASE_URL ||
+      process.env.CRM_SUPABASE_URL ||
+      "https://lpbdwmpglwdedqdiovqu.supabase.co"
+    );
+const SUPABASE_ANON_KEY = IS_STAGING_MODE
+  ? (
+      process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+      process.env.SUPABASE_PUBLISHABLE_KEY ||
+      process.env.SUPABASE_ANON_KEY ||
+      process.env.VITE_CRM_SUPABASE_ANON_KEY ||
+      ""
+    )
+  : (
+      process.env.VITE_CRM_SUPABASE_ANON_KEY ||
+      process.env.CRM_SUPABASE_ANON_KEY ||
+      "sb_publishable_utQg3elK6ABDBg2mREJRQg_cL3782kP"
+    );
+const USE_EXTERNAL_HADX_TABLES =
+  process.env.BLOG_PUBLIC_TABLES_TARGET === "external_hadx" || IS_STAGING_MODE;
+const BLOG_ARTICLES_TABLE = USE_EXTERNAL_HADX_TABLES ? "blog_articles" : "public_blog_articles";
+const BLOG_CATEGORIES_TABLE = USE_EXTERNAL_HADX_TABLES ? "blog_categories" : "public_blog_categories";
 
 function assertSafeStagingEnv() {
   if (!IS_STAGING_MODE) return;
@@ -53,12 +73,12 @@ export default async function handler(req: any, res: any) {
   });
 
   const { data: article, error } = await supabase
-    .from("blog_articles")
+    .from(BLOG_ARTICLES_TABLE)
     .select(`
       id, slug, title, subtitle, excerpt, author_name, content_body, faqs,
       featured_image_url, featured_image_alt, seo_title, meta_description,
       canonical_url, og_image_url, noindex, published_at, content_updated_at,
-      category:blog_categories(name, slug)
+      category:${BLOG_CATEGORIES_TABLE}(name, slug)
     `)
     .eq("slug", slug)
     .eq("publish_status", "published")
