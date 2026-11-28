@@ -1,5 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import { renderMarkdownToStaticHtml } from "../src/lib/blogMarkdown";
 
 const SITE = "https://www.naani.in";
 const DEFAULT_OG = `${SITE}/naani-projects-logo.png`;
@@ -55,6 +54,36 @@ const escapeHtml = (s: string) =>
     .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+
+function renderMarkdownToStaticHtml(md: string): string {
+  const lines = (md || "").replace(/\r\n/g, "\n").split("\n");
+  const out: string[] = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || /^([-*_])\1{2,}$/.test(line) || /^\|(?:\s*:?-{3,}:?\s*\|)+\s*$/.test(line)) {
+      continue;
+    }
+    const hm = line.match(/^(#{1,4})\s+(.+)$/);
+    if (hm) {
+      const lvl = hm[1].length <= 2 ? 2 : hm[1].length === 3 ? 3 : 4;
+      out.push(`<h${lvl}>${escapeHtml(hm[2])}</h${lvl}>`);
+      continue;
+    }
+    const im = line.match(/^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$/);
+    if (im) {
+      out.push(`<figure><img src="${escapeHtml(im[2])}" alt="${escapeHtml(im[1])}" style="max-width:100%;height:auto;" />${im[3] ? `<figcaption>${escapeHtml(im[3])}</figcaption>` : ""}</figure>`);
+      continue;
+    }
+    const clean = line
+      .replace(/^[-*+]\s+/, "• ")
+      .replace(/^>\s?/, "")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+|\/[^)]+)\)/g, "$1 ($2)")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/\*([^*]+)\*/g, "$1");
+    out.push(`<p>${escapeHtml(clean)}</p>`);
+  }
+  return out.join("\n");
+}
 
 export default async function handler(req: any, res: any) {
   assertSafeStagingEnv();
