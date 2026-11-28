@@ -17,6 +17,7 @@ const Header = () => {
   const navItems = [
     { label: "Home", href: "/" },
     { label: "Projects", href: "/projects" },
+    { label: "Blog", href: "/blog" },
     { label: "List Your Property", href: "/list-your-property" },
     { label: "About", href: "/about-us" },
     { label: "Contact", href: "/contact-us" },

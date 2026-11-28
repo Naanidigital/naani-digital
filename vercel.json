@@ -6,8 +6,8 @@
     { "source": "/Services", "destination": "/services", "permanent": true },
     { "source": "/Portfolio", "destination": "/portfolio", "permanent": true },
     { "source": "/Testimonials", "destination": "/testimonials", "permanent": true },
-    { "source": "/Blog", "destination": "/blogs", "permanent": true },
-    { "source": "/Blogs", "destination": "/blogs", "permanent": true },
+    { "source": "/Blog", "destination": "/blog", "permanent": true },
+    { "source": "/Blogs", "destination": "/blog", "permanent": true },
     { "source": "/Contact", "destination": "/contact", "permanent": true },
     { "source": "/services/SEO", "destination": "/services/seo-services", "permanent": true },
     { "source": "/services/seo", "destination": "/services/seo-services", "permanent": true },
@@ -28,6 +28,21 @@
     { "source": "/projects/brigade-kompally-hyderabad", "destination": "/projects/brigade-kompally", "permanent": true }
   ],
   "rewrites": [
+    {
+      "source": "/sitemaps/blog.xml",
+      "destination": "/api/blog-sitemap"
+    },
+    {
+      "source": "/blog/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|Bingbot|WhatsApp|facebookexternalhit|Twitterbot|LinkedInBot|Slackbot|TelegramBot|GPTBot|ChatGPT-User|PerplexityBot|ClaudeBot|anthropic-ai).*"
+        }
+      ],
+      "destination": "/api/blog-og?slug=:slug"
+    },
     {
       "source": "/((?!api|assets|favicon|robots|sitemap|googlea986774db82d9171).*)",
       "destination": "/index.html"

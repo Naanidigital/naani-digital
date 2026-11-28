@@ -17,7 +17,8 @@ import {
   Shield,
   CircleDot,
   Send,
-  Globe
+  Globe,
+  BookOpen
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -31,6 +32,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { label: "Overview", path: "/crm", icon: LayoutDashboard },
   { label: "Project Publishing", path: "/crm/publishing", icon: Globe },
+  { label: "Blog CMS", path: "/crm/blog", icon: BookOpen },
   { label: "WhatsApp Inbox", path: "/crm/inbox", icon: MessageSquare },
   { label: "Campaigns", path: "/crm/campaigns", icon: Send },
   { label: "Leads", path: "/crm/leads", icon: Users },

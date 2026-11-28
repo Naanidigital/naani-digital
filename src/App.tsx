@@ -54,6 +54,8 @@ const HyderabadHubPage = lazy(() => import("./pages/HyderabadHubPage"));
 const BhkLandingPage = lazy(() => import("./pages/BhkLandingPage"));
 const BuyerGuidePage = lazy(() => import("./pages/BuyerGuidePage"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
+const BlogIndexPage = lazy(() => import("./pages/BlogIndexPage"));
+const BlogArticlePage = lazy(() => import("./pages/BlogArticlePage"));
 
 // Lazy-loaded CRM Pages (Stage 1 Foundation & Stage 2 Inbox)
 const CrmLoginPage = lazy(() => import("./pages/crm/CrmLoginPage").then(m => ({ default: m.CrmLoginPage })));
@@ -64,6 +66,8 @@ const CrmCampaignsPage = lazy(() => import("./pages/crm/CrmCampaignsPage").then(
 const CrmSettingsPage = lazy(() => import("./pages/crm/CrmSettingsPage").then(m => ({ default: m.CrmSettingsPage })));
 const CrmPublishingPage = lazy(() => import("./pages/crm/CrmPublishingPage").then(m => ({ default: m.CrmPublishingPage })));
 const CrmProjectReviewPage = lazy(() => import("./pages/crm/CrmProjectReviewPage").then(m => ({ default: m.CrmProjectReviewPage })));
+const CrmBlogListPage = lazy(() => import("./pages/crm/CrmBlogListPage").then(m => ({ default: m.CrmBlogListPage })));
+const CrmBlogEditorPage = lazy(() => import("./pages/crm/CrmBlogEditorPage").then(m => ({ default: m.CrmBlogEditorPage })));
 
 import { CrmAuthProvider } from "./contexts/CrmAuthContext";
 import { CrmGuard } from "./components/crm/CrmGuard";
@@ -150,6 +154,8 @@ const App = () => (
             <Route path="analytics" element={<CrmOverviewPage />} />
             <Route path="publishing" element={<CrmPublishingPage />} />
             <Route path="publishing/:slug" element={<CrmProjectReviewPage />} />
+            <Route path="blog" element={<CrmBlogListPage />} />
+            <Route path="blog/:id" element={<CrmBlogEditorPage />} />
             <Route path="settings" element={<CrmSettingsPage />} />
           </Route>
         </Route>
@@ -250,11 +256,15 @@ const App = () => (
         <Route path="/hyderabad/:locationSlug/:bhkSlug" element={<BhkLandingPage />} />
         <Route path="/guides/:guideSlug" element={<BuyerGuidePage />} />
 
+        {/* Blog Routes (must precede /:seoSlug catch-all) */}
+        <Route path="/blog" element={<BlogIndexPage />} />
+        <Route path="/blog/:slug" element={<BlogArticlePage />} />
+
         {/* SEO hubs: location + builder landing pages */}
         <Route path="/projects-in-:locationSlug" element={<SeoHubRouter />} />
         <Route path="/:seoSlug" element={<SeoHubRouter />} />
 
-        {/* 301-style redirects: legacy agency routes → /projects */}
+        {/* 301-style redirects: legacy agency routes → /projects or /blog */}
         <Route path="/services" element={<Navigate to="/projects" replace />} />
         <Route path="/services/*" element={<Navigate to="/projects" replace />} />
         <Route path="/Services" element={<Navigate to="/projects" replace />} />
@@ -262,10 +272,8 @@ const App = () => (
         <Route path="/Portfolio" element={<Navigate to="/projects" replace />} />
         <Route path="/testimonials" element={<Navigate to="/projects" replace />} />
         <Route path="/Testimonials" element={<Navigate to="/projects" replace />} />
-        <Route path="/blogs" element={<Navigate to="/projects" replace />} />
-        <Route path="/blogs/*" element={<Navigate to="/projects" replace />} />
-        <Route path="/blog" element={<Navigate to="/projects" replace />} />
-        <Route path="/blog/*" element={<Navigate to="/projects" replace />} />
+        <Route path="/blogs" element={<Navigate to="/blog" replace />} />
+        <Route path="/blogs/*" element={<Navigate to="/blog" replace />} />
 
         {/* Case-insensitive aliases */}
         <Route path="/About-us" element={<Navigate to="/about-us" replace />} />

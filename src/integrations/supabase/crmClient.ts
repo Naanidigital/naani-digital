@@ -13,12 +13,30 @@ import type { Database } from "./types";
  * 4. Never exposes the Supabase service-role key.
  */
 
-const CRM_SUPABASE_URL =
-  import.meta.env.VITE_CRM_SUPABASE_URL ||
-  "https://lpbdwmpglwdedqdiovqu.supabase.co";
+const IS_STAGING_MODE = import.meta.env.VITE_STAGING_MODE === "true";
+
+const CRM_SUPABASE_URL = IS_STAGING_MODE
+  ? (import.meta.env.VITE_CRM_SUPABASE_URL || "")
+  : (import.meta.env.VITE_CRM_SUPABASE_URL || "https://lpbdwmpglwdedqdiovqu.supabase.co");
 
 const CRM_SUPABASE_ANON_KEY =
   import.meta.env.VITE_CRM_SUPABASE_ANON_KEY || "";
+
+if (IS_STAGING_MODE) {
+  if (!CRM_SUPABASE_URL || !CRM_SUPABASE_ANON_KEY) {
+    throw new Error(
+      "[Staging Safety Guard] Missing VITE_CRM_SUPABASE_URL or VITE_CRM_SUPABASE_ANON_KEY while VITE_STAGING_MODE=true."
+    );
+  }
+  if (
+    CRM_SUPABASE_URL.includes("lpbdwmpglwdedqdiovqu") ||
+    CRM_SUPABASE_URL.includes("hadxpgwzmvxqslcyykyw")
+  ) {
+    throw new Error(
+      "[Staging Safety Guard] Refusing production CRM Supabase reference while VITE_STAGING_MODE=true."
+    );
+  }
+}
 
 if (!CRM_SUPABASE_ANON_KEY && typeof window !== "undefined") {
   console.warn(

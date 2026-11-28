@@ -2,6 +2,7 @@ import { Plugin } from 'vite';
 import fs from 'fs';
 import path from 'path';
 import { PROJECT_PUBLICATION_GATES } from './src/config/projectGates';
+import { renderMarkdownToStaticHtml } from './src/lib/blogMarkdown';
 
 interface OGRoute {
   path: string;
@@ -9,6 +10,10 @@ interface OGRoute {
   description: string;
   url: string;
   image: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
   prerenderHtml?: string;
 }
 
@@ -4073,6 +4078,24 @@ function injectOGTags(html: string, route: OGRoute): string {
     `<meta name="description" content="${d}" />`
   );
 
+  const ogType = route.ogType || 'website';
+  const articleMetaTags =
+    ogType === 'article'
+      ? [
+          route.publishedTime
+            ? `    <meta property="article:published_time" content="${escapeHtml(route.publishedTime)}" />`
+            : '',
+          route.modifiedTime
+            ? `    <meta property="article:modified_time" content="${escapeHtml(route.modifiedTime)}" />`
+            : '',
+          route.section
+            ? `    <meta property="article:section" content="${escapeHtml(route.section)}" />`
+            : '',
+        ]
+          .filter(Boolean)
+          .join('\n')
+      : '';
+
   const ogTags = `
     <!-- Per-route SEO metadata (Naani Projects) -->
     <link rel="canonical" href="${u}" />
@@ -4080,14 +4103,14 @@ function injectOGTags(html: string, route: OGRoute): string {
     <meta property="og:title" content="${t}" />
     <meta property="og:description" content="${d}" />
     <meta property="og:url" content="${u}" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="${ogType}" />
     <meta property="og:image" content="${img}" />
     <meta property="og:image:secure_url" content="${img}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="Naani Projects" />
     <meta property="og:locale" content="en_IN" />
-    <meta name="twitter:card" content="summary_large_image" />
+${articleMetaTags ? `${articleMetaTags}\n` : ''}    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@NaaniProjects" />
     <meta name="twitter:title" content="${t}" />
     <meta name="twitter:description" content="${d}" />
@@ -4145,6 +4168,154 @@ export function ogPrerender(): Plugin {
           }
         }
         allRoutesMap.set(r.path, { ...r, prerenderHtml });
+      }
+
+      // Pre-render /blog hub and all published articles from scripts/.blog-prerender-cache.json
+      const blogCachePath = path.resolve(process.cwd(), 'scripts/.blog-prerender-cache.json');
+      const cachedBlogs: any[] = fs.existsSync(blogCachePath)
+        ? JSON.parse(fs.readFileSync(blogCachePath, 'utf-8'))
+        : [];
+
+      const blogHubHtml = `<script type="application/ld+json">${JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+              { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog` },
+            ],
+          },
+          {
+            '@type': 'Blog',
+            url: `${SITE}/blog`,
+            name: 'Naani Projects Blog — Hyderabad Real Estate Insights',
+          },
+        ],
+      })}</script>
+      <div class="min-h-screen bg-[#090D16] text-slate-100">
+        <main class="max-w-5xl mx-auto px-4 py-16 space-y-6">
+          <h1 class="text-4xl font-bold text-white">Hyderabad Real Estate Insights &amp; Guides</h1>
+          <p class="text-slate-300">Practical homebuyer checklists, TG RERA verification guides, and corridor insights across Hyderabad.</p>
+          <ul class="space-y-4">
+            ${cachedBlogs
+              .map(
+                (a) =>
+                  `<li><a href="/blog/${escapeHtml(a.slug)}" class="text-amber-400 font-bold">${escapeHtml(a.title)}</a>${a.excerpt ? `<p class="text-sm text-slate-300">${escapeHtml(a.excerpt)}</p>` : ''}</li>`
+              )
+              .join('\n')}
+          </ul>
+        </main>
+      </div>`;
+
+      allRoutesMap.set('/blog', {
+        path: '/blog',
+        title: 'Hyderabad Real Estate Blog & Buyer Guides | Naani Projects',
+        description:
+          'Explore Hyderabad real estate market insights, RERA checklists, locality guides for Kokapet, Tellapur & Kompally, and expert homebuying tips from Naani Projects.',
+        url: `${SITE}/blog`,
+        image: DEFAULT_OG,
+        ogType: 'website',
+        prerenderHtml: blogHubHtml,
+      });
+
+      for (const a of cachedBlogs) {
+        if (!a?.slug) continue;
+        const routePath = `/blog/${a.slug}`;
+        const canonical = a.canonical_url || `${SITE}${routePath}`;
+        const title = a.seo_title || `${a.title} | Naani Projects`;
+        const description =
+          a.meta_description ||
+          a.excerpt ||
+          `Read ${a.title} on Naani Projects — Hyderabad Real Estate Insights.`;
+        const image = a.og_image_url || a.featured_image_url || DEFAULT_OG;
+        const publishedIso = a.published_at || new Date().toISOString();
+        const modifiedIso = a.content_updated_at || publishedIso;
+        const categoryName = a.category?.name;
+        const categorySlug = a.category?.slug;
+        const faqs = (Array.isArray(a.faqs) ? a.faqs : []).filter(
+          (f: any) => Boolean((f?.q || f?.question || '').trim() && (f?.a || f?.answer || '').trim())
+        );
+
+        const graph: any[] = [
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+              { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog` },
+              ...(categoryName
+                ? [
+                    {
+                      '@type': 'ListItem',
+                      position: 3,
+                      name: categoryName,
+                      item: categorySlug ? `${SITE}/blog?category=${encodeURIComponent(categorySlug)}` : `${SITE}/blog`,
+                    },
+                    { '@type': 'ListItem', position: 4, name: a.title, item: canonical },
+                  ]
+                : [{ '@type': 'ListItem', position: 3, name: a.title, item: canonical }]),
+            ],
+          },
+          {
+            '@type': 'BlogPosting',
+            headline: a.title,
+            description,
+            image,
+            datePublished: publishedIso,
+            dateModified: modifiedIso,
+            author: { '@type': 'Organization', name: a.author_name || 'Naani Projects', url: SITE },
+            publisher: {
+              '@type': 'Organization',
+              name: 'Naani Projects',
+              logo: { '@type': 'ImageObject', url: `${SITE}/naani-projects-logo.png` },
+            },
+            mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+            ...(categoryName ? { articleSection: categoryName } : {}),
+          },
+        ];
+
+        if (faqs.length > 0) {
+          graph.push({
+            '@type': 'FAQPage',
+            mainEntity: faqs.map((f: any) => ({
+              '@type': 'Question',
+              name: (f.q || f.question || '').trim(),
+              acceptedAnswer: { '@type': 'Answer', text: (f.a || f.answer || '').trim() },
+            })),
+          });
+        }
+
+        const safeJsonLd = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': graph,
+        }).replace(/</g, '\\u003c');
+
+        const bodyHtml = renderMarkdownToStaticHtml(a.content_body || '');
+        const articlePrerenderHtml = `<script type="application/ld+json">${safeJsonLd}</script>
+        <div class="min-h-screen bg-[#090D16] text-slate-100">
+          <main class="max-w-4xl mx-auto px-4 py-16 space-y-6">
+            <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a> / <span>${escapeHtml(a.title)}</span></nav>
+            <article>
+              <h1 class="text-4xl font-bold text-white">${escapeHtml(a.title)}</h1>
+              ${a.subtitle ? `<p class="text-lg text-slate-300">${escapeHtml(a.subtitle)}</p>` : ''}
+              ${a.featured_image_url ? `<img src="${escapeHtml(a.featured_image_url)}" alt="${escapeHtml(a.featured_image_alt || a.title)}" />` : ''}
+              <div class="prose-content">${bodyHtml}</div>
+            </article>
+          </main>
+        </div>`;
+
+        allRoutesMap.set(routePath, {
+          path: routePath,
+          title,
+          description,
+          url: canonical,
+          image,
+          ogType: 'article',
+          publishedTime: publishedIso,
+          modifiedTime: modifiedIso,
+          section: categoryName,
+          prerenderHtml: articlePrerenderHtml,
+        });
       }
 
       // Parse XML sitemap files in public/sitemaps/

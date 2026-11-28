@@ -19,8 +19,26 @@ const isBrigadeApproved = (existsSync(gatesPath) && /brigadeKompally:\s*true/.te
 const isCasagrandApproved = (existsSync(gatesPath) && /casagrandEvon:\s*true/.test(readFileSync(gatesPath, "utf8"))) || process.env.PUBLISH_CASAGRAND_EVON === "true";
 
 const SITE = "https://www.naani.in";
-const URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "https://hadxpgwzmvxqslcyykyw.supabase.co";
-const KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhZHhwZ3d6bXZ4cXNsY3l5a3l3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxMzM0MDAsImV4cCI6MjA5MzcwOTQwMH0.YKhaf3k4vtusmBi2HNbWh_OEnzaKozlD-DJYxVU2pes";
+const IS_STAGING_MODE =
+  process.env.STAGING_MODE === "true" || process.env.VITE_STAGING_MODE === "true";
+const URL =
+  process.env.VITE_SUPABASE_URL ||
+  process.env.SUPABASE_URL ||
+  (IS_STAGING_MODE ? "" : "https://hadxpgwzmvxqslcyykyw.supabase.co");
+const KEY =
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  (IS_STAGING_MODE ? "" : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhZHhwZ3d6bXZ4cXNsY3l5a3l3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxMzM0MDAsImV4cCI6MjA5MzcwOTQwMH0.YKhaf3k4vtusmBi2HNbWh_OEnzaKozlD-DJYxVU2pes");
+
+if (IS_STAGING_MODE) {
+  if (!URL || !KEY) {
+    throw new Error("[Staging Safety Guard] Missing staging SUPABASE_URL or ANON_KEY.");
+  }
+  if (URL.includes("hadxpgwzmvxqslcyykyw") || URL.includes("lpbdwmpglwdedqdiovqu")) {
+    throw new Error("[Staging Safety Guard] Refusing production Supabase reference in staging mode.");
+  }
+}
 
 const supabase = createClient(URL, KEY);
 
@@ -139,8 +157,57 @@ const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
   );
   writeFileSync(resolve(outDir, "static.xml"), wrap(staticEntries));
 
+  // Blog sitemap (served dynamically via /api/blog-sitemap) & build-time prerender cache
+  const blogXmlPath = resolve(outDir, "blog.xml");
+  const blogCachePath = resolve("scripts/.blog-prerender-cache.json");
+  // Remove static blog.xml so Vercel rewrites /sitemaps/blog.xml -> /api/blog-sitemap without shadowing
+  rmSync(blogXmlPath, { force: true });
+
+  let blogCount = 0;
+  try {
+    const { data: blogArticles, error: blogErr } = await supabase
+      .from("blog_articles")
+      .select(`
+        id, slug, title, subtitle, excerpt, author_name, content_body, faqs,
+        featured_image_url, featured_image_alt, seo_title, meta_description,
+        canonical_url, og_image_url, focus_keyword, secondary_keywords,
+        reading_time_minutes, published_at, content_updated_at, noindex,
+        related_location_slugs,
+        category:blog_categories(name, slug)
+      `)
+      .eq("publish_status", "published")
+      .eq("noindex", false)
+      .order("published_at", { ascending: false })
+      .limit(2000);
+
+    if (blogErr) {
+      rmSync(blogCachePath, { force: true });
+      const msg = blogErr.message || "";
+      if (
+        blogErr.code === "42P01" ||
+        blogErr.code === "PGRST205" ||
+        msg.includes("blog_articles")
+      ) {
+        console.warn("[sitemap] blog_articles table not provisioned on HADX yet; blog cache cleared.");
+      } else {
+        console.warn("[sitemap] blog query warning:", msg);
+      }
+    } else {
+      const publishedBlogs = blogArticles ?? [];
+      blogCount = publishedBlogs.length;
+      if (publishedBlogs.length > 0) {
+        writeFileSync(blogCachePath, JSON.stringify(publishedBlogs, null, 2));
+      } else {
+        rmSync(blogCachePath, { force: true });
+      }
+    }
+  } catch (e) {
+    rmSync(blogCachePath, { force: true });
+    console.warn("[sitemap] skipped blog cache generation:", e?.message || e);
+  }
+
   // Sitemap index (no lastmod — no authoritative per-sitemap timestamp)
-  const indexFiles = ["static.xml", "projects.xml", "locations.xml", "builders.xml"];
+  const indexFiles = ["static.xml", "projects.xml", "locations.xml", "builders.xml", "blog.xml"];
   if (submittedEntries.length) indexFiles.splice(2, 0, "properties.xml");
   const index =
 `<?xml version="1.0" encoding="UTF-8"?>
@@ -151,6 +218,6 @@ ${indexFiles.map((f) => `  <sitemap><loc>${SITE}/sitemaps/${f}</loc></sitemap>`)
   writeFileSync(resolve("public/sitemap.xml"), index);
 
 
-  console.log(`[sitemap] wrote ${projectEntries.length} projects (${submittedEntries.length} user-submitted), ${locations.length} locations, ${builders.length} builders.`);
+  console.log(`[sitemap] wrote ${projectEntries.length} projects (${submittedEntries.length} user-submitted), ${locations.length} locations, ${builders.length} builders, ${blogCount} blog articles.`);
 })();
 

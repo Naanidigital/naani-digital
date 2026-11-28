@@ -7,6 +7,11 @@ interface SEOHeadProps {
   keywords?: string;
   ogImage?: string;
   ogType?: "website" | "article";
+  robots?: string;
+  articlePublishedTime?: string;
+  articleModifiedTime?: string;
+  articleSection?: string;
+  articleTags?: string[];
   structuredData?: object;
 }
 
@@ -17,6 +22,11 @@ const SEOHead = ({
   keywords,
   ogImage = "https://www.naani.in/naani-projects-logo.png",
   ogType = "website",
+  robots = "index,follow",
+  articlePublishedTime,
+  articleModifiedTime,
+  articleSection,
+  articleTags,
   structuredData,
 }: SEOHeadProps) => {
   return (
@@ -37,6 +47,19 @@ const SEOHead = ({
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:site_name" content="Naani Projects" />
+      {ogType === "article" && articlePublishedTime && (
+        <meta property="article:published_time" content={articlePublishedTime} />
+      )}
+      {ogType === "article" && articleModifiedTime && (
+        <meta property="article:modified_time" content={articleModifiedTime} />
+      )}
+      {ogType === "article" && articleSection && (
+        <meta property="article:section" content={articleSection} />
+      )}
+      {ogType === "article" &&
+        articleTags?.map((tag) => (
+          <meta key={tag} property="article:tag" content={tag} />
+        ))}
       
       {/* Twitter Card */}
       <meta name="twitter:card" content="summary_large_image" />
@@ -45,7 +68,7 @@ const SEOHead = ({
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={ogImage} />
       <meta name="twitter:image:alt" content={title} />
-      <meta name="robots" content="index,follow" />
+      <meta name="robots" content={robots} />
       
       {/* Structured Data */}
       {structuredData && (

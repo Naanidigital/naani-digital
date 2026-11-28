@@ -2,8 +2,30 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://hadxpgwzmvxqslcyykyw.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhZHhwZ3d6bXZ4cXNsY3l5a3l3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxMzM0MDAsImV4cCI6MjA5MzcwOTQwMH0.YKhaf3k4vtusmBi2HNbWh_OEnzaKozlD-DJYxVU2pes";
+const IS_STAGING_MODE = import.meta.env.VITE_STAGING_MODE === "true";
+
+const SUPABASE_URL = IS_STAGING_MODE
+  ? (import.meta.env.VITE_SUPABASE_URL || "")
+  : (import.meta.env.VITE_SUPABASE_URL || "https://hadxpgwzmvxqslcyykyw.supabase.co");
+const SUPABASE_PUBLISHABLE_KEY = IS_STAGING_MODE
+  ? (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "")
+  : (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhZHhwZ3d6bXZ4cXNsY3l5a3l3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxMzM0MDAsImV4cCI6MjA5MzcwOTQwMH0.YKhaf3k4vtusmBi2HNbWh_OEnzaKozlD-DJYxVU2pes");
+
+if (IS_STAGING_MODE) {
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error(
+      "[Staging Safety Guard] Missing VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY while VITE_STAGING_MODE=true."
+    );
+  }
+  if (
+    SUPABASE_URL.includes("hadxpgwzmvxqslcyykyw") ||
+    SUPABASE_URL.includes("lpbdwmpglwdedqdiovqu")
+  ) {
+    throw new Error(
+      "[Staging Safety Guard] Refusing production Supabase project reference while VITE_STAGING_MODE=true."
+    );
+  }
+}
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";

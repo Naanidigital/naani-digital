@@ -98,6 +98,7 @@ const Footer = () => {
               {[
                 { to: "/", label: "Home" },
                 { to: "/projects", label: "All Projects" },
+                { to: "/blog", label: "Blog & Guides" },
                 { to: "/about-us", label: "About Us" },
                 { to: "/contact-us", label: "Contact" },
                 { to: "/privacy-policy", label: "Privacy Policy" },
