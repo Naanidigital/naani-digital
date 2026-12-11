@@ -188,9 +188,13 @@ export const CampaignHistoryView: React.FC<CampaignHistoryViewProps> = ({
           >
             <option value="ALL">All Statuses</option>
             <option value="draft">Draft</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="queued">Queued</option>
             <option value="running">Running</option>
             <option value="paused">Paused</option>
             <option value="completed">Completed</option>
+            <option value="partially_completed">Partially Completed</option>
+            <option value="failed">Failed</option>
             <option value="cancelled">Cancelled</option>
           </select>
         </div>

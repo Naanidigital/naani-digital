@@ -71,7 +71,7 @@ export function filterCampaignAudience(
   for (const contact of allContacts) {
     // 1. Source Type Filter
     if (sourceType === 'crm_leads' && !contact.crmLeadId) continue;
-    if (sourceType === 'imported_files' && contact.crmLeadId) continue;
+    if ((sourceType === 'imported_files' || sourceType === 'spreadsheet_imports') && contact.crmLeadId) continue;
 
     // 2. Suppression Check
     if (contact.isSuppressed && !includeSuppressed) {

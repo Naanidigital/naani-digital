@@ -3,7 +3,7 @@
 // Strictly draft persistence, approved template gating, and live simulation
 // ==============================================================================
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,7 +18,12 @@ import {
   Globe,
   Tag,
   Eye,
-  Info
+  Info,
+  Image as ImageIcon,
+  Upload,
+  Calendar,
+  Send,
+  X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -32,29 +37,47 @@ import {
 import {
   NormalizedContact,
   AudienceFilterCriteria,
-  StandardField,
 } from '@/lib/campaignImport/types';
 import {
   getApprovedTemplates,
   getTemplateById,
   getTemplatePlaceholders,
   interpolateComponentText,
+  buildSmartVariableMappings,
+  resolvePlaceholderDetails,
+  analyzeTemplateRecipientConsistency,
+  resolveHeaderImageInfo,
+  mergeApprovedComposerTemplates,
 } from '@/lib/campaignComposer/templateService';
+import { getTemplates } from '@/lib/templateManagementService';
 import {
   calculateAudienceEligibility,
   validateCampaignDraft,
   saveCampaignDraft,
 } from '@/lib/campaignComposer/campaignStorage';
-import { createStagingCampaignDraft } from '@/lib/campaignStagingService';
+import {
+  createStagingCampaignDraft,
+  prepareAndExecuteCampaign,
+} from '@/lib/campaignStagingService';
 import { VariableMapperCard } from './VariableMapperCard';
 import { AudienceSelectionCard } from './AudienceSelectionCard';
 import { WhatsAppPhonePreview } from './WhatsAppPhonePreview';
+import { CampaignExecutionModal } from './CampaignExecutionModal';
 
 interface CampaignComposerWizardProps {
   initialDraft?: CampaignDraft | null;
   allContacts: NormalizedContact[];
   onCancel: () => void;
   onSaved: (savedDraft: CampaignDraft) => void;
+  onExecuted?: (
+    executedDraft: CampaignDraft,
+    execution: {
+      campaignId: string;
+      status: string;
+      executionMode: 'send_now' | 'scheduled';
+      scheduledAt?: string | null;
+    }
+  ) => void;
 }
 
 const STEPS = [
@@ -81,9 +104,31 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
   allContacts,
   onCancel,
   onSaved,
+  onExecuted,
 }) => {
   const [currentStep, setCurrentStep] = useState<number>(1);
-  const approvedTemplates = getApprovedTemplates();
+  const [approvedTemplates, setApprovedTemplates] = useState<WhatsAppTemplate[]>(() =>
+    getApprovedTemplates()
+  );
+
+  // Synchronize approved templates from CRM Supabase table (read-only)
+  useEffect(() => {
+    let active = true;
+    getTemplates()
+      .then((dbTemplates) => {
+        if (!active) return;
+        const merged = mergeApprovedComposerTemplates(dbTemplates);
+        if (merged.length > 0) {
+          setApprovedTemplates(merged);
+        }
+      })
+      .catch(() => {
+        // Keep seeded approved templates on fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Wizard Form State
   const [name, setName] = useState<string>(initialDraft?.name || '');
@@ -99,6 +144,9 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
   const [variableMappings, setVariableMappings] = useState<VariableMapping[]>(
     initialDraft?.variableMappings || []
   );
+  const [headerMediaUrl, setHeaderMediaUrl] = useState<string>(
+    initialDraft?.headerMediaUrl || ''
+  );
   const [filterCriteria, setFilterCriteria] = useState<AudienceFilterCriteria>(
     initialDraft?.audienceFilters || { sourceType: 'all' }
   );
@@ -106,53 +154,45 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
   // Recipient Simulation State
   const [simulatedRecipientIndex, setSimulatedRecipientIndex] = useState<number>(0);
 
-  // Active Template & Translation
-  const selectedTemplate = getTemplateById(selectedTemplateId) || approvedTemplates[0];
+  // Active Template & Translation (match by ID or template name so DB-selected templates never fall back to wrong template)
+  const selectedTemplate =
+    getTemplateById(selectedTemplateId, approvedTemplates) ||
+    (initialDraft?.templateName
+      ? getTemplateById(initialDraft.templateName, approvedTemplates)
+      : undefined) ||
+    approvedTemplates[0];
   const activeTranslation =
     selectedTemplate?.translations.find((t) => t.code === languageCode) ||
     selectedTemplate?.translations[0];
 
-  // Initialize smart default variable mappings when template changes
+  const lastMappingInitKeyRef = useRef<string | null>(null);
+
+  // Initialize context-aware smart variable mappings when template, language, or placeholder signature changes
   useEffect(() => {
-    if (!activeTranslation) return;
-    const placeholders = getTemplatePlaceholders(activeTranslation.components);
+    if (!activeTranslation || !selectedTemplate) return;
+    const placeholderSig = getTemplatePlaceholders(activeTranslation.components)
+      .map((p) => `${p.componentType}:${p.placeholder}`)
+      .join(',');
+    const initKey = `${selectedTemplate.id}::${activeTranslation.code}::${placeholderSig}`;
+    if (lastMappingInitKeyRef.current === initKey) return;
 
-    // Only update if existing mappings don't match
-    const newMappings: VariableMapping[] = placeholders.map(({ placeholder, componentType }, idx) => {
-      const existing = variableMappings.find(
-        (m) => m.placeholder === placeholder && m.componentType === componentType
-      );
-      if (existing) return existing;
+    const isInitialDraftMatch =
+      Boolean(initialDraft) &&
+      (selectedTemplate.id === initialDraft?.templateId ||
+        selectedTemplate.name === initialDraft?.templateName) &&
+      activeTranslation.code === initialDraft?.languageCode &&
+      (initialDraft?.variableMappings?.length || 0) > 0 &&
+      lastMappingInitKeyRef.current === null;
 
-      // Smart defaults based on common patterns
-      let sourceField: StandardField = 'name';
-      let fallback = 'Valued Buyer';
-      let staticVal = '';
-      let sourceType: 'field' | 'static' = 'field';
+    const newMappings = buildSmartVariableMappings(
+      activeTranslation.components,
+      isInitialDraftMatch ? initialDraft?.variableMappings : [],
+      isInitialDraftMatch
+    );
 
-      if (idx === 1) {
-        sourceField = 'propertyInterest';
-        fallback = 'our premier project';
-      } else if (idx === 2) {
-        sourceField = 'location';
-        fallback = 'Hyderabad';
-      } else if (idx === 3) {
-        sourceField = 'budget';
-        fallback = 'Competitive Market Pricing';
-      }
-
-      return {
-        placeholder,
-        componentType,
-        sourceType,
-        sourceField,
-        staticValue: staticVal,
-        fallbackValue: fallback,
-      };
-    });
-
+    lastMappingInitKeyRef.current = initKey;
     setVariableMappings(newMappings);
-  }, [selectedTemplateId, languageCode]);
+  }, [selectedTemplate?.id, selectedTemplate?.name, activeTranslation?.code, activeTranslation?.components, approvedTemplates.length]);
 
   // Recalculate audience stats reactively
   const { stats: audienceStats, eligibleContacts } = calculateAudienceEligibility(
@@ -160,12 +200,19 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
     filterCriteria
   );
 
+  // Keep simulatedRecipientIndex within bounds when eligible audience updates
+  const safeRecipientIndex =
+    eligibleContacts.length > 0 ? simulatedRecipientIndex % eligibleContacts.length : 0;
+
+  const isSampleFallbackRecipient = eligibleContacts.length === 0;
+
   // Current recipient for preview
-  const activeRecipient =
+  const activeRecipient: Partial<NormalizedContact> & Record<string, any> =
     eligibleContacts.length > 0
-      ? eligibleContacts[simulatedRecipientIndex % eligibleContacts.length]
+      ? eligibleContacts[safeRecipientIndex]
       : {
           name: 'Rajesh Kumar',
+          formattedPhone: '+91 94939 43946',
           propertyInterest: 'The Cascades',
           location: 'Neopolis, Kokapet',
           budget: '₹2.5 - 3.5 Cr',
@@ -181,6 +228,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
     templateName: selectedTemplate?.name || '',
     languageCode,
     variableMappings,
+    ...(headerMediaUrl ? { headerMediaUrl } : {}),
     audienceFilters: filterCriteria,
     audienceStats,
     status: 'draft',
@@ -189,7 +237,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
     auditTrail: initialDraft?.auditTrail || [],
   };
 
-  const validation = validateCampaignDraft(draftToValidate);
+  const validation = validateCampaignDraft(draftToValidate, selectedTemplate);
 
   // Handle Save Draft (Persists to Staging PostgreSQL DB & Local State)
   const [isSaving, setIsSaving] = useState(false);
@@ -202,17 +250,18 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
 
     setIsSaving(true);
     try {
-      // 1. Prepare recipients from eligibleContacts
-      const audiencePool = eligibleContacts.length > 0 ? eligibleContacts : allContacts;
-      const dbRecipients = audiencePool.map((c) => ({
+      // 1. Prepare recipients strictly from eligibleContacts (never bypass consent/suppression)
+      const dbRecipients = eligibleContacts.map((c) => ({
         phone: c.formattedPhone || c.rawPhone || '',
         normalizedPhone: c.normalizedPhone || c.rawPhone.replace(/\D/g, ''),
         name: c.name || 'Valued Buyer',
         variables: variableMappings.reduce((acc, m) => {
-          acc[m.placeholder] =
-            m.sourceType === 'static'
-              ? m.staticValue || m.fallbackValue
-              : (c as any)[m.sourceField || 'name'] || m.fallbackValue;
+          acc[m.placeholder] = resolvePlaceholderDetails(
+            m.placeholder,
+            m.componentType,
+            variableMappings,
+            c
+          ).resolvedValue;
           return acc;
         }, {} as Record<string, string>),
         consentStatus: (c.consent?.status as any) || 'unverified',
@@ -255,6 +304,139 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
       setIsSaving(false);
     }
   };
+
+  // Gate B: Send Now & Schedule Campaign Execution State
+  const [executionModalOpen, setExecutionModalOpen] = useState(false);
+  const [executionModalMode, setExecutionModalMode] = useState<'send_now' | 'scheduled'>('send_now');
+  const [isExecuting, setIsExecuting] = useState(false);
+  const [executionError, setExecutionError] = useState<string | null>(null);
+
+  const isActiveTranslationApproved =
+    String(activeTranslation?.status || '').toUpperCase() === 'APPROVED';
+
+  const canExecuteCampaign =
+    validation.isValid &&
+    isActiveTranslationApproved &&
+    audienceStats.eligibleAudience > 0 &&
+    !isSaving &&
+    !isExecuting;
+
+  const openExecutionModal = (mode: 'send_now' | 'scheduled') => {
+    setExecutionError(null);
+    setExecutionModalMode(mode);
+    setExecutionModalOpen(true);
+  };
+
+  const handleConfirmExecution = async (opts: {
+    mode: 'send_now' | 'scheduled';
+    scheduledAtUtc: string | null;
+    timezone: string;
+    dryRun: boolean;
+    liveDispatchConfirmed: boolean;
+    userConfirmedExecution: boolean;
+  }) => {
+    setExecutionError(null);
+    setIsExecuting(true);
+    try {
+      const dbRecipients = eligibleContacts.map((c) => ({
+        phone: c.formattedPhone || c.rawPhone || '',
+        normalizedPhone: c.normalizedPhone || c.rawPhone.replace(/\D/g, ''),
+        name: c.name || 'Valued Buyer',
+        variables: variableMappings.reduce((acc, m) => {
+          acc[m.placeholder] = resolvePlaceholderDetails(
+            m.placeholder,
+            m.componentType,
+            variableMappings,
+            c
+          ).resolvedValue;
+          return acc;
+        }, {} as Record<string, string>),
+        consentStatus: (c.consent?.status as string) || 'unverified',
+        consentSource: c.consent?.source || 'staged_import',
+      }));
+
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        draftToValidate.id
+      );
+
+      const res = await prepareAndExecuteCampaign({
+        campaignId: isUuid ? draftToValidate.id : undefined,
+        name: draftToValidate.name,
+        description: `WhatsApp campaign using ${draftToValidate.templateName}`,
+        campaignType: draftToValidate.objective,
+        templateName: draftToValidate.templateName,
+        templateLanguage: draftToValidate.languageCode,
+        templateSnapshot: selectedTemplate,
+        variableMappings: draftToValidate.variableMappings,
+        headerMediaUrl: headerMediaUrl || null,
+        audienceSource: 'combined',
+        executionMode: opts.mode,
+        scheduledAtUtc: opts.scheduledAtUtc,
+        timezone: opts.timezone,
+        dryRun: opts.dryRun,
+        liveDispatchConfirmed: opts.liveDispatchConfirmed,
+        userConfirmedExecution: opts.userConfirmedExecution,
+        exclusionSummary: {
+          totalSelected: audienceStats.totalContacts,
+          eligibleCount: audienceStats.eligibleAudience,
+          ineligibleCount: Math.max(0, audienceStats.totalContacts - audienceStats.eligibleAudience),
+          reasons: {
+            unverified: audienceStats.unverifiedContacts,
+            suppressed: audienceStats.suppressedContacts,
+            invalid_phone: audienceStats.invalidPhoneContacts || 0,
+            duplicates: audienceStats.duplicateContacts,
+            filter_excluded: audienceStats.filterExcludedContacts || 0,
+          },
+        },
+        recipients: dbRecipients,
+      });
+
+      if (!res.success || !res.campaignId) {
+        setExecutionError(res.error || 'Campaign execution failed on backend.');
+        return;
+      }
+
+      const executedDraft: CampaignDraft = {
+        ...draftToValidate,
+        id: res.campaignId,
+        status: (res.status as any) || (opts.mode === 'scheduled' ? 'scheduled' : 'running'),
+      };
+
+      const saved = saveCampaignDraft(
+        executedDraft,
+        'Staff Admin',
+        opts.mode === 'scheduled'
+          ? `Scheduled campaign for ${opts.scheduledAtUtc} (${opts.timezone})`
+          : `Started campaign execution (${res.mode || 'dry_run'})`
+      );
+
+      setExecutionModalOpen(false);
+      if (onExecuted) {
+        onExecuted(saved, {
+          campaignId: res.campaignId,
+          status: res.status || executedDraft.status,
+          executionMode: opts.mode,
+          scheduledAt: res.scheduledAt,
+        });
+      } else {
+        onSaved(saved);
+      }
+    } finally {
+      setIsExecuting(false);
+    }
+  };
+
+  // Resolve sample text for Execution Modal preview
+  const modalPreviewRecipient = eligibleContacts[0] || allContacts[0];
+  const modalHeaderComp = activeTranslation?.components.find((c) => c.type === 'HEADER');
+  const modalBodyComp = activeTranslation?.components.find((c) => c.type === 'BODY');
+  const modalPreviewHeaderText =
+    modalHeaderComp?.format === 'TEXT' && modalHeaderComp.text
+      ? interpolateComponentText(modalHeaderComp.text, 'HEADER', variableMappings, modalPreviewRecipient)
+      : undefined;
+  const modalPreviewBodyText = modalBodyComp?.text
+    ? interpolateComponentText(modalBodyComp.text, 'BODY', variableMappings, modalPreviewRecipient)
+    : 'Select an approved template to preview message content.';
 
   return (
     <div className="space-y-6">
@@ -410,6 +592,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                     onClick={() => {
                       setSelectedTemplateId(tmpl.id);
                       setLanguageCode(tmpl.defaultLanguage);
+                      setHeaderMediaUrl('');
                     }}
                     className={`p-4 rounded-xl border cursor-pointer transition-all ${
                       isSelected
@@ -494,114 +677,314 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
         )}
 
         {/* STEP 6: Live Simulation & Preview */}
-        {currentStep === 6 && activeTranslation && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-              <div>
-                <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                  <Eye className="w-4 h-4 text-emerald-400" />
-                  Live Recipient Personalization Simulator
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Inspect how each verified recipient will view this WhatsApp message with personalized data.
-                </p>
+        {currentStep === 6 && activeTranslation && (() => {
+          const activePlaceholders = getTemplatePlaceholders(activeTranslation.components);
+          const resolvedRows = activePlaceholders.map(({ placeholder, componentType }) =>
+            resolvePlaceholderDetails(placeholder, componentType, variableMappings, activeRecipient)
+          );
+          const hasUnmappedOrMissing = resolvedRows.some((r) => !r.isMapped || r.isMissingValue);
+          const consistency = analyzeTemplateRecipientConsistency(
+            selectedTemplate?.name || '',
+            activeTranslation.components,
+            variableMappings,
+            activeRecipient
+          );
+          const headerComp = activeTranslation.components.find((c) => c.type === 'HEADER');
+          const headerImageInfo = resolveHeaderImageInfo(headerComp, headerMediaUrl || undefined);
+
+          return (
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                  <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
+                    <Eye className="w-4 h-4 text-emerald-400" />
+                    Live Recipient Personalization Simulator
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Inspect how each verified recipient will view this WhatsApp message with personalized data.
+                  </p>
+                  <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-mono bg-slate-950 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-lg">
+                    <Info className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
+                    <span>Preview data source: Active Recipient + Selected Campaign Template.</span>
+                  </div>
+                </div>
+
+                {eligibleContacts.length > 0 && (
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-slate-400">
+                      Recipient {safeRecipientIndex + 1} of {eligibleContacts.length}:
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={safeRecipientIndex === 0}
+                      onClick={() => setSimulatedRecipientIndex((p) => Math.max(0, p - 1))}
+                      className="h-7 px-2 border-slate-700 text-slate-300"
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={safeRecipientIndex >= eligibleContacts.length - 1}
+                      onClick={() => setSimulatedRecipientIndex((p) => p + 1)}
+                      className="h-7 px-2 border-slate-700 text-slate-300"
+                    >
+                      Next
+                    </Button>
+                  </div>
+                )}
               </div>
 
-              {eligibleContacts.length > 0 && (
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="text-slate-400">
-                    Recipient {simulatedRecipientIndex + 1} of {eligibleContacts.length}:
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={simulatedRecipientIndex === 0}
-                    onClick={() => setSimulatedRecipientIndex((p) => Math.max(0, p - 1))}
-                    className="h-7 px-2 border-slate-700 text-slate-300"
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={simulatedRecipientIndex >= eligibleContacts.length - 1}
-                    onClick={() => setSimulatedRecipientIndex((p) => p + 1)}
-                    className="h-7 px-2 border-slate-700 text-slate-300"
-                  >
-                    Next
-                  </Button>
+              {/* Project & Template Consistency Alert */}
+              {consistency.hasMismatch && (
+                <div
+                  className={`rounded-xl p-3.5 text-xs flex items-start gap-2.5 border ${
+                    consistency.isExplicitStaticOverride
+                      ? 'bg-sky-500/10 border-sky-500/30 text-sky-200'
+                      : 'bg-amber-500/10 border-amber-500/40 text-amber-200'
+                  }`}
+                >
+                  {consistency.isExplicitStaticOverride ? (
+                    <Info className="w-4 h-4 text-sky-400 flex-shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                  )}
+                  <div className="space-y-1 flex-1">
+                    <div className="font-bold">
+                      {consistency.isExplicitStaticOverride
+                        ? 'Intentional Cross-Project Campaign Mapping Active'
+                        : 'Recipient Project & Template Content Mismatch'}
+                    </div>
+                    <p className="leading-relaxed opacity-90">{consistency.summary}</p>
+                    <div className="flex flex-wrap gap-3 text-[11px] font-mono pt-0.5">
+                      <span>
+                        Recipient Project:{' '}
+                        <strong className="text-slate-100">{consistency.recipientProject}</strong>
+                      </span>
+                      <span>
+                        Template / Message Content:{' '}
+                        <strong className="text-slate-100">{consistency.effectiveMessageProject}</strong>
+                      </span>
+                    </div>
+                  </div>
                 </div>
               )}
-            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Left Recipient Card & Variable Inspection (7 cols) */}
-              <div className="lg:col-span-7 space-y-4">
-                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-200">Active Simulated Recipient</span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                      Verified Opt-In
-                    </span>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Left Recipient Card & Variable Inspection (7 cols) */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <span className="text-xs font-bold text-slate-200">Active Simulated Recipient</span>
+                      {isSampleFallbackRecipient ? (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                          Sample Preview Profile (0 Eligible Contacts)
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                          Verified Opt-In
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <span className="text-slate-500 block text-[11px]">Name:</span>
+                        <span className="font-semibold text-slate-200">{activeRecipient.name || '—'}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[11px]">Phone:</span>
+                        <span className="font-mono text-slate-200">
+                          {activeRecipient.formattedPhone || activeRecipient.rawPhone || '—'}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[11px]">Location:</span>
+                        <span className="text-slate-200">{activeRecipient.location || '—'}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[11px]">Project:</span>
+                        <span className="text-slate-200">{activeRecipient.propertyInterest || '—'}</span>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                      <span>
+                        Selected Template:{' '}
+                        <code className="text-amber-300 font-mono">{selectedTemplate?.name}</code> (
+                        {activeTranslation.code})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentStep(2)}
+                        className="text-amber-400 hover:text-amber-300 underline"
+                      >
+                        Change Template
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <span className="text-slate-500 block text-[11px]">Name:</span>
-                      <span className="font-semibold text-slate-200">{activeRecipient.name || 'N/A'}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500 block text-[11px]">Phone:</span>
-                      <span className="font-mono text-slate-200">{activeRecipient.formattedPhone || activeRecipient.rawPhone || '+91 94939 43946'}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500 block text-[11px]">Location:</span>
-                      <span className="text-slate-200">{activeRecipient.location || 'Neopolis, Kokapet'}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500 block text-[11px]">Project:</span>
-                      <span className="text-slate-200">{activeRecipient.propertyInterest || 'The Cascades'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
-                  <h5 className="text-xs font-bold text-slate-200">Interpolated Values Table</h5>
-                  <div className="space-y-1.5">
-                    {variableMappings.map((m) => {
-                      const val =
-                        m.sourceType === 'static'
-                          ? m.staticValue || m.fallbackValue
-                          : (activeRecipient as any)[m.sourceField || 'name'] || m.fallbackValue;
-
-                      return (
-                        <div
-                          key={`${m.componentType}_${m.placeholder}`}
-                          className="flex items-center justify-between text-xs py-1 border-b border-slate-800/60"
+                  {/* Image Header Status & Preview Media Override (only if template has IMAGE header) */}
+                  {headerComp?.format === 'IMAGE' && (
+                    <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                          <ImageIcon className="w-3.5 h-3.5 text-emerald-400" />
+                          Header Image Source
+                        </span>
+                        <span
+                          className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
+                            headerImageInfo.status === 'url_available'
+                              ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                              : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                          }`}
                         >
-                          <span className="font-mono text-amber-400">{m.placeholder} ({m.componentType})</span>
-                          <span className="text-slate-200 font-medium">"{val}"</span>
+                          {headerImageInfo.status === 'url_available'
+                            ? 'Template Image Loaded'
+                            : headerImageInfo.status === 'meta_handle_only'
+                            ? 'Meta Handle Attached'
+                            : 'Image Missing'}
+                        </span>
+                      </div>
+
+                      {headerImageInfo.imageUrl ? (
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                          <span className="truncate font-mono">{headerImageInfo.imageUrl}</span>
+                          {headerMediaUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setHeaderMediaUrl('')}
+                              className="text-slate-400 hover:text-red-400 flex items-center gap-1 flex-shrink-0"
+                            >
+                              <X className="w-3 h-3" /> Reset
+                            </button>
+                          )}
                         </div>
-                      );
-                    })}
+                      ) : (
+                        <div className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 space-y-2">
+                          <p>{headerImageInfo.reason}</p>
+                          <div className="flex items-center gap-2">
+                            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-amber-500 cursor-pointer text-[11px]">
+                              <Upload className="w-3 h-3 text-amber-400" />
+                              Attach Local Preview Image
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  if (f) {
+                                    setHeaderMediaUrl(URL.createObjectURL(f));
+                                  }
+                                }}
+                              />
+                            </label>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Interpolated Values Table */}
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h5 className="text-xs font-bold text-slate-200">Interpolated Values Table</h5>
+                      {activePlaceholders.length > 0 && (
+                        <span className="text-[10px] font-mono text-slate-400">
+                          {resolvedRows.length} variable{resolvedRows.length > 1 ? 's' : ''}
+                        </span>
+                      )}
+                    </div>
+
+                    {hasUnmappedOrMissing && (
+                      <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 text-[11px] text-amber-300 flex items-start gap-2">
+                        <AlertTriangle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
+                        <span>
+                          One or more template variables are unmapped or missing resolved values. Update mappings in Step 4 before dispatch.
+                        </span>
+                      </div>
+                    )}
+
+                    {resolvedRows.length === 0 ? (
+                      <div className="text-xs text-slate-400 bg-slate-900/60 border border-slate-800/80 rounded-lg p-3">
+                        No personalization variables in this template.
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto border border-slate-800/80 rounded-lg">
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-slate-900/90 text-[10px] font-mono uppercase text-slate-400 border-b border-slate-800">
+                            <tr>
+                              <th className="py-2 px-3">Variable</th>
+                              <th className="py-2 px-3">Source Field</th>
+                              <th className="py-2 px-3">Resolved Value</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-800/60">
+                            {resolvedRows.map((row) => (
+                              <tr
+                                key={`${row.componentType}_${row.placeholder}`}
+                                className={!row.isMapped || row.isMissingValue ? 'bg-amber-950/20' : ''}
+                              >
+                                <td className="py-2 px-3 font-mono text-amber-400 whitespace-nowrap">
+                                  {row.placeholder}
+                                  <span className="ml-1.5 text-[10px] text-slate-500">
+                                    ({row.componentType})
+                                  </span>
+                                </td>
+                                <td className="py-2 px-3 text-slate-300">
+                                  {row.isMapped ? (
+                                    <span>{row.sourceLabel}</span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 text-amber-400 font-semibold">
+                                      <AlertTriangle className="w-3 h-3" />
+                                      Unmapped
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-2 px-3 font-medium">
+                                  {row.isMissingValue ? (
+                                    <span className="text-red-400 flex items-center gap-1">
+                                      <AlertTriangle className="w-3 h-3 flex-shrink-0" />
+                                      {row.resolvedValue}
+                                    </span>
+                                  ) : (
+                                    <span className="text-slate-100">
+                                      {row.resolvedValue}
+                                      {row.usedFallback && (
+                                        <span className="ml-1.5 text-[10px] text-slate-400 font-normal">
+                                          (fallback)
+                                        </span>
+                                      )}
+                                    </span>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                   </div>
                 </div>
-              </div>
 
-              {/* Right Phone Simulator (5 cols) */}
-              <div className="lg:col-span-5 flex justify-center">
-                <WhatsAppPhonePreview
-                  components={activeTranslation.components}
-                  variableMappings={variableMappings}
-                  recipientData={activeRecipient}
-                  highlightVariables={false}
-                  businessName="Naani Projects"
-                  senderPhone="+91 94939 43946"
-                />
+                {/* Right Phone Simulator (5 cols) */}
+                <div className="lg:col-span-5 flex justify-center">
+                  <WhatsAppPhonePreview
+                    components={activeTranslation.components}
+                    variableMappings={variableMappings}
+                    recipientData={activeRecipient}
+                    highlightVariables={false}
+                    businessName="Naani Projects"
+                    senderPhone="+91 94939 43946"
+                    headerPreviewUrl={headerMediaUrl || undefined}
+                    imageAlt={`${selectedTemplate?.name || 'Template'} header preview`}
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* STEP 7: Summary & Validation */}
         {currentStep === 7 && (
@@ -609,7 +992,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
             <div className="border-b border-slate-800 pb-3">
               <h3 className="text-base font-bold text-slate-100">Step 7: Pre-Flight Summary & Validation</h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Review all configuration parameters before saving draft. No messages will be dispatched.
+                Review all configuration parameters and audience eligibility diagnostics before saving draft. No messages will be dispatched.
               </p>
             </div>
 
@@ -629,7 +1012,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
             ) : (
               <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-xs text-emerald-300 flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
-                <span>All template variables, language translations, and audience criteria passed validation!</span>
+                <span>All template variables, language translations, and configuration checks passed validation!</span>
               </div>
             )}
 
@@ -651,12 +1034,12 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
                 <span className="text-[11px] text-slate-400 block">Campaign Title</span>
-                <span className="text-xs font-bold text-slate-100 mt-0.5 block truncate">{name}</span>
+                <span className="text-xs font-bold text-slate-100 mt-0.5 block truncate">{name || '—'}</span>
               </div>
               <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
                 <span className="text-[11px] text-slate-400 block">Template Name</span>
                 <span className="text-xs font-bold font-mono text-slate-100 mt-0.5 block truncate">
-                  {selectedTemplate.name}
+                  {selectedTemplate?.name || '—'}
                 </span>
               </div>
               <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
@@ -665,19 +1048,157 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                   {languageCode}
                 </span>
               </div>
-              <div className="bg-slate-950 p-4 rounded-xl border border-emerald-500/30">
-                <span className="text-[11px] text-emerald-400 font-bold block">Final Sendable Audience</span>
-                <span className="text-base font-extrabold text-emerald-300 mt-0.5 block">
+              <div
+                className={`bg-slate-950 p-4 rounded-xl border ${
+                  audienceStats.eligibleAudience > 0 ? 'border-emerald-500/30' : 'border-amber-500/40'
+                }`}
+              >
+                <span
+                  className={`text-[11px] font-bold block ${
+                    audienceStats.eligibleAudience > 0 ? 'text-emerald-400' : 'text-amber-400'
+                  }`}
+                >
+                  Final Sendable Audience
+                </span>
+                <span
+                  className={`text-base font-extrabold mt-0.5 block ${
+                    audienceStats.eligibleAudience > 0 ? 'text-emerald-300' : 'text-amber-300'
+                  }`}
+                >
                   {audienceStats.eligibleAudience.toLocaleString()} verified contacts
                 </span>
               </div>
             </div>
 
-            {/* Stage 3 Notice */}
+            {/* Read-Only Audience Eligibility Diagnostics Breakdown */}
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                <div className="flex items-center gap-2">
+                  <Users className="w-4 h-4 text-sky-400" />
+                  <h4 className="text-xs font-bold text-slate-100">
+                    Audience Eligibility Breakdown (Read-Only Diagnostics)
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(5)}
+                  className="text-[11px] text-amber-400 hover:text-amber-300 underline text-left sm:text-right"
+                >
+                  Review Filters in Step 5 →
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5">
+                  <span className="text-[10px] text-slate-400 block">Total matching contacts</span>
+                  <span className="text-sm font-bold text-slate-100 font-mono">
+                    {audienceStats.totalContacts.toLocaleString()}
+                  </span>
+                </div>
+                <div className="bg-slate-900/70 border border-emerald-500/20 rounded-lg p-2.5">
+                  <span className="text-[10px] text-emerald-400 block">Verified opt-in</span>
+                  <span className="text-sm font-bold text-emerald-300 font-mono">
+                    {audienceStats.verifiedOptInContacts.toLocaleString()}
+                  </span>
+                </div>
+                <div className="bg-slate-900/70 border border-amber-500/20 rounded-lg p-2.5">
+                  <span className="text-[10px] text-amber-400 block">Unverified consent</span>
+                  <span className="text-sm font-bold text-amber-300 font-mono">
+                    {audienceStats.unverifiedContacts.toLocaleString()}
+                  </span>
+                </div>
+                <div className="bg-slate-900/70 border border-red-500/20 rounded-lg p-2.5">
+                  <span className="text-[10px] text-red-400 block">Suppressed</span>
+                  <span className="text-sm font-bold text-red-300 font-mono">
+                    {audienceStats.suppressedContacts.toLocaleString()}
+                  </span>
+                </div>
+                <div className="bg-slate-900/70 border border-orange-500/20 rounded-lg p-2.5">
+                  <span className="text-[10px] text-orange-400 block">Invalid phone</span>
+                  <span className="text-sm font-bold text-orange-300 font-mono">
+                    {(audienceStats.invalidPhoneContacts || 0).toLocaleString()}
+                  </span>
+                </div>
+                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5">
+                  <span className="text-[10px] text-slate-400 block">Duplicate contacts</span>
+                  <span className="text-sm font-bold text-slate-300 font-mono">
+                    {audienceStats.duplicateContacts.toLocaleString()}
+                  </span>
+                </div>
+                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5">
+                  <span className="text-[10px] text-slate-400 block">Filter excluded</span>
+                  <span className="text-sm font-bold text-slate-300 font-mono">
+                    {(audienceStats.filterExcludedContacts || 0).toLocaleString()}
+                  </span>
+                </div>
+                <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-lg p-2.5">
+                  <span className="text-[10px] text-emerald-300 font-semibold block">Final eligible audience</span>
+                  <span className="text-sm font-extrabold text-emerald-300 font-mono">
+                    {audienceStats.eligibleAudience.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+
+              {audienceStats.eligibleAudience === 0 && (
+                <div className="bg-amber-950/30 border border-amber-500/30 rounded-lg p-3 text-xs text-amber-200 space-y-1">
+                  <div className="font-bold text-amber-300 flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    Why Eligible Audience Is 0
+                  </div>
+                  {(audienceStats.totalLoadedContacts ?? audienceStats.totalContacts) === 0 ? (
+                    <p>
+                      No contacts have been loaded or imported in the Contact Imports tab yet. Import contacts with documented opt-in consent before dispatching.
+                    </p>
+                  ) : (
+                    <ul className="list-disc list-inside space-y-0.5 text-[11px]">
+                      {(audienceStats.filterExcludedContacts || 0) > 0 && (
+                        <li>
+                          <strong>{audienceStats.filterExcludedContacts}</strong> contact(s) excluded by Step 5 audience filters (loaded pool: {audienceStats.totalLoadedContacts}).
+                        </li>
+                      )}
+                      {audienceStats.unverifiedContacts > 0 && (
+                        <li>
+                          <strong>{audienceStats.unverifiedContacts}</strong> contact(s) quarantined due to unverified/unknown consent (consent is never auto-approved).
+                        </li>
+                      )}
+                      {audienceStats.suppressedContacts > 0 && (
+                        <li>
+                          <strong>{audienceStats.suppressedContacts}</strong> contact(s) excluded by opt-out or Global Suppression List.
+                        </li>
+                      )}
+                      {(audienceStats.invalidPhoneContacts || 0) > 0 && (
+                        <li>
+                          <strong>{audienceStats.invalidPhoneContacts}</strong> contact(s) failed E.164 phone number validation.
+                        </li>
+                      )}
+                      {audienceStats.duplicateContacts > 0 && (
+                        <li>
+                          <strong>{audienceStats.duplicateContacts}</strong> contact(s) excluded as duplicate phone numbers.
+                        </li>
+                      )}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Execution Safety & Lifecycle Banner */}
             <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-slate-400 flex items-start gap-2.5">
               <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-              <div>
-                <span className="font-semibold text-slate-200">Strict Safety Enforcement:</span> Saving this campaign will store it safely in <span className="text-amber-400 font-semibold">draft</span> status. No messages will be dispatched to Meta or recipients until Stage 4 campaign execution is scheduled and explicitly authorized.
+              <div className="space-y-1">
+                <div>
+                  <span className="font-semibold text-slate-200">Execution &amp; Compliance Guard:</span>{' '}
+                  Only Meta-approved templates and explicitly opted-in, non-suppressed contacts can be queued. Backend guards enforce human CRM inbox priority, rate pacing, and explicit confirmation before any live dispatch.
+                </div>
+                {(!canExecuteCampaign && validation.errors.length === 0) && (
+                  <p className="text-amber-300 font-medium">
+                    {!isActiveTranslationApproved
+                      ? 'Send Now & Schedule require a Meta-approved template. You can still save as draft.'
+                      : audienceStats.eligibleAudience <= 0
+                      ? '0 eligible verified contacts — Send Now and Schedule are disabled until eligible contacts exist.'
+                      : ''}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -685,7 +1206,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
       </div>
 
       {/* Navigation Controls Footer */}
-      <div className="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
         <Button
           variant="outline"
           size="sm"
@@ -697,7 +1218,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
           Previous Step
         </Button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {currentStep < STEPS.length ? (
             <Button
               size="sm"
@@ -709,18 +1230,59 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
               <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           ) : (
-            <Button
-              size="sm"
-              onClick={handleSaveDraft}
-              disabled={!validation.isValid}
-              className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs px-5 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-emerald-950/40"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              Save Campaign Draft
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSaveDraft}
+                disabled={!validation.isValid || isSaving || isExecuting}
+                className="border-slate-700 text-slate-200 hover:bg-slate-800 font-semibold text-xs px-4 py-2 rounded-xl flex items-center gap-1.5"
+              >
+                <Save className="w-3.5 h-3.5" />
+                Save as Draft
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => openExecutionModal('scheduled')}
+                disabled={!canExecuteCampaign}
+                className="bg-sky-500 hover:bg-sky-600 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-sky-950/40"
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                Schedule Campaign
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => openExecutionModal('send_now')}
+                disabled={!canExecuteCampaign}
+                className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs px-5 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-emerald-950/40"
+              >
+                <Send className="w-3.5 h-3.5" />
+                Send Campaign Now
+              </Button>
+            </>
           )}
         </div>
       </div>
+
+      {/* Gate B Execution Confirmation & Scheduling Modal */}
+      <CampaignExecutionModal
+        isOpen={executionModalOpen}
+        mode={executionModalMode}
+        campaignName={name || draftToValidate.name}
+        template={selectedTemplate}
+        templateStatus={activeTranslation?.status}
+        languageCode={languageCode}
+        audienceStats={audienceStats}
+        previewBodyText={modalPreviewBodyText}
+        previewHeaderText={modalPreviewHeaderText}
+        previewHeaderImageUrl={
+          modalHeaderComp?.format === 'IMAGE' ? headerMediaUrl || modalHeaderComp.exampleUrl || null : null
+        }
+        isSubmitting={isExecuting}
+        executionError={executionError}
+        onClose={() => !isExecuting && setExecutionModalOpen(false)}
+        onConfirm={handleConfirmExecution}
+      />
     </div>
   );
 };

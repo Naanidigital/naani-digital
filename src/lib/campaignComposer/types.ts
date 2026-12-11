@@ -26,6 +26,7 @@ export interface TemplateComponent {
   example?: {
     body_text?: string[][];
     header_text?: string[];
+    header_handle?: string[];
   };
   buttons?: TemplateButton[];
 }
@@ -51,7 +52,7 @@ export interface VariableMapping {
   placeholder: string; // e.g. '{{1}}'
   componentType: 'HEADER' | 'BODY';
   sourceType: 'field' | 'static';
-  sourceField?: StandardField; // 'name' | 'propertyInterest' | 'location' | 'budget' | 'bhk'
+  sourceField?: StandardField | 'propertyInterest' | 'leadSource'; // Supports both normalized & CRM field keys
   staticValue?: string;
   fallbackValue: string;
 }
@@ -65,13 +66,16 @@ export type CampaignObjective =
   | 'general_promotional';
 
 export interface CampaignAudienceStats {
-  totalContacts: number;
-  validContacts: number;
+  totalLoadedContacts?: number;     // Total contacts before campaign filters
+  filterExcludedContacts?: number;  // Contacts excluded by campaign filters
+  totalContacts: number;            // Total contacts matching campaign filters
+  validContacts: number;            // Matching non-duplicate contacts with valid phone numbers
+  invalidPhoneContacts?: number;    // Matching contacts with invalid phone numbers
   verifiedOptInContacts: number;
   unverifiedContacts: number;
   suppressedContacts: number;
   duplicateContacts: number;
-  eligibleAudience: number; // Strictly verifiedOptIn contacts that are NOT suppressed
+  eligibleAudience: number; // Strictly verifiedOptIn contacts that are NOT suppressed or duplicate
 }
 
 export interface CampaignAuditEntry {
@@ -89,6 +93,7 @@ export interface CampaignDraft {
   templateName: string;
   languageCode: string;
   variableMappings: VariableMapping[];
+  headerMediaUrl?: string;
   audienceFilters: AudienceFilterCriteria;
   audienceStats: CampaignAudienceStats;
   status: 'draft';

@@ -349,17 +349,30 @@ export const CrmCampaignsPage: React.FC = () => {
           timestamp: new Date().toISOString(),
           action: 'Created draft from Template Library',
           actor: 'Staff Admin',
-          details: `Selected template: ${template.name} (${languageCode})`,
+          details: `Selected template: ${tmplName} (${tmplLang})`,
         },
       ],
     });
     setActiveTab('create');
   };
 
-  const handleDraftSaved = (savedDraft: CampaignDraft) => {
+  const handleDraftSaved = (_savedDraft: CampaignDraft) => {
     setDrafts(getCampaignDrafts());
     setEditingDraft(null);
     setActiveTab('history');
+  };
+
+  const handleCampaignExecuted = (
+    executedDraft: CampaignDraft,
+    execution: { campaignId: string; status: string; executionMode: 'send_now' | 'scheduled' }
+  ) => {
+    setDrafts(getCampaignDrafts());
+    setEditingDraft(null);
+    if (execution.executionMode === 'send_now') {
+      setMonitoredDraft(executedDraft);
+    } else {
+      setActiveTab('history');
+    }
   };
 
   const filteredAudience = filterCampaignAudience(allContacts, filterCriteria);
@@ -386,11 +399,21 @@ export const CrmCampaignsPage: React.FC = () => {
               WhatsApp Campaign Manager
             </h1>
             <span className="text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded font-mono uppercase font-bold">
-              Production: lpbdwmpglwdedqdiovqu
+              {import.meta.env.VITE_STAGING_MODE === 'true' ? 'Staging: ' : 'Production: '}
+              {(import.meta.env.VITE_CRM_SUPABASE_URL || 'https://lpbdwmpglwdedqdiovqu.supabase.co')
+                .replace(/^https?:\/\//, '')
+                .split('.')[0]}
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Enterprise WhatsApp campaign manager connected to production Supabase backend (<code className="text-emerald-400">lpbdwmpglwdedqdiovqu</code>) with dry-run safety lock and Meta Cloud API observability.
+            Enterprise WhatsApp campaign manager connected to{' '}
+            {import.meta.env.VITE_STAGING_MODE === 'true' ? 'staging' : 'production'} Supabase backend (
+            <code className="text-emerald-400">
+              {(import.meta.env.VITE_CRM_SUPABASE_URL || 'https://lpbdwmpglwdedqdiovqu.supabase.co')
+                .replace(/^https?:\/\//, '')
+                .split('.')[0]}
+            </code>
+            ) with dry-run safety lock and Meta Cloud API observability.
           </p>
         </div>
 
@@ -550,6 +573,7 @@ export const CrmCampaignsPage: React.FC = () => {
             setActiveTab('dashboard');
           }}
           onSaved={handleDraftSaved}
+          onExecuted={handleCampaignExecuted}
         />
       )}
 

@@ -85,20 +85,28 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
       </div>
 
       {/* KPI Counters Banner (Real-time Breakdown) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {/* Total Ingested */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+        {/* Total Matching Filters */}
         <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
-          <span className="text-[11px] text-slate-400 font-medium block">Total Contacts</span>
+          <span className="text-[11px] text-slate-400 font-medium block">Matching Filters</span>
           <span className="text-lg font-bold text-slate-200 mt-0.5 block">
             {audienceStats.totalContacts.toLocaleString()}
           </span>
         </div>
 
-        {/* Valid E.164 */}
+        {/* Filter Excluded */}
         <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
-          <span className="text-[11px] text-slate-400 font-medium block">Valid E.164</span>
-          <span className="text-lg font-bold text-sky-400 mt-0.5 block">
-            {audienceStats.validContacts.toLocaleString()}
+          <span className="text-[11px] text-slate-400 font-medium block">Filter Excluded</span>
+          <span className="text-lg font-bold text-slate-400 mt-0.5 block">
+            {(audienceStats.filterExcludedContacts || 0).toLocaleString()}
+          </span>
+        </div>
+
+        {/* Invalid Phone */}
+        <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
+          <span className="text-[11px] text-slate-400 font-medium block">Invalid Phone</span>
+          <span className="text-lg font-bold text-orange-400 mt-0.5 block">
+            {(audienceStats.invalidPhoneContacts || 0).toLocaleString()}
           </span>
         </div>
 

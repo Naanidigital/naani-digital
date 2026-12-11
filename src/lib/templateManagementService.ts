@@ -72,7 +72,7 @@ export const SEED_TEMPLATES: CrmWhatsAppTemplate[] = [
         type: 'HEADER',
         format: 'IMAGE',
         example: {
-          header_text: ['https://naani.in/assets/canny-aravindam-clubhouse.jpg'],
+          header_text: ['/assets/canny-aravindam/canny-aravindam-clubhouse.jpg'],
         },
       },
       {
@@ -116,7 +116,7 @@ export const SEED_TEMPLATES: CrmWhatsAppTemplate[] = [
         type: 'HEADER',
         format: 'IMAGE',
         example: {
-          header_text: ['https://naani.in/assets/the-cascades-neopolis.jpg'],
+          header_text: ['/cascades/the-cascades-neopolis-elevation-hero.jpg'],
         },
       },
       {

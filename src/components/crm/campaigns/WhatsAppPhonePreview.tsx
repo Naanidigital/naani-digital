@@ -3,8 +3,9 @@
 // Visualizes template text, media headers, variable substitutions, and buttons
 // ==============================================================================
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCheck,
   ExternalLink,
   Phone,
@@ -15,7 +16,10 @@ import {
   Video
 } from 'lucide-react';
 import { TemplateComponent, VariableMapping } from '@/lib/campaignComposer/types';
-import { interpolateComponentText } from '@/lib/campaignComposer/templateService';
+import {
+  interpolateComponentText,
+  resolveHeaderImageInfo,
+} from '@/lib/campaignComposer/templateService';
 
 interface WhatsAppPhonePreviewProps {
   components: TemplateComponent[];
@@ -24,6 +28,8 @@ interface WhatsAppPhonePreviewProps {
   highlightVariables?: boolean;
   businessName?: string;
   senderPhone?: string;
+  headerPreviewUrl?: string;
+  imageAlt?: string;
 }
 
 export const WhatsAppPhonePreview: React.FC<WhatsAppPhonePreviewProps> = ({
@@ -33,11 +39,20 @@ export const WhatsAppPhonePreview: React.FC<WhatsAppPhonePreviewProps> = ({
   highlightVariables = false,
   businessName = 'Naani Projects',
   senderPhone = '+91 94939 43946',
+  headerPreviewUrl,
+  imageAlt,
 }) => {
   const headerComp = components.find((c) => c.type === 'HEADER');
   const bodyComp = components.find((c) => c.type === 'BODY');
   const footerComp = components.find((c) => c.type === 'FOOTER');
   const buttonsComp = components.find((c) => c.type === 'BUTTONS');
+
+  const headerImageInfo = resolveHeaderImageInfo(headerComp, headerPreviewUrl);
+  const [imageLoadError, setImageLoadError] = useState<boolean>(false);
+
+  useEffect(() => {
+    setImageLoadError(false);
+  }, [headerImageInfo.imageUrl]);
 
   // Interpolated or raw texts
   const interpolatedHeader = headerComp?.text
@@ -96,11 +111,46 @@ export const WhatsAppPhonePreview: React.FC<WhatsAppPhonePreviewProps> = ({
           {headerComp && (
             <div className="mb-2 rounded-lg overflow-hidden border border-slate-700/60 bg-slate-800/60">
               {headerComp.format === 'IMAGE' && (
-                <div className="h-32 bg-gradient-to-tr from-slate-800 to-slate-700 flex flex-col items-center justify-center text-slate-400 gap-1 p-2 text-center">
-                  <ImageIcon className="w-8 h-8 text-emerald-400" />
-                  <span className="text-[11px] font-medium text-slate-300">Project Launch Image</span>
-                  <span className="text-[9px] text-slate-400">the-cascades-neopolis.jpg</span>
-                </div>
+                headerImageInfo.imageUrl && !imageLoadError ? (
+                  <div className="relative w-full aspect-video bg-slate-900 overflow-hidden">
+                    <img
+                      src={headerImageInfo.imageUrl}
+                      alt={imageAlt || 'WhatsApp template header image'}
+                      className="w-full h-full object-cover"
+                      onError={() => setImageLoadError(true)}
+                    />
+                  </div>
+                ) : imageLoadError ? (
+                  <div
+                    role="alert"
+                    className="h-32 bg-red-950/30 border border-red-500/30 flex flex-col items-center justify-center text-red-300 gap-1 p-3 text-center"
+                  >
+                    <AlertTriangle className="w-7 h-7 text-red-400" />
+                    <span className="text-[11px] font-semibold">Header Image Failed to Load</span>
+                    <span className="text-[9px] text-red-300/80 break-all line-clamp-2">
+                      {headerImageInfo.imageUrl}
+                    </span>
+                  </div>
+                ) : headerImageInfo.status === 'meta_handle_only' ? (
+                  <div className="h-32 bg-slate-900/90 border border-amber-500/30 flex flex-col items-center justify-center text-amber-300 gap-1 p-3 text-center">
+                    <ImageIcon className="w-7 h-7 text-amber-400" />
+                    <span className="text-[11px] font-semibold">Meta Media Handle Attached</span>
+                    <span className="text-[9px] text-slate-400 leading-snug">
+                      {headerImageInfo.reason}
+                    </span>
+                  </div>
+                ) : (
+                  <div
+                    role="alert"
+                    className="h-32 bg-amber-950/30 border border-amber-500/30 flex flex-col items-center justify-center text-amber-300 gap-1 p-3 text-center"
+                  >
+                    <AlertTriangle className="w-7 h-7 text-amber-400" />
+                    <span className="text-[11px] font-semibold">Header Image Missing</span>
+                    <span className="text-[9px] text-amber-200/80 leading-snug">
+                      {headerImageInfo.reason || 'No valid image URL or uploaded image is configured for this template.'}
+                    </span>
+                  </div>
+                )
               )}
               {headerComp.format === 'VIDEO' && (
                 <div className="h-32 bg-slate-800 flex flex-col items-center justify-center text-slate-400 gap-1">

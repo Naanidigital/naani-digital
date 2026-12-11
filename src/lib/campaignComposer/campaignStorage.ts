@@ -8,6 +8,7 @@ import {
   CampaignAudienceStats,
   CampaignAuditEntry,
   VariableMapping,
+  WhatsAppTemplate,
 } from './types';
 import { NormalizedContact, AudienceFilterCriteria } from '../campaignImport/types';
 import { filterCampaignAudience } from '../campaignImport/audienceFilter';
@@ -180,57 +181,73 @@ export function calculateAudienceEligibility(
   quarantinedContacts: NormalizedContact[];
   suppressedContacts: NormalizedContact[];
 } {
-  // Always include suppressed in intermediate filter to calculate exact suppression statistics
+  // Always include suppressed in intermediate filter to compute full matching breakdown
   const filteredResult = filterCampaignAudience(allContacts, {
     ...filterCriteria,
     includeSuppressed: true,
   });
   const contacts = filteredResult.contacts;
+  const totalLoadedContacts = allContacts.length;
+  const filterExcludedContacts = Math.max(0, totalLoadedContacts - contacts.length);
 
   let validContacts = 0;
+  let invalidPhoneContacts = 0;
   let verifiedOptInContacts = 0;
   let unverifiedContacts = 0;
   let suppressedContactsCount = 0;
   let duplicateContacts = 0;
 
+  const seenNormalizedPhones = new Set<string>();
   const eligibleContacts: NormalizedContact[] = [];
   const quarantinedContacts: NormalizedContact[] = [];
   const suppressedContactsList: NormalizedContact[] = [];
 
   for (const c of contacts) {
-    if (!c.isValid) {
+    // 1. In-file or cross-batch duplicate detection (note: importEngine marks file duplicates as isValid=false)
+    const normPhone = c.normalizedPhone ? String(c.normalizedPhone).trim() : '';
+    const isDuplicate =
+      Boolean(c.isDuplicateInFile) ||
+      Boolean(c.isDuplicateInCrm) ||
+      (Boolean(normPhone) && seenNormalizedPhones.has(normPhone));
+
+    if (!c.isValid && !c.isDuplicateInFile) {
+      invalidPhoneContacts++;
       continue;
+    }
+
+    if (isDuplicate) {
+      duplicateContacts++;
+      continue;
+    }
+
+    if (normPhone) {
+      seenNormalizedPhones.add(normPhone);
     }
     validContacts++;
 
-    if (c.isDuplicateInFile || c.isDuplicateInCrm) {
-      duplicateContacts++;
-    }
-
-    if (c.isSuppressed) {
+    // 2. Suppression and opt-out enforcement (never bypassed)
+    if (c.isSuppressed || c.consent?.status === 'suppressed' || c.consent?.status === 'opted_out') {
       suppressedContactsCount++;
       suppressedContactsList.push(c);
       continue;
     }
 
-    if (c.consent.status === 'unverified') {
+    // 3. Explicit consent gate: ONLY 'opted_in' may receive campaign dispatches; unknown/unverified quarantined
+    if (c.consent?.status === 'opted_in') {
+      verifiedOptInContacts++;
+      eligibleContacts.push(c);
+    } else {
       unverifiedContacts++;
       quarantinedContacts.push(c);
-      continue; // STRICT: Unverified cannot be eligible
-    }
-
-    if (c.consent.status === 'opted_in') {
-      verifiedOptInContacts++;
-      // Eligible only if not suppressed and not duplicate
-      if (!c.isDuplicateInFile && !c.isDuplicateInCrm) {
-        eligibleContacts.push(c);
-      }
     }
   }
 
   const stats: CampaignAudienceStats = {
+    totalLoadedContacts,
+    filterExcludedContacts,
     totalContacts: contacts.length,
     validContacts,
+    invalidPhoneContacts,
     verifiedOptInContacts,
     unverifiedContacts,
     suppressedContacts: suppressedContactsCount,
@@ -249,7 +266,10 @@ export function calculateAudienceEligibility(
 /**
  * Performs full validation before saving a campaign draft
  */
-export function validateCampaignDraft(draft: CampaignDraft): {
+export function validateCampaignDraft(
+  draft: CampaignDraft,
+  resolvedTemplate?: WhatsAppTemplate
+): {
   isValid: boolean;
   errors: string[];
   warnings: string[];
@@ -265,12 +285,14 @@ export function validateCampaignDraft(draft: CampaignDraft): {
     errors.push('A WhatsApp template must be selected.');
   }
 
-  const template = getTemplateById(draft.templateId);
+  const template = resolvedTemplate || getTemplateById(draft.templateId) || getTemplateById(draft.templateName);
   if (!template) {
     errors.push('Selected WhatsApp template was not found.');
   } else {
     // Check translation
-    const translation = template.translations.find((t) => t.code === draft.languageCode);
+    const translation =
+      template.translations.find((t) => t.code === draft.languageCode) ||
+      template.translations.find((t) => t.code.toLowerCase() === draft.languageCode.toLowerCase());
     if (!translation) {
       errors.push(`Language '${draft.languageCode}' is not supported by template '${template.name}'.`);
     } else {
@@ -292,7 +314,29 @@ export function validateCampaignDraft(draft: CampaignDraft): {
   }
 
   if (draft.audienceStats.eligibleAudience === 0) {
-    warnings.push('Eligible audience is currently 0. Add verified contacts before sending.');
+    const reasons: string[] = [];
+    if ((draft.audienceStats.totalLoadedContacts ?? draft.audienceStats.totalContacts) === 0) {
+      reasons.push('no contacts have been imported/loaded yet');
+    } else {
+      if ((draft.audienceStats.filterExcludedContacts || 0) > 0) {
+        reasons.push(`${draft.audienceStats.filterExcludedContacts} excluded by filters`);
+      }
+      if (draft.audienceStats.unverifiedContacts > 0) {
+        reasons.push(`${draft.audienceStats.unverifiedContacts} unverified consent`);
+      }
+      if (draft.audienceStats.suppressedContacts > 0) {
+        reasons.push(`${draft.audienceStats.suppressedContacts} suppressed/opted-out`);
+      }
+      if ((draft.audienceStats.invalidPhoneContacts || 0) > 0) {
+        reasons.push(`${draft.audienceStats.invalidPhoneContacts} invalid phone numbers`);
+      }
+      if (draft.audienceStats.duplicateContacts > 0) {
+        reasons.push(`${draft.audienceStats.duplicateContacts} duplicates`);
+      }
+    }
+    warnings.push(
+      `Eligible audience is currently 0 (${reasons.length > 0 ? reasons.join(', ') : 'add verified opt-in contacts before sending'}).`
+    );
   }
 
   if (draft.audienceStats.unverifiedContacts > 0) {
@@ -303,7 +347,7 @@ export function validateCampaignDraft(draft: CampaignDraft): {
 
   if (draft.audienceStats.suppressedContacts > 0) {
     warnings.push(
-      `${draft.audienceStats.suppressedContacts} contact(s) are on the global suppression list and excluded.`
+      `${draft.audienceStats.suppressedContacts} contact(s) are on the global suppression list or opted out and excluded.`
     );
   }
 

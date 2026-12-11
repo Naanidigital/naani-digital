@@ -25,7 +25,7 @@ interface VariableMapperCardProps {
   onChangeMappings: (newMappings: VariableMapping[]) => void;
 }
 
-const AVAILABLE_FIELDS: Array<{ field: StandardField; label: string; example: string }> = [
+const AVAILABLE_FIELDS: Array<{ field: NonNullable<VariableMapping['sourceField']>; label: string; example: string }> = [
   { field: 'name', label: '👤 Recipient Full Name', example: 'e.g. Rajesh Kumar' },
   { field: 'propertyInterest', label: '🏢 Property / Project', example: 'e.g. The Cascades' },
   { field: 'location', label: '📍 Preferred Location', example: 'e.g. Neopolis, Kokapet' },
@@ -111,7 +111,7 @@ export const VariableMapperCard: React.FC<VariableMapperCardProps> = ({
             placeholder,
             componentType,
             sourceType: 'field' as const,
-            sourceField: (index === 0 ? 'name' : index === 1 ? 'propertyInterest' : 'location') as StandardField,
+            sourceField: (index === 0 ? 'name' : index === 1 ? 'propertyInterest' : 'location') as VariableMapping['sourceField'],
             fallbackValue: index === 0 ? 'Valued Buyer' : index === 1 ? 'our premier project' : 'Hyderabad',
           };
 
@@ -175,7 +175,7 @@ export const VariableMapperCard: React.FC<VariableMapperCardProps> = ({
                       value={current.sourceField || 'name'}
                       onChange={(e) =>
                         handleUpdate(placeholder, componentType, {
-                          sourceField: e.target.value as StandardField,
+                          sourceField: e.target.value as VariableMapping['sourceField'],
                         })
                       }
                       className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"

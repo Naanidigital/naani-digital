@@ -268,6 +268,7 @@ Deno.serve(async (req: Request) => {
         wabaId: WHATSAPP_BUSINESS_ACCOUNT_ID,
         graphApiVersion: GRAPH_API_VERSION,
         metaCredentialsConfigured: !!WHATSAPP_ACCESS_TOKEN,
+        metaAppIdConfigured: !!(Deno.env.get("META_APP_ID") || Deno.env.get("WHATSAPP_APP_ID")),
         timestamp: new Date().toISOString(),
       }),
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -680,6 +681,67 @@ Deno.serve(async (req: Request) => {
 
       return new Response(
         JSON.stringify({ success: true, count: data?.length || 0, templates: data || [] }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // --------------------------------------------------------------------------
+    // ACTION 4: Read-only Meta App & WABA Configuration Verification
+    // --------------------------------------------------------------------------
+    if (action === "verify_config") {
+      const envAppId = Deno.env.get("META_APP_ID") || Deno.env.get("WHATSAPP_APP_ID");
+      const metaAppIdConfigured = !!(envAppId && envAppId.trim());
+      let tokenAppVerified = false;
+      let tokenAppName: string | null = null;
+      let tokenAppMatchesConfigured = false;
+      let wabaVerified = false;
+      let wabaName: string | null = null;
+      let diagnosticError: string | null = null;
+
+      if (WHATSAPP_ACCESS_TOKEN) {
+        try {
+          const [appRes, wabaRes] = await Promise.all([
+            fetch(`https://graph.facebook.com/${GRAPH_API_VERSION}/app?fields=id,name`, {
+              headers: { Authorization: `Bearer ${WHATSAPP_ACCESS_TOKEN}` },
+            }),
+            fetch(`https://graph.facebook.com/${GRAPH_API_VERSION}/${WHATSAPP_BUSINESS_ACCOUNT_ID}?fields=id,name`, {
+              headers: { Authorization: `Bearer ${WHATSAPP_ACCESS_TOKEN}` },
+            }),
+          ]);
+          const [appData, wabaData] = await Promise.all([appRes.json(), wabaRes.json()]);
+
+          if (appRes.ok && appData.id) {
+            tokenAppVerified = true;
+            tokenAppName = appData.name || null;
+            tokenAppMatchesConfigured = metaAppIdConfigured && appData.id === envAppId!.trim();
+          } else if (appData.error) {
+            diagnosticError = formatMetaError(appData.error);
+          }
+
+          if (wabaRes.ok && wabaData.id) {
+            wabaVerified = wabaData.id === WHATSAPP_BUSINESS_ACCOUNT_ID;
+            wabaName = wabaData.name || null;
+          } else if (wabaData.error && !diagnosticError) {
+            diagnosticError = formatMetaError(wabaData.error);
+          }
+        } catch (err: any) {
+          diagnosticError = err.message;
+        }
+      }
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          metaCredentialsConfigured: !!WHATSAPP_ACCESS_TOKEN,
+          metaAppIdConfigured,
+          tokenAppVerified,
+          tokenAppName,
+          tokenAppMatchesConfigured,
+          wabaVerified,
+          wabaId: WHATSAPP_BUSINESS_ACCOUNT_ID,
+          wabaName,
+          diagnosticError,
+        }),
         { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }

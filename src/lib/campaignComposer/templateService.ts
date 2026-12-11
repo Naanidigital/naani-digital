@@ -30,7 +30,7 @@ export const MOCK_WHATSAPP_TEMPLATES: WhatsAppTemplate[] = [
             type: 'HEADER',
             format: 'IMAGE',
             example: {
-              header_text: ['https://naani.in/assets/canny-aravindam-clubhouse.jpg'],
+              header_text: ['/assets/canny-aravindam/canny-aravindam-clubhouse.jpg'],
             },
           },
           {
@@ -76,7 +76,7 @@ export const MOCK_WHATSAPP_TEMPLATES: WhatsAppTemplate[] = [
             type: 'HEADER',
             format: 'IMAGE',
             example: {
-              header_text: ['https://naani.in/assets/the-cascades-neopolis.jpg'],
+              header_text: ['/cascades/the-cascades-neopolis-elevation-hero.jpg'],
             },
           },
           {
@@ -114,6 +114,9 @@ export const MOCK_WHATSAPP_TEMPLATES: WhatsAppTemplate[] = [
           {
             type: 'HEADER',
             format: 'IMAGE',
+            example: {
+              header_text: ['/cascades/the-cascades-neopolis-elevation-hero.jpg'],
+            },
           },
           {
             type: 'BODY',
@@ -405,10 +408,527 @@ export function getApprovedTemplates(category?: WhatsAppTemplateCategory): Whats
 }
 
 /**
- * Finds a template by its ID
+ * Finds a template by its ID or template name
  */
-export function getTemplateById(id: string): WhatsAppTemplate | undefined {
-  return MOCK_WHATSAPP_TEMPLATES.find((t) => t.id === id);
+export function getTemplateById(idOrName: string, extraTemplates: WhatsAppTemplate[] = []): WhatsAppTemplate | undefined {
+  const pool = extraTemplates.length > 0 ? extraTemplates : MOCK_WHATSAPP_TEMPLATES;
+  return pool.find((t) => t.id === idOrName) || pool.find((t) => t.name === idOrName);
+}
+
+const STANDARD_FIELD_LABELS: Record<string, string> = {
+  name: 'Recipient name',
+  location: 'Location',
+  propertyInterest: 'Project name',
+  property_interest: 'Project name',
+  budget: 'Budget',
+  bhk: 'BHK configuration',
+  leadSource: 'Lead source',
+  lead_source: 'Lead source',
+  phone: 'Phone number',
+  email: 'Email address',
+};
+
+/**
+ * Human-readable label for a variable mapping's source field.
+ */
+export function getSourceFieldLabel(mapping?: VariableMapping): string {
+  if (!mapping) return 'Unmapped';
+  if (mapping.sourceType === 'static') return 'Static campaign value';
+  if (!mapping.sourceField) return 'Unmapped field';
+  return STANDARD_FIELD_LABELS[mapping.sourceField] || mapping.sourceField;
+}
+
+/**
+ * Safely reads a recipient attribute supporting camelCase, snake_case, and customVariables.
+ */
+export function getRecipientFieldValue(recipient: Record<string, any> | undefined, sourceField?: string): string {
+  if (!recipient || !sourceField) return '';
+
+  const aliasMap: Record<string, string[]> = {
+    propertyInterest: ['propertyInterest', 'property_interest'],
+    property_interest: ['propertyInterest', 'property_interest'],
+    leadSource: ['leadSource', 'lead_source'],
+    lead_source: ['leadSource', 'lead_source'],
+    phone: ['formattedPhone', 'rawPhone', 'normalizedPhone', 'phone'],
+  };
+
+  const keysToTry = aliasMap[sourceField] || [sourceField];
+  for (const key of keysToTry) {
+    const val = recipient[key];
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      return String(val).trim();
+    }
+  }
+
+  if (recipient.customVariables && typeof recipient.customVariables === 'object') {
+    for (const key of keysToTry) {
+      const val = recipient.customVariables[key];
+      if (val !== undefined && val !== null && String(val).trim() !== '') {
+        return String(val).trim();
+      }
+    }
+  }
+
+  return '';
+}
+
+export interface ResolvedPlaceholderDetail {
+  placeholder: string;
+  componentType: 'HEADER' | 'BODY';
+  isMapped: boolean;
+  isMissingValue: boolean;
+  sourceType: 'field' | 'static' | 'unmapped';
+  sourceLabel: string;
+  resolvedValue: string;
+  usedFallback: boolean;
+  warningMessage?: string;
+}
+
+/**
+ * Resolves full diagnostics for a single template placeholder.
+ */
+export function resolvePlaceholderDetails(
+  placeholder: string,
+  componentType: 'HEADER' | 'BODY',
+  mappings: VariableMapping[],
+  recipient: Record<string, any>
+): ResolvedPlaceholderDetail {
+  const mapping = mappings.find(
+    (m) => m.placeholder === placeholder && m.componentType === componentType
+  );
+
+  if (!mapping) {
+    return {
+      placeholder,
+      componentType,
+      isMapped: false,
+      isMissingValue: true,
+      sourceType: 'unmapped',
+      sourceLabel: 'Unmapped',
+      resolvedValue: `[${placeholder}]`,
+      usedFallback: false,
+      warningMessage: `Variable ${placeholder} (${componentType}) is not mapped to any contact field or static text.`,
+    };
+  }
+
+  const sourceLabel = getSourceFieldLabel(mapping);
+
+  if (mapping.sourceType === 'static') {
+    const staticVal = mapping.staticValue?.trim() || '';
+    const fallbackVal = mapping.fallbackValue?.trim() || '';
+    if (staticVal) {
+      return {
+        placeholder,
+        componentType,
+        isMapped: true,
+        isMissingValue: false,
+        sourceType: 'static',
+        sourceLabel,
+        resolvedValue: staticVal,
+        usedFallback: false,
+      };
+    }
+    if (fallbackVal) {
+      return {
+        placeholder,
+        componentType,
+        isMapped: true,
+        isMissingValue: false,
+        sourceType: 'static',
+        sourceLabel,
+        resolvedValue: fallbackVal,
+        usedFallback: true,
+        warningMessage: `Static value is empty for ${placeholder}; using fallback "${fallbackVal}".`,
+      };
+    }
+    return {
+      placeholder,
+      componentType,
+      isMapped: true,
+      isMissingValue: true,
+      sourceType: 'static',
+      sourceLabel,
+      resolvedValue: `[${placeholder}]`,
+      usedFallback: false,
+      warningMessage: `Static value and fallback are both empty for ${placeholder}.`,
+    };
+  }
+
+  // Contact field mapping
+  const fieldVal = getRecipientFieldValue(recipient, mapping.sourceField);
+  if (fieldVal) {
+    return {
+      placeholder,
+      componentType,
+      isMapped: true,
+      isMissingValue: false,
+      sourceType: 'field',
+      sourceLabel,
+      resolvedValue: fieldVal,
+      usedFallback: false,
+    };
+  }
+
+  const fallbackVal = mapping.fallbackValue?.trim() || '';
+  if (fallbackVal) {
+    return {
+      placeholder,
+      componentType,
+      isMapped: true,
+      isMissingValue: false,
+      sourceType: 'field',
+      sourceLabel,
+      resolvedValue: fallbackVal,
+      usedFallback: true,
+    };
+  }
+
+  return {
+    placeholder,
+    componentType,
+    isMapped: true,
+    isMissingValue: true,
+    sourceType: 'field',
+    sourceLabel,
+    resolvedValue: `[${placeholder}]`,
+    usedFallback: false,
+    warningMessage: `Recipient is missing "${sourceLabel}" and no fallback value is set for ${placeholder}.`,
+  };
+}
+
+/**
+ * Infers context-aware variable mappings from template wording.
+ */
+export function buildSmartVariableMappings(
+  components: TemplateComponent[],
+  existingMappings: VariableMapping[] = [],
+  preserveExisting: boolean = false
+): VariableMapping[] {
+  const placeholders = getTemplatePlaceholders(components);
+  const bodyText = components.find((c) => c.type === 'BODY')?.text || '';
+  const headerText = components.find((c) => c.type === 'HEADER')?.text || '';
+
+  return placeholders.map(({ placeholder, componentType }, idx) => {
+    if (preserveExisting) {
+      const existing = existingMappings.find(
+        (m) => m.placeholder === placeholder && m.componentType === componentType
+      );
+      if (existing) return existing;
+    }
+
+    const sourceText = componentType === 'HEADER' ? headerText : bodyText;
+    const escaped = placeholder.replace(/[{}]/g, '\\$&');
+    const contextRegex = new RegExp(`([^\\n]{0,45})${escaped}`, 'i');
+    const contextMatch = sourceText.match(contextRegex);
+    const before = (contextMatch?.[1] || '').toLowerCase();
+
+    let sourceField: VariableMapping['sourceField'] = 'name';
+    let fallback = 'Valued Buyer';
+
+    if (/located in|in\s+$|location|area|city/.test(before)) {
+      sourceField = 'location';
+      fallback = 'Hyderabad';
+    } else if (/preview of|walkthrough of|visit for|for\s+$|at\s+$|project|property/.test(before)) {
+      sourceField = 'propertyInterest';
+      fallback = 'our premier project';
+    } else if (/₹|price|starting at|budget|cost/.test(before)) {
+      sourceField = 'budget';
+      fallback = 'Competitive Market Pricing';
+    } else if (/bhk|configuration|bedroom/.test(before)) {
+      sourceField = 'bhk';
+      fallback = '3 BHK';
+    } else if (/hello|hi|dear|నమస్కారం|नमस्ते/.test(before) || idx === 0) {
+      sourceField = 'name';
+      fallback = 'Valued Buyer';
+    } else if (idx === 1) {
+      sourceField = 'propertyInterest';
+      fallback = 'our premier project';
+    } else if (idx === 2) {
+      sourceField = 'location';
+      fallback = 'Hyderabad';
+    } else if (idx === 3) {
+      sourceField = 'budget';
+      fallback = 'Competitive Market Pricing';
+    }
+
+    return {
+      placeholder,
+      componentType,
+      sourceType: 'field',
+      sourceField,
+      staticValue: '',
+      fallbackValue: fallback,
+    };
+  });
+}
+
+export interface HeaderImageInfo {
+  imageUrl: string | null;
+  metaHandle: string | null;
+  status: 'url_available' | 'meta_handle_only' | 'missing' | 'invalid_url';
+  reason?: string;
+}
+
+function isRenderableImageUrl(val?: string | null): boolean {
+  if (!val || typeof val !== 'string') return false;
+  const trimmed = val.trim();
+  return (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('blob:') ||
+    trimmed.startsWith('data:image/')
+  );
+}
+
+/**
+ * Resolves the authentic image preview source for an IMAGE header component.
+ * Never fabricates or substitutes a placeholder project image.
+ */
+export function resolveHeaderImageInfo(
+  headerComp?: TemplateComponent,
+  overrideImageUrl?: string | null
+): HeaderImageInfo {
+  if (!headerComp || headerComp.format !== 'IMAGE') {
+    return { imageUrl: null, metaHandle: null, status: 'missing' };
+  }
+
+  const rawHandle = headerComp.example?.header_handle?.[0]?.trim() || null;
+  const rawHeaderTextUrl = headerComp.example?.header_text?.[0]?.trim() || null;
+
+  if (overrideImageUrl && overrideImageUrl.trim()) {
+    if (isRenderableImageUrl(overrideImageUrl)) {
+      return { imageUrl: overrideImageUrl.trim(), metaHandle: rawHandle, status: 'url_available' };
+    }
+    return {
+      imageUrl: null,
+      metaHandle: rawHandle,
+      status: 'invalid_url',
+      reason: 'Provided header preview URL is not a valid image link.',
+    };
+  }
+
+  if (rawHandle && isRenderableImageUrl(rawHandle)) {
+    return { imageUrl: rawHandle, metaHandle: rawHandle, status: 'url_available' };
+  }
+
+  if (rawHeaderTextUrl && isRenderableImageUrl(rawHeaderTextUrl)) {
+    return { imageUrl: rawHeaderTextUrl, metaHandle: rawHandle, status: 'url_available' };
+  }
+
+  if (rawHandle) {
+    return {
+      imageUrl: null,
+      metaHandle: rawHandle,
+      status: 'meta_handle_only',
+      reason: 'Meta resumable media handle is attached; upload or attach a preview image URL to inspect visually.',
+    };
+  }
+
+  if (rawHeaderTextUrl) {
+    return {
+      imageUrl: null,
+      metaHandle: null,
+      status: 'invalid_url',
+      reason: `Header media URL "${rawHeaderTextUrl}" is invalid or unsupported.`,
+    };
+  }
+
+  return {
+    imageUrl: null,
+    metaHandle: null,
+    status: 'missing',
+    reason: 'Template header image is missing or not uploaded.',
+  };
+}
+
+const KNOWN_PROJECTS: Array<{ canonical: string; patterns: RegExp[] }> = [
+  { canonical: 'Canny Aravindam', patterns: [/canny[\s_-]*aravindh?am/i] },
+  { canonical: 'The Cascades', patterns: [/the[\s_-]*cascades/i, /\bcascades\b/i] },
+  { canonical: 'Pavani Mirai', patterns: [/pavani[\s_-]*mirai/i] },
+  { canonical: 'Pavani Felicity', patterns: [/pavani[\s_-]*felicity/i] },
+  { canonical: 'Rise with 9', patterns: [/rise[\s_-]*with[\s_-]*9/i] },
+  { canonical: 'Urbanrise On Cloud 33', patterns: [/urbanrise.*cloud[\s_-]*33/i, /cloud[\s_-]*33/i] },
+  { canonical: 'Urbanrise Sky Habitat', patterns: [/sky[\s_-]*habitat/i] },
+  { canonical: 'Park Avenue', patterns: [/park[\s_-]*avenue/i] },
+  { canonical: 'Sunyuga Vantara', patterns: [/sunyuga[\s_-]*vantara/i] },
+  { canonical: 'Brigade Kompally', patterns: [/brigade[\s_-]*kompally/i] },
+  { canonical: 'Casagrand Evon', patterns: [/casagrand[\s_-]*evon/i] },
+  { canonical: 'Aparna Serenity', patterns: [/aparna[\s_-]*serenity/i] },
+];
+
+export interface TemplateProjectConsistency {
+  templateProject: string | null;
+  effectiveMessageProject: string | null;
+  recipientProject: string | null;
+  hasMismatch: boolean;
+  isExplicitStaticOverride: boolean;
+  severity: 'ok' | 'info' | 'warning';
+  summary: string;
+}
+
+/**
+ * Identifies if template copy or static variable mapping promotes a specific project
+ * and detects mismatches with the active simulated recipient's assigned project.
+ */
+export function analyzeTemplateRecipientConsistency(
+  templateName: string,
+  components: TemplateComponent[],
+  variableMappings: VariableMapping[],
+  recipient?: Record<string, any>
+): TemplateProjectConsistency {
+  const headerText = components.find((c) => c.type === 'HEADER')?.text || '';
+  const bodyText = components.find((c) => c.type === 'BODY')?.text || '';
+  const combinedCopy = `${templateName} ${headerText} ${bodyText}`;
+
+  let templateProject: string | null = null;
+  for (const proj of KNOWN_PROJECTS) {
+    if (proj.patterns.some((rx) => rx.test(combinedCopy))) {
+      templateProject = proj.canonical;
+      break;
+    }
+  }
+
+  const recipientProject = getRecipientFieldValue(recipient, 'propertyInterest') || null;
+
+  // Check if a placeholder is dynamically mapped to project or statically overridden
+  const projectFieldMapping = variableMappings.find(
+    (m) => m.sourceType === 'field' && (m.sourceField === 'propertyInterest' || m.sourceField === 'property_interest')
+  );
+  const staticMappings = variableMappings.filter((m) => m.sourceType === 'static' && m.staticValue?.trim());
+  let staticOverrideProject: string | null = null;
+  for (const sm of staticMappings) {
+    const val = sm.staticValue!.trim();
+    const matched = KNOWN_PROJECTS.find((p) => p.patterns.some((rx) => rx.test(val)));
+    if (matched) {
+      staticOverrideProject = matched.canonical;
+      break;
+    }
+  }
+
+  // Note: static template body project text (e.g. canny_aravindham1) takes precedence if body has no project placeholder
+  const effectiveMessageProject =
+    staticOverrideProject ||
+    (templateProject && !projectFieldMapping ? templateProject : null) ||
+    (projectFieldMapping ? recipientProject : null) ||
+    templateProject;
+
+  if (!recipientProject || !effectiveMessageProject) {
+    return {
+      templateProject,
+      effectiveMessageProject,
+      recipientProject,
+      hasMismatch: false,
+      isExplicitStaticOverride: Boolean(staticOverrideProject),
+      severity: 'ok',
+      summary: 'Active recipient and selected template are synchronized.',
+    };
+  }
+
+  const normRec = recipientProject.toLowerCase().trim();
+  const normMsg = effectiveMessageProject.toLowerCase().trim();
+  const projectsMatch = normRec === normMsg || normRec.includes(normMsg) || normMsg.includes(normRec);
+
+  if (projectsMatch) {
+    return {
+      templateProject,
+      effectiveMessageProject,
+      recipientProject,
+      hasMismatch: false,
+      isExplicitStaticOverride: Boolean(staticOverrideProject),
+      severity: 'ok',
+      summary: `Recipient project (${recipientProject}) matches template content (${effectiveMessageProject}).`,
+    };
+  }
+
+  if (staticOverrideProject) {
+    return {
+      templateProject,
+      effectiveMessageProject,
+      recipientProject,
+      hasMismatch: true,
+      isExplicitStaticOverride: true,
+      severity: 'info',
+      summary: `Cross-promotion configured: Recipient project is "${recipientProject}", while campaign static mapping targets "${effectiveMessageProject}".`,
+    };
+  }
+
+  return {
+    templateProject,
+    effectiveMessageProject,
+    recipientProject,
+    hasMismatch: true,
+    isExplicitStaticOverride: false,
+    severity: 'warning',
+    summary: `Project Mismatch: Active recipient is interested in "${recipientProject}", but selected template promotes "${effectiveMessageProject}". Verify audience filters or choose a matching template.`,
+  };
+}
+
+/**
+ * Merges live CRM database approved templates with built-in Meta reference templates
+ * so selecting any approved template never falls back to an unrelated default.
+ */
+export function mergeApprovedComposerTemplates(
+  dbTemplates: Array<{
+    id: string;
+    template_name: string;
+    language: string;
+    category: WhatsAppTemplateCategory;
+    status: string;
+    components: any[];
+    updated_at?: string;
+    quality_score?: string;
+  }> = []
+): WhatsAppTemplate[] {
+  const merged = new Map<string, WhatsAppTemplate>();
+
+  // Seed with built-in approved templates first
+  for (const tmpl of getApprovedTemplates()) {
+    merged.set(tmpl.name, {
+      ...tmpl,
+      translations: tmpl.translations.map((tr) => ({ ...tr, components: [...tr.components] })),
+    });
+  }
+
+  for (const dbT of dbTemplates) {
+    if (dbT.status !== 'APPROVED') continue;
+    const existing = merged.get(dbT.template_name);
+    const dbComponents: TemplateComponent[] = Array.isArray(dbT.components) ? dbT.components : [];
+    const translation: TemplateTranslation = {
+      code: dbT.language || 'en',
+      languageName: dbT.language || 'English',
+      status: 'APPROVED',
+      components: dbComponents,
+    };
+
+    if (existing) {
+      // Preserve authentic header preview URL from seed if DB template header lacks example URL
+      const seedHeader = existing.translations.find((t) => t.code === translation.code || t.code.startsWith('en'))?.components.find((c) => c.type === 'HEADER' && c.format === 'IMAGE');
+      const dbHeader = translation.components.find((c) => c.type === 'HEADER' && c.format === 'IMAGE');
+      if (dbHeader && seedHeader?.example?.header_text?.[0] && !dbHeader.example?.header_text?.[0] && !dbHeader.example?.header_handle?.[0]) {
+        dbHeader.example = { ...dbHeader.example, header_text: seedHeader.example.header_text };
+      }
+
+      const transIdx = existing.translations.findIndex((t) => t.code === translation.code);
+      if (transIdx >= 0) {
+        existing.translations[transIdx] = translation;
+      } else {
+        existing.translations.push(translation);
+      }
+    } else {
+      merged.set(dbT.template_name, {
+        id: dbT.id,
+        name: dbT.template_name,
+        category: dbT.category || 'MARKETING',
+        defaultLanguage: dbT.language || 'en',
+        translations: [translation],
+        lastUpdated: dbT.updated_at || new Date().toISOString(),
+        qualityScore: (dbT.quality_score as any) || 'UNKNOWN',
+      });
+    }
+  }
+
+  return Array.from(merged.values());
 }
 
 /**
@@ -464,28 +984,7 @@ export function resolvePlaceholderValue(
   mappings: VariableMapping[],
   recipient: Record<string, any>
 ): string {
-  const mapping = mappings.find(
-    (m) => m.placeholder === placeholder && m.componentType === componentType
-  );
-
-  if (!mapping) {
-    return `[${placeholder}]`;
-  }
-
-  if (mapping.sourceType === 'static') {
-    return mapping.staticValue || mapping.fallbackValue || `[${placeholder}]`;
-  }
-
-  // Field mapping
-  if (mapping.sourceField && recipient) {
-    const val = recipient[mapping.sourceField];
-    if (val !== undefined && val !== null && String(val).trim() !== '') {
-      return String(val).trim();
-    }
-  }
-
-  // Fallback
-  return mapping.fallbackValue || `[${placeholder}]`;
+  return resolvePlaceholderDetails(placeholder, componentType, mappings, recipient).resolvedValue;
 }
 
 /**

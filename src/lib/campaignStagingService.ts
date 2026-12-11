@@ -423,6 +423,17 @@ export async function updateStagingCampaignStatus(
   return { success: true };
 }
 
+export function getCampaignWorkerEndpoint(): string {
+  if (import.meta.env.VITE_CAMPAIGN_WORKER_URL) {
+    return import.meta.env.VITE_CAMPAIGN_WORKER_URL;
+  }
+  if (import.meta.env.VITE_STAGING_EDGE_FUNCTION_URL) {
+    return import.meta.env.VITE_STAGING_EDGE_FUNCTION_URL;
+  }
+  const crmBase = (import.meta.env.VITE_CRM_SUPABASE_URL || "https://lpbdwmpglwdedqdiovqu.supabase.co").replace(/\/+$/, "");
+  return `${crmBase}/functions/v1/dispatch-campaign-worker`;
+}
+
 // 11. Edge Function Worker Dispatch (Default dryRun: true for safety)
 export async function invokeStagingWorkerDispatch(params: {
   campaignId: string;
@@ -433,17 +444,20 @@ export async function invokeStagingWorkerDispatch(params: {
 }): Promise<{
   success: boolean;
   claimedCount?: number;
-  results?: Array<{ phone: string; status: string; mockWamid?: string; reason?: string }>;
+  dispatchedCount?: number;
+  deferredCount?: number;
+  suppressedCount?: number;
+  failedCount?: number;
+  campaignStatus?: string;
+  remainingQueued?: number;
+  results?: Array<{ phone: string; status: string; mockWamid?: string; metaMessageId?: string; reason?: string }>;
   error?: string;
 }> {
   try {
     const { data: sessionData } = await crmSupabase.auth.getSession();
     const token = sessionData?.session?.access_token || "";
 
-    const edgeFunctionUrl =
-      import.meta.env.VITE_CAMPAIGN_WORKER_URL ||
-      import.meta.env.VITE_STAGING_EDGE_FUNCTION_URL ||
-      "https://lpbdwmpglwdedqdiovqu.supabase.co/functions/v1/dispatch-campaign-worker";
+    const edgeFunctionUrl = getCampaignWorkerEndpoint();
 
     // Strictly enforce dryRun: true unless explicitly requested
     const response = await fetch(edgeFunctionUrl, {
@@ -485,10 +499,7 @@ export async function invokeStagingRecoverStaleLeases(
     const { data: sessionData } = await crmSupabase.auth.getSession();
     const token = sessionData?.session?.access_token || "";
 
-    const edgeFunctionUrl =
-      import.meta.env.VITE_CAMPAIGN_WORKER_URL ||
-      import.meta.env.VITE_STAGING_EDGE_FUNCTION_URL ||
-      "https://lpbdwmpglwdedqdiovqu.supabase.co/functions/v1/dispatch-campaign-worker";
+    const edgeFunctionUrl = getCampaignWorkerEndpoint();
 
     const response = await fetch(edgeFunctionUrl, {
       method: "POST",
@@ -679,6 +690,195 @@ export async function getCampaignBillingSummary(): Promise<CampaignBillingSummar
       inboundReceivedCount: 0,
       recentFailures: [],
     };
+  }
+}
+
+// ==============================================================================
+// GATE B/C/D: CAMPAIGN EXECUTION, SCHEDULING, CONTROL & RECONCILIATION
+// ==============================================================================
+
+export interface PrepareAndExecuteCampaignParams {
+  campaignId?: string;
+  name: string;
+  description?: string;
+  campaignType: string;
+  templateName: string;
+  templateLanguage: string;
+  templateSnapshot?: any;
+  variableMappings?: any[];
+  headerMediaUrl?: string | null;
+  audienceSource?: 'crm' | 'csv_import' | 'combined';
+  executionMode: 'send_now' | 'scheduled';
+  scheduledAtUtc?: string | null;
+  timezone?: string;
+  dryRun?: boolean;
+  liveDispatchConfirmed?: boolean;
+  userConfirmedExecution: boolean;
+  exclusionSummary?: {
+    totalSelected: number;
+    eligibleCount: number;
+    ineligibleCount: number;
+    reasons: Record<string, number>;
+  };
+  recipients: Array<{
+    phone: string;
+    normalizedPhone?: string;
+    name: string;
+    variables?: Record<string, string>;
+    consentStatus: string;
+    consentSource?: string;
+  }>;
+}
+
+export interface PrepareAndExecuteResult {
+  success: boolean;
+  campaignId?: string;
+  status?: string;
+  executionMode?: 'send_now' | 'scheduled';
+  scheduledAt?: string | null;
+  eligibleCount?: number;
+  excludedCount?: number;
+  duplicateCount?: number;
+  invalidPhoneCount?: number;
+  suppressedCount?: number;
+  dispatchedCount?: number;
+  deferredCount?: number;
+  failedCount?: number;
+  mode?: string;
+  safetyLocked?: boolean;
+  error?: string;
+}
+
+export async function prepareAndExecuteCampaign(
+  params: PrepareAndExecuteCampaignParams
+): Promise<PrepareAndExecuteResult> {
+  try {
+    const { data: sessionData } = await crmSupabase.auth.getSession();
+    const token = sessionData?.session?.access_token || "";
+    if (!token) {
+      return {
+        success: false,
+        error: "Authentication required: please sign in as a CRM administrator or moderator.",
+      };
+    }
+
+    const res = await fetch(getCampaignWorkerEndpoint(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        action: "prepare_and_start_campaign",
+        ...params,
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        success: false,
+        safetyLocked: Boolean(data.safety_lock),
+        error: data.error || `Backend execution failed (HTTP ${res.status})`,
+      };
+    }
+
+    return {
+      success: true,
+      campaignId: data.campaignId,
+      status: data.status,
+      executionMode: data.executionMode,
+      scheduledAt: data.scheduledAt,
+      eligibleCount: data.eligibleCount,
+      excludedCount: data.excludedCount,
+      duplicateCount: data.duplicateCount,
+      invalidPhoneCount: data.invalidPhoneCount,
+      suppressedCount: data.suppressedCount,
+      dispatchedCount: data.dispatchedCount,
+      deferredCount: data.deferredCount,
+      failedCount: data.failedCount,
+      mode: data.mode,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err.message || "Network exception communicating with campaign execution backend.",
+    };
+  }
+}
+
+export async function controlCampaignExecution(params: {
+  campaignId: string;
+  action: 'pause_campaign' | 'resume_campaign' | 'cancel_campaign';
+  reason?: string;
+}): Promise<{
+  success: boolean;
+  campaignId?: string;
+  status?: string;
+  cancelledRecipients?: number;
+  error?: string;
+}> {
+  try {
+    const { data: sessionData } = await crmSupabase.auth.getSession();
+    const token = sessionData?.session?.access_token || "";
+    if (!token) {
+      return {
+        success: false,
+        error: "Authentication required to control campaign execution.",
+      };
+    }
+
+    const res = await fetch(getCampaignWorkerEndpoint(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(params),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        success: false,
+        error: data.error || `Campaign action '${params.action}' failed (HTTP ${res.status})`,
+      };
+    }
+
+    return {
+      success: true,
+      campaignId: data.campaignId,
+      status: data.status,
+      cancelledRecipients: data.cancelledRecipients,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err.message || "Failed to invoke campaign control action.",
+    };
+  }
+}
+
+export async function reconcileAmbiguousRecipientRecord(params: {
+  recipientId: string;
+  action: 'confirm_sent' | 'mark_failed' | 'retry_send';
+  metaMessageId?: string;
+  notes: string;
+}): Promise<{ success: boolean; error?: string }> {
+  try {
+    const { error } = await crmSupabase.rpc("reconcile_ambiguous_recipient", {
+      p_recipient_id: params.recipientId,
+      p_action: params.action,
+      p_confirmed_non_delivery: params.action === "retry_send",
+      p_meta_message_id: params.metaMessageId || null,
+      p_notes: params.notes,
+    });
+    if (error) {
+      return { success: false, error: error.message };
+    }
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to reconcile recipient" };
   }
 }
 

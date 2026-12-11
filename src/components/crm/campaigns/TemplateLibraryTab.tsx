@@ -37,6 +37,7 @@ import {
   syncTemplatesWithMeta,
   submitTemplateToMeta
 } from '@/lib/templateManagementService';
+import { resolveHeaderImageInfo } from '@/lib/campaignComposer/templateService';
 import { TemplateCreationModal } from './TemplateCreationModal';
 
 interface TemplateLibraryTabProps {
@@ -516,22 +517,27 @@ export const TemplateLibraryTab: React.FC<TemplateLibraryTabProps> = ({
                       </div>
                     )}
 
-                    {previewHeader?.format === 'IMAGE' && (
-                      <div className="rounded-xl overflow-hidden bg-slate-900 border border-slate-700/60 aspect-video flex items-center justify-center">
-                        {previewHeader.example?.header_text?.[0] ? (
-                          <img
-                            src={previewHeader.example.header_text[0]}
-                            alt="Header Media"
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="text-center p-3 text-slate-500 text-[10px]">
-                            <ImageIcon className="w-6 h-6 mx-auto mb-1 text-slate-600" />
-                            Image Header Preview
-                          </div>
-                        )}
-                      </div>
-                    )}
+                    {previewHeader?.format === 'IMAGE' && (() => {
+                      const imgInfo = resolveHeaderImageInfo(previewHeader as any);
+                      return (
+                        <div className="rounded-xl overflow-hidden bg-slate-900 border border-slate-700/60 aspect-video flex items-center justify-center">
+                          {imgInfo.imageUrl ? (
+                            <img
+                              src={imgInfo.imageUrl}
+                              alt={`${previewTemplate.template_name} Header Media`}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="text-center p-3 text-amber-300/80 text-[10px]">
+                              <ImageIcon className="w-6 h-6 mx-auto mb-1 text-amber-400" />
+                              {imgInfo.status === 'meta_handle_only'
+                                ? 'Meta Media Handle Attached'
+                                : 'Header Image Missing / Unavailable'}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                     {/* Body Text */}
                     <div className="text-xs text-slate-200 whitespace-pre-line leading-relaxed">

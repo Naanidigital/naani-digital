@@ -130,7 +130,12 @@ export const CrmLoginPage: React.FC = () => {
 
           <div className="mt-6 pt-6 border-t border-slate-800/80 text-center">
             <p className="text-xs text-slate-500">
-              Connected Backend: <code className="text-slate-400 font-mono">lpbdwmpglwdedqdiovqu</code>
+              Connected Backend:{" "}
+              <code className="text-slate-400 font-mono">
+                {(import.meta.env.VITE_CRM_SUPABASE_URL || "https://lpbdwmpglwdedqdiovqu.supabase.co")
+                  .replace(/^https?:\/\//, "")
+                  .split(".")[0]}
+              </code>
             </p>
             <p className="text-xs text-slate-600 mt-1">
               Public visitors may return to{" "}

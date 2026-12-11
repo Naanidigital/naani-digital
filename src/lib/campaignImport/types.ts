@@ -110,5 +110,5 @@ export interface AudienceFilterCriteria {
   leadSources?: string[];
   consentStatuses?: ConsentStatus[];
   includeSuppressed?: boolean;
-  sourceType?: 'all' | 'crm_leads' | 'imported_files';
+  sourceType?: 'all' | 'crm_leads' | 'imported_files' | 'spreadsheet_imports';
 }
