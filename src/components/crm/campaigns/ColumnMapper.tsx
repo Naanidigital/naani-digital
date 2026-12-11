@@ -22,6 +22,9 @@ const FIELD_OPTIONS: Array<{ value: StandardField; label: string; required?: boo
   { value: 'bhk', label: '🛏️ BHK Configuration' },
   { value: 'lead_source', label: '🏷️ Lead Source / Campaign' },
   { value: 'consent_status', label: '🛡️ Consent Status' },
+  { value: 'consent_source', label: '📋 Consent Source' },
+  { value: 'consent_proof', label: '📎 Consent Proof Reference' },
+  { value: 'consent_date', label: '📅 Consent Capture Date' },
   { value: 'notes', label: '📝 Notes / Remarks' },
   { value: 'ignore', label: '✖️ Ignore Column' },
 ];

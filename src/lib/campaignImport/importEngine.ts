@@ -40,8 +40,8 @@ export async function processSpreadsheetImport(
     rows,
     columnMappings,
     defaultConsent = {
-      status: 'opted_in',
-      source: 'csv_import',
+      status: 'unverified',
+      source: 'unverified_import',
       capturedAt: new Date().toISOString(),
     },
     existingCrmPhones = new Map<string, string>(),
@@ -71,6 +71,9 @@ export async function processSpreadsheetImport(
   const bhkHeader = fieldToHeader.bhk;
   const sourceHeader = fieldToHeader.lead_source;
   const consentHeader = fieldToHeader.consent_status;
+  const consentSourceHeader = fieldToHeader.consent_source;
+  const consentProofHeader = fieldToHeader.consent_proof;
+  const consentDateHeader = fieldToHeader.consent_date;
 
   const contacts: NormalizedContact[] = [];
   const errors: ImportValidationReport['errors'] = [];
@@ -153,26 +156,56 @@ export async function processSpreadsheetImport(
         suppressedCount++;
       }
 
-      // 5. Consent Assessment (Business owner confirmed uploaded leads are opted-in;
-      //    honors explicit opt-out column values and global suppression list)
-      let rowConsentStatus: ConsentMetadata['status'] =
-        defaultConsent.status === 'opted_out' || defaultConsent.status === 'suppressed'
-          ? defaultConsent.status
-          : 'opted_in';
-      let rowConsentSource = defaultConsent.source === 'unverified_import'
-        ? 'csv_import'
-        : defaultConsent.source || 'csv_import';
+      // 5. Strict Documented Consent Assessment (NEVER fabricate opt-in from phone validity)
+      const batchProof = String(defaultConsent.proofReference || defaultConsent.proofNotes || '').trim();
+      const hasValidBatchSource =
+        Boolean(defaultConsent.source) && defaultConsent.source !== 'unverified_import';
+      const hasBatchDocumentedOptIn =
+        defaultConsent.status === 'opted_in' && hasValidBatchSource && Boolean(batchProof);
 
-      if (consentHeader && rawData[consentHeader]) {
+      const rowProof = consentProofHeader ? String(rawData[consentProofHeader] || '').trim() : '';
+      const rowSourceRaw = consentSourceHeader ? String(rawData[consentSourceHeader] || '').trim() : '';
+      const rowCapturedAt = consentDateHeader ? String(rawData[consentDateHeader] || '').trim() : '';
+
+      const effectiveProof = rowProof || batchProof;
+      const effectiveSource = (rowSourceRaw ||
+        (hasValidBatchSource ? defaultConsent.source : 'unverified_import')) as ConsentMetadata['source'];
+
+      let rowConsentStatus: ConsentMetadata['status'] = hasBatchDocumentedOptIn ? 'opted_in' : 'unverified';
+      let rowConsentSource: ConsentMetadata['source'] = hasBatchDocumentedOptIn
+        ? effectiveSource
+        : 'unverified_import';
+      let rowProofNotes = defaultConsent.proofNotes;
+
+      if (consentHeader && rawData[consentHeader] !== undefined && String(rawData[consentHeader]).trim() !== '') {
         const val = String(rawData[consentHeader]).toLowerCase().trim();
-        if (val === 'yes' || val === 'true' || val === 'opted_in' || val === '1' || val === 'subscribed') {
-          rowConsentStatus = 'opted_in';
-          rowConsentSource = 'csv_import';
-        } else if (val === 'no' || val === 'false' || val === 'opted_out' || val === '0' || val === 'unsubscribed') {
+        if (['no', 'false', 'opted_out', '0', 'unsubscribed', 'stop'].includes(val)) {
           rowConsentStatus = 'opted_out';
-        } else if (val === 'unverified') {
+          rowConsentSource = (rowSourceRaw || 'csv_import') as ConsentMetadata['source'];
+        } else if (['yes', 'true', 'opted_in', '1', 'subscribed', 'confirmed'].includes(val)) {
+          // Promote ONLY when documented proof or documented consent source is supplied
+          const hasPerRowEvidence =
+            Boolean(rowProof) ||
+            (Boolean(rowSourceRaw) && rowSourceRaw.toLowerCase() !== 'unverified_import');
+          const hasDocumentedSourceAndProof =
+            hasPerRowEvidence || (hasValidBatchSource && Boolean(batchProof));
+
+          if (hasDocumentedSourceAndProof) {
+            rowConsentStatus = 'opted_in';
+            rowConsentSource = (rowSourceRaw || (hasValidBatchSource ? defaultConsent.source : 'csv_import')) as ConsentMetadata['source'];
+          } else {
+            rowConsentStatus = 'unverified';
+            rowConsentSource = 'unverified_import';
+            rowProofNotes = 'Opt-in column marked yes/opted_in without documented consent_source or consent_proof.';
+          }
+        } else {
           rowConsentStatus = 'unverified';
+          rowConsentSource = 'unverified_import';
         }
+      }
+
+      if (defaultConsent.status === 'opted_out') {
+        rowConsentStatus = 'opted_out';
       }
 
       if (isSuppressed) {
@@ -213,9 +246,9 @@ export async function processSpreadsheetImport(
         consent: {
           status: rowConsentStatus,
           source: rowConsentSource,
-          capturedAt: defaultConsent.capturedAt || new Date().toISOString(),
-          proofReference: defaultConsent.proofReference,
-          proofNotes: defaultConsent.proofNotes,
+          capturedAt: rowCapturedAt || defaultConsent.capturedAt || new Date().toISOString(),
+          proofReference: effectiveProof || undefined,
+          proofNotes: rowProofNotes,
         },
         isValid: !isDuplicateInFile,
         isDuplicateInFile,

@@ -31,6 +31,9 @@ export type StandardField =
   | 'bhk'
   | 'lead_source'
   | 'consent_status'
+  | 'consent_source'
+  | 'consent_proof'
+  | 'consent_date'
   | 'notes'
   | 'ignore';
 

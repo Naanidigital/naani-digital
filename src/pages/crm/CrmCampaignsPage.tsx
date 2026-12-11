@@ -43,6 +43,7 @@ import { CampaignComposerWizard } from '@/components/crm/campaigns/CampaignCompo
 import { CampaignMonitoringDashboard } from '@/components/crm/campaigns/CampaignMonitoringDashboard';
 import { FileDropzone } from '@/components/crm/campaigns/FileDropzone';
 import { ColumnMapper } from '@/components/crm/campaigns/ColumnMapper';
+import { ConsentConfigCard } from '@/components/crm/campaigns/ConsentConfigCard';
 import { ImportProgressModal } from '@/components/crm/campaigns/ImportProgressModal';
 import { ImportSummaryCard } from '@/components/crm/campaigns/ImportSummaryCard';
 import { AudienceFilterPanel } from '@/components/crm/campaigns/AudienceFilterPanel';
@@ -108,10 +109,10 @@ export const CrmCampaignsPage: React.FC = () => {
   const [parsedRows, setParsedRows] = useState<RawParsedRow[]>([]);
   const [columnMappings, setColumnMappings] = useState<ColumnMapping[]>([]);
 
-  // Business-confirmed opt-in default for uploaded client contacts
-  const [consentConfig] = useState<ConsentMetadata>({
-    status: 'opted_in',
-    source: 'csv_import',
+  // Strict Documented Consent Default (Never fabricate opted_in from phone validity)
+  const [consentConfig, setConsentConfig] = useState<ConsentMetadata>({
+    status: 'unverified',
+    source: 'unverified_import',
     capturedAt: new Date().toISOString(),
   });
 
@@ -607,10 +608,10 @@ export const CrmCampaignsPage: React.FC = () => {
       {/* TAB 5: CONTACT IMPORTS & AUDIENCE INGESTION */}
       {activeTab === 'imports' && (
         <div className="space-y-6">
-          {/* Simplified Audience Metric Summary */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Compliant Audience Metric Pills */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-              <span className="text-[10px] font-mono uppercase text-slate-400">Total Contacts</span>
+              <span className="text-[10px] font-mono uppercase text-slate-400">Total Filtered Audience</span>
               <p className="text-xl font-bold text-slate-100 font-mono mt-0.5">
                 {filteredAudience.totalAudience.toLocaleString()}
               </p>
@@ -619,12 +620,22 @@ export const CrmCampaignsPage: React.FC = () => {
 
             <div className="bg-slate-900 border border-emerald-500/30 rounded-xl p-4">
               <span className="text-[10px] font-mono uppercase text-emerald-400 flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" /> Valid Contacts
+                <ShieldCheck className="w-3.5 h-3.5" /> Verified Opt-In
               </span>
               <p className="text-xl font-bold text-emerald-400 font-mono mt-0.5">
                 {filteredAudience.sendableCount.toLocaleString()}
               </p>
-              <span className="text-[11px] text-slate-500">Ready for WhatsApp campaigns</span>
+              <span className="text-[11px] text-slate-500">Eligible for campaign dispatch</span>
+            </div>
+
+            <div className="bg-slate-900 border border-amber-500/30 rounded-xl p-4">
+              <span className="text-[10px] font-mono uppercase text-amber-400 flex items-center gap-1">
+                <AlertTriangle className="w-3.5 h-3.5" /> Unverified Consent
+              </span>
+              <p className="text-xl font-bold text-amber-400 font-mono mt-0.5">
+                {filteredAudience.unverifiedCount.toLocaleString()}
+              </p>
+              <span className="text-[11px] text-slate-500">Requires documented opt-in proof</span>
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
@@ -632,7 +643,7 @@ export const CrmCampaignsPage: React.FC = () => {
               <p className="text-xl font-bold text-red-400 font-mono mt-0.5">
                 {filteredAudience.suppressedCount.toLocaleString()}
               </p>
-              <span className="text-[11px] text-slate-500">Automatically excluded from sends</span>
+              <span className="text-[11px] text-slate-500">Excluded from all sends</span>
             </div>
           </div>
 
@@ -645,7 +656,7 @@ export const CrmCampaignsPage: React.FC = () => {
                   Import Spreadsheet (CSV / Excel)
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Upload contacts up to 10,000 rows. Phone numbers are normalized, duplicates removed, and valid contacts imported automatically.
+                  Upload contacts up to 10,000 rows. Phone numbers are normalized, duplicates removed, and documented consent evidence evaluated.
                 </p>
               </div>
 
@@ -670,6 +681,11 @@ export const CrmCampaignsPage: React.FC = () => {
                 <ColumnMapper
                   mappings={columnMappings}
                   onMappingChange={handleMappingChange}
+                />
+
+                <ConsentConfigCard
+                  consent={consentConfig}
+                  onChange={setConsentConfig}
                 />
 
                 <div className="flex justify-end gap-3 pt-2">

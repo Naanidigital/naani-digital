@@ -96,10 +96,12 @@ export const ConsentConfigCard: React.FC<ConsentConfigCardProps> = ({ consent, o
         </div>
       </div>
 
-      {consent.status === 'opted_in' && !consent.proofReference && (
-        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs flex items-center gap-2">
-          <Info className="w-4 h-4 shrink-0" />
-          <span>Warning: Assigning <strong>opted_in</strong> status without entering a Document/Proof Reference may fail compliance audits.</span>
+      {consent.status === 'opted_in' && (!consent.proofReference?.trim() || consent.source === 'unverified_import') && (
+        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-start gap-2">
+          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+          <span>
+            <strong>Documented Evidence Required:</strong> Valid phone numbers are never auto-promoted to verified opt-in. To apply <strong>opted_in</strong> at import time, select a documented <strong>Consent Source</strong> (not Unverified Import) and enter a <strong>Consent Proof / Document Reference</strong> — or map <code className="font-mono">consent_status</code> + <code className="font-mono">consent_proof</code> columns from your CSV.
+          </span>
         </div>
       )}
     </div>

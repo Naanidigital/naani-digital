@@ -46,6 +46,7 @@ import {
   buildSmartVariableMappings,
   resolvePlaceholderDetails,
   analyzeTemplateRecipientConsistency,
+  selectPreviewRecipient,
   resolveHeaderImageInfo,
   mergeApprovedComposerTemplates,
 } from '@/lib/campaignComposer/templateService';
@@ -202,24 +203,19 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
     filterCriteria
   );
 
-  // Keep simulatedRecipientIndex within bounds when eligible audience updates
-  const safeRecipientIndex =
-    eligibleContacts.length > 0 ? simulatedRecipientIndex % eligibleContacts.length : 0;
+  // Select preview recipient strictly matching the selected template's project (or neutral sample fallback)
+  const previewSelection = selectPreviewRecipient(
+    eligibleContacts,
+    selectedTemplate?.name || templateId || '',
+    activeTranslation?.components || [],
+    variableMappings,
+    simulatedRecipientIndex
+  );
 
-  const isSampleFallbackRecipient = eligibleContacts.length === 0;
-
-  // Current recipient for preview
-  const activeRecipient: Partial<NormalizedContact> & Record<string, any> =
-    eligibleContacts.length > 0
-      ? eligibleContacts[safeRecipientIndex]
-      : {
-          name: 'Rajesh Kumar',
-          formattedPhone: '+91 94939 43946',
-          propertyInterest: 'The Cascades',
-          location: 'Neopolis, Kokapet',
-          budget: '₹2.5 - 3.5 Cr',
-          bhk: '3 BHK',
-        };
+  const safeRecipientIndex = previewSelection.safeIndex;
+  const isSampleFallbackRecipient = previewSelection.isSampleFallback;
+  const previewMatchingRecipients = previewSelection.matchingRecipients;
+  const activeRecipient = previewSelection.recipient;
 
   // Draft Validation Check
   const draftToValidate: CampaignDraft = {
@@ -429,7 +425,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
   };
 
   // Resolve sample text for Execution Modal preview
-  const modalPreviewRecipient = eligibleContacts[0] || allContacts[0];
+  const modalPreviewRecipient = activeRecipient;
   const modalHeaderComp = activeTranslation?.components.find((c) => c.type === 'HEADER');
   const modalBodyComp = activeTranslation?.components.find((c) => c.type === 'BODY');
   const modalPreviewHeaderText =
@@ -719,14 +715,18 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                   </p>
                   <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-mono bg-slate-950 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-lg">
                     <Info className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
-                    <span>Preview data source: Active Recipient + Selected Campaign Template.</span>
+                    <span>
+                      {isSampleFallbackRecipient
+                        ? `Preview data source: Neutral Sample Preview (${previewSelection.sampleReason || 'sample data only'}).`
+                        : 'Preview data source: Active Matching Recipient + Selected Campaign Template.'}
+                    </span>
                   </div>
                 </div>
 
-                {eligibleContacts.length > 0 && (
+                {previewMatchingRecipients.length > 0 && (
                   <div className="flex items-center gap-2 text-xs">
                     <span className="text-slate-400">
-                      Recipient {safeRecipientIndex + 1} of {eligibleContacts.length}:
+                      Recipient {safeRecipientIndex + 1} of {previewMatchingRecipients.length}:
                     </span>
                     <Button
                       size="sm"
@@ -740,7 +740,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                     <Button
                       size="sm"
                       variant="outline"
-                      disabled={safeRecipientIndex >= eligibleContacts.length - 1}
+                      disabled={safeRecipientIndex >= previewMatchingRecipients.length - 1}
                       onClick={() => setSimulatedRecipientIndex((p) => p + 1)}
                       className="h-7 px-2 border-slate-700 text-slate-300"
                     >
@@ -793,7 +793,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                       <span className="text-xs font-bold text-slate-200">Active Simulated Recipient</span>
                       {isSampleFallbackRecipient ? (
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                          Sample Preview Profile (0 Eligible Contacts)
+                          Sample Preview (Not Real Contact)
                         </span>
                       ) : (
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
@@ -1172,7 +1172,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                       )}
                       {audienceStats.unverifiedContacts > 0 && (
                         <li>
-                          <strong>{audienceStats.unverifiedContacts}</strong> contact(s) marked opted-out or unverified; re-import valid contacts if needed.
+                          <strong>{audienceStats.unverifiedContacts}</strong> contact(s) lack documented opt-in proof (require mapped <code className="font-mono">consent_status=opted_in</code> + <code className="font-mono">consent_proof</code> / <code className="font-mono">consent_source</code>, or documented Consent Proof Reference at import).
                         </li>
                       )}
                       {audienceStats.suppressedContacts > 0 && (

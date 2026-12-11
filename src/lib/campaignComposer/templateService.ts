@@ -864,6 +864,144 @@ export function analyzeTemplateRecipientConsistency(
   };
 }
 
+export interface PreviewRecipientSelection {
+  recipient: Partial<NormalizedContact> & Record<string, any>;
+  matchingRecipients: NormalizedContact[];
+  safeIndex: number;
+  isSampleFallback: boolean;
+  sampleReason: string | null;
+  templateProject: string | null;
+}
+
+const PROJECT_DEFAULT_LOCATIONS: Record<string, string> = {
+  'Canny Aravindam': 'Kompally, Hyderabad',
+  'The Cascades': 'Neopolis, Kokapet',
+  'Pavani Mirai': 'Financial District, Hyderabad',
+  'Pavani Felicity': 'Nellore',
+  'Rise with 9': 'Financial District, Hyderabad',
+  'Urbanrise On Cloud 33': 'Bachupally, Hyderabad',
+  'Urbanrise Sky Habitat': 'Miyapur, Hyderabad',
+  'Park Avenue': 'Hyderabad',
+  'Sunyuga Vantara': 'Gachibowli, Hyderabad',
+  'Brigade Kompally': 'Kompally, Hyderabad',
+  'Casagrand Evon': 'Kompally, Hyderabad',
+  'Aparna Serenity': 'Kompally, Hyderabad',
+};
+
+/**
+ * Infers the canonical project name promoted by a template or its static variable mappings.
+ */
+export function inferTemplateProjectName(
+  templateName: string,
+  components: TemplateComponent[],
+  variableMappings: VariableMapping[] = []
+): string | null {
+  const headerText = components.find((c) => c.type === 'HEADER')?.text || '';
+  const bodyText = components.find((c) => c.type === 'BODY')?.text || '';
+  const combinedCopy = `${templateName} ${headerText} ${bodyText}`;
+
+  for (const proj of KNOWN_PROJECTS) {
+    if (proj.patterns.some((rx) => rx.test(combinedCopy))) {
+      return proj.canonical;
+    }
+  }
+
+  for (const sm of variableMappings) {
+    if (sm.sourceType === 'static' && sm.staticValue?.trim()) {
+      const matched = KNOWN_PROJECTS.find((p) => p.patterns.some((rx) => rx.test(sm.staticValue!)));
+      if (matched) return matched.canonical;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Selects a preview recipient matching the selected template's promoted project.
+ * Never falls back to an unrelated project (e.g., The Cascades for Canny Aravindam);
+ * instead displays a clearly labeled neutral sample preview when no matching contact exists.
+ */
+export function selectPreviewRecipient(
+  eligibleContacts: NormalizedContact[],
+  templateName: string,
+  components: TemplateComponent[],
+  variableMappings: VariableMapping[],
+  requestedIndex: number = 0
+): PreviewRecipientSelection {
+  const templateProject = inferTemplateProjectName(templateName, components, variableMappings);
+
+  const doesContactMatchProject = (c: NormalizedContact, projectName: string): boolean => {
+    const entry = KNOWN_PROJECTS.find((p) => p.canonical === projectName);
+    const haystack = `${c.propertyInterest || ''} ${c.customVariables?.property_interest || ''} ${c.customVariables?.project || ''}`.trim();
+    if (!haystack) return false;
+    if (entry) {
+      return entry.patterns.some((rx) => rx.test(haystack));
+    }
+    return haystack.toLowerCase().includes(projectName.toLowerCase());
+  };
+
+  if (eligibleContacts.length > 0) {
+    if (templateProject) {
+      const matching = eligibleContacts.filter((c) => doesContactMatchProject(c, templateProject));
+      if (matching.length > 0) {
+        const safeIndex = Math.max(0, requestedIndex) % matching.length;
+        return {
+          recipient: matching[safeIndex],
+          matchingRecipients: matching,
+          safeIndex,
+          isSampleFallback: false,
+          sampleReason: null,
+          templateProject,
+        };
+      }
+
+      return {
+        recipient: {
+          name: 'Sample Customer',
+          formattedPhone: '+91 90000 00000',
+          propertyInterest: templateProject,
+          location: PROJECT_DEFAULT_LOCATIONS[templateProject] || 'Hyderabad',
+          budget: '—',
+          bhk: '3 BHK',
+        },
+        matchingRecipients: [],
+        safeIndex: 0,
+        isSampleFallback: true,
+        sampleReason: `Sample preview shown because no eligible contact matches "${templateProject}".`,
+        templateProject,
+      };
+    }
+
+    const safeIndex = Math.max(0, requestedIndex) % eligibleContacts.length;
+    return {
+      recipient: eligibleContacts[safeIndex],
+      matchingRecipients: eligibleContacts,
+      safeIndex,
+      isSampleFallback: false,
+      sampleReason: null,
+      templateProject: null,
+    };
+  }
+
+  return {
+    recipient: {
+      name: 'Sample Customer',
+      formattedPhone: '+91 90000 00000',
+      propertyInterest: templateProject || 'Sample Project',
+      location: templateProject ? (PROJECT_DEFAULT_LOCATIONS[templateProject] || 'Hyderabad') : 'Hyderabad',
+      budget: '—',
+      bhk: '3 BHK',
+    },
+    matchingRecipients: [],
+    safeIndex: 0,
+    isSampleFallback: true,
+    sampleReason: templateProject
+      ? `Sample preview for ${templateProject} (0 verified opted-in recipients).`
+      : 'Sample preview (0 verified opted-in recipients).',
+    templateProject,
+  };
+}
+
 /**
  * Merges live CRM database approved templates with built-in Meta reference templates
  * so selecting any approved template never falls back to an unrelated default.

@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { AudienceFilterCriteria } from '@/lib/campaignImport/types';
-import { Search, RotateCcw } from 'lucide-react';
+import { Search, RotateCcw, ShieldCheck, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface AudienceFilterPanelProps {
@@ -101,7 +101,7 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
       </div>
 
       {/* Multidimensional Facets */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         {/* Location Dropdown */}
         <div>
           <label className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
@@ -202,6 +202,39 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
               ))}
             </div>
           )}
+        </div>
+
+        {/* Consent Status Filter */}
+        <div>
+          <label className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
+            Consent Status
+          </label>
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              onClick={() => toggleArrayItem('consentStatuses', 'opted_in')}
+              className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border flex items-center justify-center gap-1 transition-colors ${
+                criteria.consentStatuses?.includes('opted_in')
+                  ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Opted-In
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleArrayItem('consentStatuses', 'unverified')}
+              className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border flex items-center justify-center gap-1 transition-colors ${
+                criteria.consentStatuses?.includes('unverified')
+                  ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              Unverified
+            </button>
+          </div>
         </div>
       </div>
     </div>

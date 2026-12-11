@@ -44,12 +44,24 @@ const FIELD_PATTERNS: FieldPattern[] = [
     headerRegex: /(bhk|configuration|bedroom|unit[_\s]?type|bedrooms|flat[_\s]?type)/i,
   },
   {
-    field: 'lead_source',
-    headerRegex: /(source|lead[_\s]?source|channel|campaign[_\s]?source|origin)/i,
+    field: 'consent_source',
+    headerRegex: /(consent[_\s]?source|opt[_\s-]?in[_\s]?source|permission[_\s]?source)/i,
+  },
+  {
+    field: 'consent_proof',
+    headerRegex: /(consent[_\s]?proof|proof[_\s]?ref|proof[_\s]?reference|opt[_\s-]?in[_\s]?proof|consent[_\s]?evidence)/i,
+  },
+  {
+    field: 'consent_date',
+    headerRegex: /(consent[_\s]?date|opt[_\s-]?in[_\s]?date|captured[_\s]?at)/i,
   },
   {
     field: 'consent_status',
-    headerRegex: /(consent|opt[_\s-]?in|permission|marketing[_\s]?consent|agreed)/i,
+    headerRegex: /(consent[_\s]?status|consent|opt[_\s-]?in|permission|marketing[_\s]?consent|agreed)/i,
+  },
+  {
+    field: 'lead_source',
+    headerRegex: /(lead[_\s]?source|source|channel|campaign[_\s]?source|origin)/i,
   },
   {
     field: 'notes',

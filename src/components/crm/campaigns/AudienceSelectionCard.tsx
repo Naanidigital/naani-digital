@@ -72,20 +72,20 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
         <div>
           <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
             <Users className="w-4 h-4 text-emerald-400" />
-            Select Campaign Audience
+            Audience Targeting &amp; Compliance Eligibility
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Target all imported &amp; CRM contacts or narrow down by locality and BHK preference.
+            Only contacts with verified marketing opt-in consent, valid E.164 numbers, and no active suppression are eligible.
           </p>
         </div>
         <div className="text-xs text-slate-400 flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>Duplicates &amp; suppressed numbers excluded</span>
+          <ShieldAlert className="w-4 h-4 text-amber-400" />
+          <span>Unverified &amp; Suppressed contacts excluded automatically</span>
         </div>
       </div>
 
-      {/* KPI Counters Banner (Simplified Breakdown) */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      {/* KPI Counters Banner (Compliant Eligibility Breakdown) */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         {/* Total Matching Filters */}
         <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
           <span className="text-[11px] text-slate-400 font-medium block">Matching Contacts</span>
@@ -110,6 +110,28 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
           </span>
         </div>
 
+        {/* Verified Opt-In */}
+        <div className="bg-slate-950/80 border border-emerald-500/20 rounded-xl p-3 text-center">
+          <span className="text-[11px] text-emerald-400 font-medium block flex items-center justify-center gap-1">
+            <ShieldCheck className="w-3 h-3" />
+            Verified Opt-In
+          </span>
+          <span className="text-lg font-bold text-emerald-400 mt-0.5 block">
+            {audienceStats.verifiedOptInContacts.toLocaleString()}
+          </span>
+        </div>
+
+        {/* Unverified Consent */}
+        <div className="bg-slate-950/80 border border-amber-500/20 rounded-xl p-3 text-center">
+          <span className="text-[11px] text-amber-400 font-medium block flex items-center justify-center gap-1">
+            <AlertTriangle className="w-3 h-3" />
+            Unverified
+          </span>
+          <span className="text-lg font-bold text-amber-400 mt-0.5 block">
+            {audienceStats.unverifiedContacts.toLocaleString()}
+          </span>
+        </div>
+
         {/* Suppressed / Duplicates */}
         <div className="bg-slate-950/80 border border-red-500/20 rounded-xl p-3 text-center">
           <span className="text-[11px] text-red-400 font-medium block flex items-center justify-center gap-1">
@@ -125,7 +147,7 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
         <div className="bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-3 text-center ring-1 ring-emerald-500/30">
           <span className="text-[11px] text-emerald-300 font-bold block flex items-center justify-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            Valid Audience
+            Eligible Audience
           </span>
           <span className="text-xl font-extrabold text-emerald-300 mt-0.5 block">
             {audienceStats.eligibleAudience.toLocaleString()}
@@ -228,9 +250,9 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
       <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex items-start gap-3 text-xs text-slate-400">
         <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
         <div className="leading-relaxed">
-          <span className="font-semibold text-slate-300">Automatic Phone &amp; Suppression Protection:</span>{' '}
-          Phone numbers are automatically normalized, duplicates removed, and numbers on the{' '}
-          <span className="text-red-400">Global Suppression List</span> or opted-out are excluded before dispatch.
+          <span className="font-semibold text-slate-300">Documented Consent Enforcement:</span>{' '}
+          Valid phone numbers without documented opt-in proof remain <span className="text-amber-400">Unverified</span>, and contacts on the{' '}
+          <span className="text-red-400">Global Suppression List</span> or opted-out are automatically excluded. Re-import with mapped <code className="font-mono text-slate-300">consent_status</code> + <code className="font-mono text-slate-300">consent_proof</code> columns or documented proof reference.
         </div>
       </div>
     </div>

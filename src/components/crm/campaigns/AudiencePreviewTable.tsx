@@ -6,7 +6,8 @@
 import React, { useState } from 'react';
 import { NormalizedContact } from '@/lib/campaignImport/types';
 import {
-  CheckCircle2,
+  ShieldCheck,
+  ShieldAlert,
   AlertTriangle,
   Ban,
   Copy,
@@ -53,9 +54,19 @@ export const AudiencePreviewTable: React.FC<AudiencePreviewTableProps> = ({
         </span>
       );
     }
+    if (c.consent.status === 'opted_in') {
+      return (
+        <span className="inline-flex items-center gap-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px] font-mono">
+          <ShieldCheck className="w-3 h-3" /> Verified Opt-In
+        </span>
+      );
+    }
     return (
-      <span className="inline-flex items-center gap-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px] font-mono">
-        <CheckCircle2 className="w-3 h-3" /> Valid
+      <span
+        className="inline-flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded text-[10px] font-mono"
+        title={c.consent.proofNotes || 'Missing documented consent source or proof reference'}
+      >
+        <ShieldAlert className="w-3 h-3" /> Unverified Consent
       </span>
     );
   };
@@ -72,7 +83,7 @@ export const AudiencePreviewTable: React.FC<AudiencePreviewTableProps> = ({
                 <th className="py-3 px-4">Location / Property</th>
                 <th className="py-3 px-4">BHK / Budget</th>
                 <th className="py-3 px-4">Source</th>
-                <th className="py-3 px-4 text-right">Status</th>
+                <th className="py-3 px-4 text-right">Consent &amp; Eligibility</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-sans">
