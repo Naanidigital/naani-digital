@@ -82,7 +82,7 @@ export const ColumnMapper: React.FC<ColumnMapperProps> = ({ mappings, onMappingC
                     <select
                       value={mapping.targetField}
                       onChange={(e) => onMappingChange(mapping.fileHeader, e.target.value as StandardField)}
-                      className={`w-full max-w-xs text-xs rounded-lg px-2.5 py-1.5 border font-medium focus:outline-none transition-colors ${
+                      className={`w-full min-w-[170px] max-w-[240px] text-xs rounded-lg px-2.5 py-1.5 border font-medium focus:outline-none transition-colors ${
                         mapping.targetField === 'phone'
                           ? 'bg-amber-950/40 border-amber-500/50 text-amber-300'
                           : mapping.targetField !== 'ignore'

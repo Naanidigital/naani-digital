@@ -47,7 +47,7 @@ export async function fetchExistingCrmLeadPhones(): Promise<Map<string, string>>
 }
 
 /**
- * Returns the current suppression set.
+ * Returns the current local suppression set.
  */
 export function getSuppressedPhones(): Set<string> {
   try {
@@ -58,6 +58,30 @@ export function getSuppressedPhones(): Set<string> {
     }
   } catch {}
   return new Set(INITIAL_SUPPRESSIONS);
+}
+
+/**
+ * Fetches global WhatsApp suppressions from CRM Postgres merged with local cache.
+ */
+export async function fetchAllSuppressedPhones(): Promise<Set<string>> {
+  const combined = getSuppressedPhones();
+  try {
+    const { data, error } = await crmSupabase
+      .from('crm_whatsapp_suppressions')
+      .select('normalized_phone')
+      .limit(5000);
+
+    if (!error && Array.isArray(data)) {
+      for (const row of data) {
+        if (row.normalized_phone) {
+          combined.add(String(row.normalized_phone).replace(/\D/g, ''));
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[importStorage] Unable to fetch DB suppressions:', err);
+  }
+  return combined;
 }
 
 /**

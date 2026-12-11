@@ -16,7 +16,7 @@ import { normalizePhoneNumber } from './phoneNormalizer';
 export interface ProcessImportOptions {
   rows: RawParsedRow[];
   columnMappings: ColumnMapping[];
-  defaultConsent: ConsentMetadata;
+  defaultConsent?: ConsentMetadata;
   existingCrmPhones?: Map<string, string>; // normalizedPhone -> leadId
   suppressedPhones?: Set<string>;          // set of suppressed E.164 phones
   chunkSize?: number;                      // default 500
@@ -39,7 +39,11 @@ export async function processSpreadsheetImport(
   const {
     rows,
     columnMappings,
-    defaultConsent,
+    defaultConsent = {
+      status: 'opted_in',
+      source: 'csv_import',
+      capturedAt: new Date().toISOString(),
+    },
     existingCrmPhones = new Map<string, string>(),
     suppressedPhones = new Set<string>(),
     chunkSize = 500,
@@ -149,24 +153,25 @@ export async function processSpreadsheetImport(
         suppressedCount++;
       }
 
-      // 5. Consent Assessment (STRICT COMPLIANCE: Defaults to unverified)
-      let rowConsentStatus = defaultConsent.status || 'unverified';
-      let rowConsentSource = defaultConsent.source || 'unverified_import';
+      // 5. Consent Assessment (Business owner confirmed uploaded leads are opted-in;
+      //    honors explicit opt-out column values and global suppression list)
+      let rowConsentStatus: ConsentMetadata['status'] =
+        defaultConsent.status === 'opted_out' || defaultConsent.status === 'suppressed'
+          ? defaultConsent.status
+          : 'opted_in';
+      let rowConsentSource = defaultConsent.source === 'unverified_import'
+        ? 'csv_import'
+        : defaultConsent.source || 'csv_import';
 
-      // If spreadsheet has an explicit consent column, parse it safely
       if (consentHeader && rawData[consentHeader]) {
         const val = String(rawData[consentHeader]).toLowerCase().trim();
         if (val === 'yes' || val === 'true' || val === 'opted_in' || val === '1' || val === 'subscribed') {
-          // Only promote to opted_in if explicit proof is documented
-          if (defaultConsent.proofReference || defaultConsent.proofNotes) {
-            rowConsentStatus = 'opted_in';
-            rowConsentSource = 'csv_import';
-          } else {
-            // Lacks proof documentation: keep unverified
-            rowConsentStatus = 'unverified';
-          }
+          rowConsentStatus = 'opted_in';
+          rowConsentSource = 'csv_import';
         } else if (val === 'no' || val === 'false' || val === 'opted_out' || val === '0' || val === 'unsubscribed') {
           rowConsentStatus = 'opted_out';
+        } else if (val === 'unverified') {
+          rowConsentStatus = 'unverified';
         }
       }
 
@@ -174,10 +179,12 @@ export async function processSpreadsheetImport(
         rowConsentStatus = 'suppressed';
       }
 
-      if (rowConsentStatus === 'opted_in') {
-        consentEligibleCount++;
-      } else {
-        unverifiedCount++;
+      if (!isDuplicateInFile) {
+        if (rowConsentStatus === 'opted_in') {
+          consentEligibleCount++;
+        } else if (rowConsentStatus === 'unverified') {
+          unverifiedCount++;
+        }
       }
 
       // 6. Extract Custom Variables for WhatsApp Template Placeholders

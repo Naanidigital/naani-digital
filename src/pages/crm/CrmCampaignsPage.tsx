@@ -43,7 +43,6 @@ import { CampaignComposerWizard } from '@/components/crm/campaigns/CampaignCompo
 import { CampaignMonitoringDashboard } from '@/components/crm/campaigns/CampaignMonitoringDashboard';
 import { FileDropzone } from '@/components/crm/campaigns/FileDropzone';
 import { ColumnMapper } from '@/components/crm/campaigns/ColumnMapper';
-import { ConsentConfigCard } from '@/components/crm/campaigns/ConsentConfigCard';
 import { ImportProgressModal } from '@/components/crm/campaigns/ImportProgressModal';
 import { ImportSummaryCard } from '@/components/crm/campaigns/ImportSummaryCard';
 import { AudienceFilterPanel } from '@/components/crm/campaigns/AudienceFilterPanel';
@@ -55,7 +54,7 @@ import { processSpreadsheetImport } from '@/lib/campaignImport/importEngine';
 import { filterCampaignAudience } from '@/lib/campaignImport/audienceFilter';
 import {
   fetchExistingCrmLeadPhones,
-  getSuppressedPhones,
+  fetchAllSuppressedPhones,
   getImportHistory,
   saveImportRecord,
   getStagedContacts,
@@ -109,10 +108,10 @@ export const CrmCampaignsPage: React.FC = () => {
   const [parsedRows, setParsedRows] = useState<RawParsedRow[]>([]);
   const [columnMappings, setColumnMappings] = useState<ColumnMapping[]>([]);
 
-  // Consent Metadata (Strict compliance: defaults to unverified)
-  const [consentConfig, setConsentConfig] = useState<ConsentMetadata>({
-    status: 'unverified',
-    source: 'unverified_import',
+  // Business-confirmed opt-in default for uploaded client contacts
+  const [consentConfig] = useState<ConsentMetadata>({
+    status: 'opted_in',
+    source: 'csv_import',
     capturedAt: new Date().toISOString(),
   });
 
@@ -211,7 +210,7 @@ export const CrmCampaignsPage: React.FC = () => {
 
     try {
       const crmPhones = await fetchExistingCrmLeadPhones();
-      const suppressedPhones = getSuppressedPhones();
+      const suppressedPhones = await fetchAllSuppressedPhones();
 
       const result = await processSpreadsheetImport({
         rows: parsedRows,
@@ -229,9 +228,17 @@ export const CrmCampaignsPage: React.FC = () => {
       setValidationReport(result.report);
       setProcessingTimeMs(result.processingTimeMs);
 
-      const updatedContacts = [...result.contacts, ...allContacts];
-      setAllContacts(updatedContacts);
-      saveStagedContacts(updatedContacts);
+      // Keep valid unique contacts and automatically remove duplicate phone numbers across lists
+      const incomingValid = result.contacts.filter((c) => c.isValid && !c.isDuplicateInFile);
+      const seenMerged = new Set<string>();
+      const mergedContacts = [...incomingValid, ...allContacts].filter((c) => {
+        if (!c.normalizedPhone) return false;
+        if (seenMerged.has(c.normalizedPhone)) return false;
+        seenMerged.add(c.normalizedPhone);
+        return true;
+      });
+      setAllContacts(mergedContacts);
+      saveStagedContacts(mergedContacts);
 
       const historyRec: ImportHistoryRecord = {
         id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
@@ -309,6 +316,12 @@ export const CrmCampaignsPage: React.FC = () => {
     setParsedRows([]);
     setColumnMappings([]);
     setValidationReport(null);
+  };
+
+  const handleClearAllContacts = () => {
+    setAllContacts([]);
+    saveStagedContacts([]);
+    handleResetImport();
   };
 
   // Composer Handlers
@@ -574,6 +587,7 @@ export const CrmCampaignsPage: React.FC = () => {
           }}
           onSaved={handleDraftSaved}
           onExecuted={handleCampaignExecuted}
+          onOpenTemplates={() => setActiveTab('templates')}
         />
       )}
 
@@ -593,42 +607,32 @@ export const CrmCampaignsPage: React.FC = () => {
       {/* TAB 5: CONTACT IMPORTS & AUDIENCE INGESTION */}
       {activeTab === 'imports' && (
         <div className="space-y-6">
-          {/* Top Audience Metric Pills */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {/* Simplified Audience Metric Summary */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-              <span className="text-[10px] font-mono uppercase text-slate-400">Total Filtered Audience</span>
+              <span className="text-[10px] font-mono uppercase text-slate-400">Total Contacts</span>
               <p className="text-xl font-bold text-slate-100 font-mono mt-0.5">
                 {filteredAudience.totalAudience.toLocaleString()}
               </p>
               <span className="text-[11px] text-slate-500">From CRM and imports</span>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div className="bg-slate-900 border border-emerald-500/30 rounded-xl p-4">
               <span className="text-[10px] font-mono uppercase text-emerald-400 flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" /> Sendable (Opted-In)
+                <ShieldCheck className="w-3.5 h-3.5" /> Valid Contacts
               </span>
               <p className="text-xl font-bold text-emerald-400 font-mono mt-0.5">
                 {filteredAudience.sendableCount.toLocaleString()}
               </p>
-              <span className="text-[11px] text-slate-500">Eligible for campaign dispatch</span>
+              <span className="text-[11px] text-slate-500">Ready for WhatsApp campaigns</span>
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-              <span className="text-[10px] font-mono uppercase text-amber-400 flex items-center gap-1">
-                <AlertTriangle className="w-3.5 h-3.5" /> Quarantined (Unverified)
-              </span>
-              <p className="text-xl font-bold text-amber-400 font-mono mt-0.5">
-                {filteredAudience.unverifiedCount.toLocaleString()}
-              </p>
-              <span className="text-[11px] text-slate-500">Requires verified opt-in proof</span>
-            </div>
-
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-              <span className="text-[10px] font-mono uppercase text-red-400">Suppressed / Duplicates</span>
+              <span className="text-[10px] font-mono uppercase text-red-400">Suppressed / Opted-Out</span>
               <p className="text-xl font-bold text-red-400 font-mono mt-0.5">
-                {(filteredAudience.suppressedCount + filteredAudience.duplicateCount).toLocaleString()}
+                {filteredAudience.suppressedCount.toLocaleString()}
               </p>
-              <span className="text-[11px] text-slate-500">Excluded from all sends</span>
+              <span className="text-[11px] text-slate-500">Automatically excluded from sends</span>
             </div>
           </div>
 
@@ -641,7 +645,7 @@ export const CrmCampaignsPage: React.FC = () => {
                   Import Spreadsheet (CSV / Excel)
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Upload contacts up to 10,000 rows. E.164 normalization, deduplication, and unverified consent quarantine will be applied.
+                  Upload contacts up to 10,000 rows. Phone numbers are normalized, duplicates removed, and valid contacts imported automatically.
                 </p>
               </div>
 
@@ -668,11 +672,6 @@ export const CrmCampaignsPage: React.FC = () => {
                   onMappingChange={handleMappingChange}
                 />
 
-                <ConsentConfigCard
-                  consent={consentConfig}
-                  onChange={setConsentConfig}
-                />
-
                 <div className="flex justify-end gap-3 pt-2">
                   <Button
                     variant="outline"
@@ -685,7 +684,7 @@ export const CrmCampaignsPage: React.FC = () => {
                     onClick={handleStartImport}
                     className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-4"
                   >
-                    Run Ingestion & Validation
+                    Import Contacts
                   </Button>
                 </div>
               </div>
@@ -709,26 +708,53 @@ export const CrmCampaignsPage: React.FC = () => {
                 filename={currentFile?.name || 'spreadsheet.csv'}
                 onReset={handleResetImport}
                 onViewAudience={() => setActiveTab('imports')}
+                onCreateCampaign={() => setActiveTab('create')}
               />
             )}
           </div>
 
-          {/* Staged Audience Filtering & Preview */}
+          {/* Imported Contacts Filtering & Preview */}
           <div className="space-y-4 pt-4 border-t border-slate-800">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
                 <Users className="w-5 h-5 text-amber-400" />
-                Audience Filter & Verification Table
+                Imported Contacts &amp; Audience Filter
               </h3>
+              {allContacts.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClearAllContacts}
+                  className="border-slate-700 text-slate-300 hover:text-red-300 hover:border-red-500/40 text-xs"
+                >
+                  Clear Imported Contacts
+                </Button>
+              )}
             </div>
 
             <AudienceFilterPanel
               criteria={filterCriteria}
               onChange={setFilterCriteria}
-              availableLocations={['Neopolis, Kokapet', 'Gachibowli', 'Financial District', 'Tellapur', 'Miyapur', 'Bachupally']}
-              availableProperties={['The Cascades', 'Rise with 9', 'Pavani Mirai', 'Aparna Serenity', 'Urbanrise On Cloud 33']}
-              availableBudgets={['₹1.5 - 2.5 Cr', '₹2.5 - 4 Cr', '₹4 - 7 Cr', '₹7 Cr+']}
-              availableBhkTypes={['2 BHK', '3 BHK', '4 BHK']}
+              availableLocations={
+                filteredAudience.availableLocations.length > 0
+                  ? filteredAudience.availableLocations
+                  : ['Neopolis, Kokapet', 'Gachibowli', 'Financial District', 'Tellapur', 'Miyapur', 'Bachupally']
+              }
+              availableProperties={
+                filteredAudience.availableProperties.length > 0
+                  ? filteredAudience.availableProperties
+                  : ['The Cascades', 'Rise with 9', 'Pavani Mirai', 'Aparna Serenity', 'Urbanrise On Cloud 33']
+              }
+              availableBudgets={
+                filteredAudience.availableBudgets.length > 0
+                  ? filteredAudience.availableBudgets
+                  : ['₹1.5 - 2.5 Cr', '₹2.5 - 4 Cr', '₹4 - 7 Cr', '₹7 Cr+']
+              }
+              availableBhkTypes={
+                filteredAudience.availableBhkTypes.length > 0
+                  ? filteredAudience.availableBhkTypes
+                  : ['2 BHK', '3 BHK', '4 BHK']
+              }
               availableSources={['all', 'crm_lead', 'csv_import', 'web_form', 'walk_in']}
               onReset={() => setFilterCriteria({ sourceType: 'all' })}
             />

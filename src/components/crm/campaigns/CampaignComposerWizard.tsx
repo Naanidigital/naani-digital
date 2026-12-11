@@ -78,6 +78,7 @@ interface CampaignComposerWizardProps {
       scheduledAt?: string | null;
     }
   ) => void;
+  onOpenTemplates?: () => void;
 }
 
 const STEPS = [
@@ -105,6 +106,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
   onCancel,
   onSaved,
   onExecuted,
+  onOpenTemplates,
 }) => {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [approvedTemplates, setApprovedTemplates] = useState<WhatsAppTemplate[]>(() =>
@@ -575,8 +577,20 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                   Only templates approved by Meta for marketing or utility can be attached to campaigns.
                 </p>
               </div>
-              <div className="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/30">
-                {approvedTemplates.length} Approved Available
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+                  {approvedTemplates.length} Approved Available
+                </div>
+                {onOpenTemplates && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={onOpenTemplates}
+                    className="border-slate-700 text-slate-200 hover:bg-slate-800 text-xs h-7 px-2.5"
+                  >
+                    + Create / Submit Template
+                  </Button>
+                )}
               </div>
             </div>
 
@@ -1147,7 +1161,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                   </div>
                   {(audienceStats.totalLoadedContacts ?? audienceStats.totalContacts) === 0 ? (
                     <p>
-                      No contacts have been loaded or imported in the Contact Imports tab yet. Import contacts with documented opt-in consent before dispatching.
+                      No contacts have been imported in the Contact Imports tab yet. Upload your Excel or CSV contact list before dispatching.
                     </p>
                   ) : (
                     <ul className="list-disc list-inside space-y-0.5 text-[11px]">
@@ -1158,7 +1172,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                       )}
                       {audienceStats.unverifiedContacts > 0 && (
                         <li>
-                          <strong>{audienceStats.unverifiedContacts}</strong> contact(s) quarantined due to unverified/unknown consent (consent is never auto-approved).
+                          <strong>{audienceStats.unverifiedContacts}</strong> contact(s) marked opted-out or unverified; re-import valid contacts if needed.
                         </li>
                       )}
                       {audienceStats.suppressedContacts > 0 && (
