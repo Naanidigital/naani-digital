@@ -34,6 +34,7 @@ import {
   getStagingCampaignRecipients,
   invokeStagingRecoverStaleLeases,
   invokeStagingWorkerDispatch,
+  prepareAndExecuteCampaign,
   reconcileAmbiguousRecipientRecord,
   StagingCampaignAuditEvent,
   StagingCampaignRecipient,
@@ -156,7 +157,12 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
   draft,
   onBack,
 }) => {
-  const campaignId = draft.id;
+  const [activeCampaignId, setActiveCampaignId] = useState<string>(draft.id);
+  useEffect(() => {
+    setActiveCampaignId(draft.id);
+  }, [draft.id]);
+
+  const campaignId = activeCampaignId;
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
     campaignId
   );
@@ -403,6 +409,78 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
   const canCancel = ['scheduled', 'queued', 'running', 'paused'].includes(currentStatus);
   const canDispatchDryRun = currentStatus === 'running' && metrics.queued > 0;
 
+  const isLiveCampaign =
+    Boolean(campaign?.live_confirmed_at) ||
+    events.some((e) => e.event_type === 'dispatched_live');
+  const isDryRunCampaign =
+    !isLiveCampaign &&
+    events.some((e) => e.event_type === 'dispatched_mock' || e.event_data?.dry_run === true);
+
+  const handleSendLiveCopy = async () => {
+    const optedInRecs = recipients.filter((r) => r.consent_status === 'opted_in');
+    if (optedInRecs.length === 0) {
+      setStatusFeedback({
+        type: 'err',
+        text: 'No verified opted-in recipients found on this campaign to send live.',
+      });
+      return;
+    }
+
+    const tmplName = campaign?.template_name || draft.templateName;
+    const tmplLang = campaign?.template_language || draft.languageCode;
+    const campName = `${(campaign?.name || draft.name).replace(/\s*\(Live\)$/i, '')} (Live)`;
+
+    const confirmed = window.confirm(
+      `Send LIVE WhatsApp messages to ${optedInRecs.length} verified opted-in contact(s)?\n\nCampaign: ${campName}\nTemplate: ${tmplName} (${tmplLang})\n\nThis calls Meta Cloud API and sends real WhatsApp messages.`
+    );
+    if (!confirmed) return;
+
+    setActionLoading('send_live');
+    setStatusFeedback(null);
+    try {
+      const res = await prepareAndExecuteCampaign({
+        name: campName,
+        description: campaign?.description || `Live dispatch of ${campaign?.name || draft.name}`,
+        campaignType: campaign?.campaign_type || 'project_launch',
+        templateName: tmplName,
+        templateLanguage: tmplLang,
+        templateSnapshot: campaign?.template_snapshot,
+        variableMappings: campaign?.variable_mappings || draft.variableMappings,
+        headerMediaUrl: campaign?.header_media_url || null,
+        audienceSource: (campaign?.audience_source as any) || 'combined',
+        executionMode: 'send_now',
+        timezone: campaign?.timezone || 'Asia/Kolkata',
+        dryRun: false,
+        liveDispatchConfirmed: true,
+        userConfirmedExecution: true,
+        recipients: optedInRecs.map((r) => ({
+          phone: r.normalized_phone,
+          normalizedPhone: r.normalized_phone,
+          name: r.customer_name || 'Valued Buyer',
+          variables: (r.template_variables as Record<string, string>) || {},
+          consentStatus: r.consent_status,
+          consentSource: r.consent_source || 'crm_verified',
+        })),
+      });
+
+      if (!res.success || !res.campaignId) {
+        setStatusFeedback({
+          type: 'err',
+          text: res.error || 'Live WhatsApp dispatch failed or blocked by safety lock.',
+        });
+        return;
+      }
+
+      setStatusFeedback({
+        type: 'ok',
+        text: `Live dispatch finished: ${res.dispatchedCount ?? 0} accepted by Meta, ${res.failedCount ?? 0} failed, ${res.deferredCount ?? 0} deferred.`,
+      });
+      setActiveCampaignId(res.campaignId);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* Header Bar */}
@@ -429,6 +507,16 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
               >
                 {currentStatus.replace(/_/g, ' ')}
               </span>
+              {isDryRunCampaign && (
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full border bg-amber-500/15 text-amber-300 border-amber-500/40">
+                  Dry-Run Simulation (Not Sent to Meta)
+                </span>
+              )}
+              {isLiveCampaign && (
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-300 border-emerald-500/40">
+                  Live Meta Dispatch
+                </span>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 mt-1 font-mono">
               <span>Template: {campaign?.template_name || draft.templateName}</span>
@@ -510,6 +598,22 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
             </Button>
           )}
 
+          {isDryRunCampaign && recipients.some((r) => r.consent_status === 'opted_in') && (
+            <Button
+              size="sm"
+              onClick={handleSendLiveCopy}
+              disabled={actionLoading !== null}
+              className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs"
+            >
+              {actionLoading === 'send_live' ? (
+                <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" />
+              ) : (
+                <Send className="w-3.5 h-3.5 mr-1" />
+              )}
+              Send This Campaign Live
+            </Button>
+          )}
+
           {isUuid && (
             <Button
               variant="outline"
@@ -549,6 +653,17 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
           <span>
             This draft only exists in local browser state (ID: <code className="font-mono">{campaignId}</code>) and has not been queued into the backend campaign database yet.
           </span>
+        </div>
+      )}
+
+      {isDryRunCampaign && (
+        <div className="bg-amber-500/10 border border-amber-500/40 rounded-xl p-3.5 text-xs text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+            <span>
+              <strong>Dry-Run Simulation Only:</strong> All WAMIDs in this run are synthetic test IDs — <strong>0 real WhatsApp messages were sent to Meta</strong> (which is why Delivered &amp; Read stay 0). Click <strong>Send This Campaign Live</strong> to send real messages to your {recipients.filter((r) => r.consent_status === 'opted_in').length} opted-in contact(s).
+            </span>
+          </div>
         </div>
       )}
 
