@@ -37,6 +37,7 @@ import {
 import {
   NormalizedContact,
   AudienceFilterCriteria,
+  ImportHistoryRecord,
 } from '@/lib/campaignImport/types';
 import {
   getApprovedTemplates,
@@ -61,7 +62,7 @@ import {
   prepareAndExecuteCampaign,
 } from '@/lib/campaignStagingService';
 import { VariableMapperCard } from './VariableMapperCard';
-import { AudienceSelectionCard } from './AudienceSelectionCard';
+import { AudienceSelectionCard, Step5UploadMeta } from './AudienceSelectionCard';
 import { WhatsAppPhonePreview } from './WhatsAppPhonePreview';
 import { CampaignExecutionModal } from './CampaignExecutionModal';
 
@@ -69,6 +70,7 @@ interface CampaignComposerWizardProps {
   initialDraft?: CampaignDraft | null;
   allContacts: NormalizedContact[];
   isLoadingContacts?: boolean;
+  onContactsSynced?: (incomingValid: NormalizedContact[], historyRec: ImportHistoryRecord) => void;
   onCancel: () => void;
   onSaved: (savedDraft: CampaignDraft) => void;
   onExecuted?: (
@@ -106,6 +108,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
   initialDraft,
   allContacts,
   isLoadingContacts = false,
+  onContactsSynced,
   onCancel,
   onSaved,
   onExecuted,
@@ -155,6 +158,8 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
   const [filterCriteria, setFilterCriteria] = useState<AudienceFilterCriteria>(
     initialDraft?.audienceFilters || { sourceType: 'all' }
   );
+  const [campaignUploadedContacts, setCampaignUploadedContacts] = useState<NormalizedContact[] | null>(null);
+  const [uploadedSheetMeta, setUploadedSheetMeta] = useState<Step5UploadMeta | null>(null);
 
   // Recipient Simulation State
   const [simulatedRecipientIndex, setSimulatedRecipientIndex] = useState<number>(0);
@@ -199,11 +204,46 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
     setVariableMappings(newMappings);
   }, [selectedTemplate?.id, selectedTemplate?.name, activeTranslation?.code, activeTranslation?.components, approvedTemplates.length]);
 
+  const effectiveContacts = campaignUploadedContacts !== null ? campaignUploadedContacts : allContacts;
+
   // Recalculate audience stats reactively
   const { stats: audienceStats, eligibleContacts } = calculateAudienceEligibility(
-    allContacts,
+    effectiveContacts,
     filterCriteria
   );
+
+  const handleApplyExcelContacts = (
+    resultContacts: NormalizedContact[],
+    meta: Step5UploadMeta,
+    historyRec: ImportHistoryRecord
+  ) => {
+    const incomingValid = resultContacts.filter((c) => c.isValid && !c.isDuplicateInFile);
+
+    if (meta.mode === 'replace_campaign') {
+      setCampaignUploadedContacts(resultContacts);
+      setFilterCriteria((prev) => ({ ...prev, sourceType: 'spreadsheet_imports' }));
+    } else {
+      const seen = new Set<string>();
+      const merged = [...resultContacts, ...allContacts].filter((c) => {
+        if (!c.normalizedPhone) return true; // Keep invalid rows for diagnostic reporting
+        if (seen.has(c.normalizedPhone)) return false;
+        seen.add(c.normalizedPhone);
+        return true;
+      });
+      setCampaignUploadedContacts(merged);
+      setFilterCriteria((prev) => ({ ...prev, sourceType: 'all' }));
+    }
+
+    setUploadedSheetMeta(meta);
+    setSimulatedRecipientIndex(0);
+    onContactsSynced?.(incomingValid, historyRec);
+  };
+
+  const handleResetUploadedSheet = () => {
+    setCampaignUploadedContacts(null);
+    setUploadedSheetMeta(null);
+    setSimulatedRecipientIndex(0);
+  };
 
   // Select preview recipient strictly matching the selected template's project (or neutral sample fallback)
   const previewSelection = selectPreviewRecipient(
@@ -681,11 +721,14 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
         {/* STEP 5: Audience Selection */}
         {currentStep === 5 && (
           <AudienceSelectionCard
-            allContacts={allContacts}
+            allContacts={effectiveContacts}
             isLoadingContacts={isLoadingContacts}
             filterCriteria={filterCriteria}
             onChangeFilterCriteria={setFilterCriteria}
             audienceStats={audienceStats}
+            uploadedSheetMeta={uploadedSheetMeta}
+            onApplyExcelContacts={handleApplyExcelContacts}
+            onResetUploadedSheet={handleResetUploadedSheet}
           />
         )}
 

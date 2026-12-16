@@ -335,6 +335,37 @@ export const CrmCampaignsPage: React.FC = () => {
     }
   };
 
+  // Sync contacts uploaded directly inside Campaign Wizard Step 5 to CRM Contact Pool
+  const handleContactsSyncedFromWizard = async (
+    incomingValid: NormalizedContact[],
+    historyRec: ImportHistoryRecord
+  ) => {
+    const seen = new Set<string>();
+    const mergedContacts = [...incomingValid, ...allContacts].filter((c) => {
+      if (!c.normalizedPhone) return false;
+      if (seen.has(c.normalizedPhone)) return false;
+      seen.add(c.normalizedPhone);
+      return true;
+    });
+    setAllContacts(mergedContacts);
+    saveStagedContacts(mergedContacts);
+
+    const persistResult = await upsertPersistedCampaignContacts(incomingValid);
+    if (persistResult.success) {
+      setContactSyncNotice(
+        `Saved ${persistResult.savedCount} contacts from "${historyRec.originalFilename}" to CRM Contact Pool.`
+      );
+    } else {
+      setContactSyncNotice(
+        `Uploaded contacts active for this campaign, but DB sync failed: ${persistResult.error || 'Unknown error'}`
+      );
+    }
+
+    saveImportRecord(historyRec);
+    void savePersistedImportHistory(historyRec);
+    setImportHistory(getImportHistory());
+  };
+
   // Load Fixture Test Data for quick verification
   const loadDemoFixture = (fixtureType: 'sample' | 'large_stress') => {
     const isStress = fixtureType === 'large_stress';
@@ -654,6 +685,7 @@ export const CrmCampaignsPage: React.FC = () => {
           initialDraft={editingDraft}
           allContacts={allContacts}
           isLoadingContacts={isLoadingContacts}
+          onContactsSynced={handleContactsSyncedFromWizard}
           onCancel={() => {
             setEditingDraft(null);
             setActiveTab('dashboard');
