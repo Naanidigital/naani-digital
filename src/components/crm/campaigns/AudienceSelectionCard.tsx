@@ -26,6 +26,7 @@ import { CampaignAudienceStats } from '@/lib/campaignComposer/types';
 
 interface AudienceSelectionCardProps {
   allContacts: NormalizedContact[];
+  isLoadingContacts?: boolean;
   filterCriteria: AudienceFilterCriteria;
   onChangeFilterCriteria: (newFilters: AudienceFilterCriteria) => void;
   audienceStats: CampaignAudienceStats;
@@ -45,6 +46,7 @@ const BHK_OPTIONS = ['2 BHK', '3 BHK', '4 BHK', '5 BHK+'];
 
 export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
   allContacts,
+  isLoadingContacts = false,
   filterCriteria,
   onChangeFilterCriteria,
   audienceStats,
@@ -80,7 +82,13 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
         </div>
         <div className="text-xs text-slate-400 flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
           <ShieldAlert className="w-4 h-4 text-amber-400" />
-          <span>Unverified &amp; Suppressed contacts excluded automatically</span>
+          <span>
+            {isLoadingContacts
+              ? 'Loading saved contacts from CRM pool...'
+              : allContacts.length > 0
+                ? `${allContacts.length.toLocaleString()} saved contacts loaded from CRM pool (no re-upload needed)`
+                : 'Unverified & Suppressed contacts excluded automatically'}
+          </span>
         </div>
       </div>
 

@@ -68,6 +68,7 @@ import { CampaignExecutionModal } from './CampaignExecutionModal';
 interface CampaignComposerWizardProps {
   initialDraft?: CampaignDraft | null;
   allContacts: NormalizedContact[];
+  isLoadingContacts?: boolean;
   onCancel: () => void;
   onSaved: (savedDraft: CampaignDraft) => void;
   onExecuted?: (
@@ -104,6 +105,7 @@ const OBJECTIVES: Array<{ id: CampaignObjective; label: string; desc: string }> 
 export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
   initialDraft,
   allContacts,
+  isLoadingContacts = false,
   onCancel,
   onSaved,
   onExecuted,
@@ -680,6 +682,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
         {currentStep === 5 && (
           <AudienceSelectionCard
             allContacts={allContacts}
+            isLoadingContacts={isLoadingContacts}
             filterCriteria={filterCriteria}
             onChangeFilterCriteria={setFilterCriteria}
             audienceStats={audienceStats}
@@ -1161,7 +1164,9 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                   </div>
                   {(audienceStats.totalLoadedContacts ?? audienceStats.totalContacts) === 0 ? (
                     <p>
-                      No contacts have been imported in the Contact Imports tab yet. Upload your Excel or CSV contact list before dispatching.
+                      {isLoadingContacts
+                        ? 'Loading saved contacts from your CRM Contact Pool...'
+                        : 'No saved contacts exist in your CRM Contact Pool yet. Upload your Excel or CSV contact list once in the Contact Imports tab — after that, it stays saved for every future campaign.'}
                     </p>
                   ) : (
                     <ul className="list-disc list-inside space-y-0.5 text-[11px]">

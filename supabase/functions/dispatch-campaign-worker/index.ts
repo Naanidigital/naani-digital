@@ -1361,6 +1361,27 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ error: `Failed to store campaign recipients: ${recErr.message}` }, 500);
       }
 
+      // Best-effort sync to persistent crm_campaign_contacts pool (non-blocking)
+      try {
+        const poolRows = validRecipients.map((r) => ({
+          normalized_phone: r.phone,
+          formatted_phone: `+${r.phone}`,
+          full_name: r.name,
+          consent_status: "opted_in",
+          consent_source: r.consentSource || "csv_import",
+          custom_variables: r.variables || {},
+          is_suppressed: false,
+          updated_at: new Date().toISOString(),
+        }));
+        for (let i = 0; i < poolRows.length; i += 200) {
+          await supabaseAdmin
+            .from("crm_campaign_contacts")
+            .upsert(poolRows.slice(i, i + 200), { onConflict: "normalized_phone" });
+        }
+      } catch (_poolErr) {
+        // Non-fatal if contact pool table is not yet migrated
+      }
+
       await supabaseAdmin.rpc("sync_campaign_counters", { p_campaign_id: targetCampaignId });
 
       await supabaseAdmin.from("crm_campaign_events").insert({

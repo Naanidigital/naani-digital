@@ -59,7 +59,12 @@ import {
   getImportHistory,
   saveImportRecord,
   getStagedContacts,
-  saveStagedContacts
+  saveStagedContacts,
+  fetchPersistedCampaignContacts,
+  upsertPersistedCampaignContacts,
+  clearPersistedCampaignContacts,
+  fetchPersistedImportHistory,
+  savePersistedImportHistory
 } from '@/lib/campaignImport/importStorage';
 
 import {
@@ -125,21 +130,68 @@ export const CrmCampaignsPage: React.FC = () => {
 
   // Audience & Staged Contacts
   const [allContacts, setAllContacts] = useState<NormalizedContact[]>([]);
+  const [isLoadingContacts, setIsLoadingContacts] = useState(true);
+  const [contactSyncNotice, setContactSyncNotice] = useState<string | null>(null);
   const [filterCriteria, setFilterCriteria] = useState<AudienceFilterCriteria>({
     sourceType: 'all',
   });
   const [importHistory, setImportHistory] = useState<ImportHistoryRecord[]>([]);
 
-  // Load initial contacts, history & campaign drafts
+  // Load persisted contacts from PostgreSQL (merging local staged fallback), history & campaign drafts
   useEffect(() => {
-    const history = getImportHistory();
-    setImportHistory(history);
-    const staged = getStagedContacts();
-    if (staged.length > 0) {
-      setAllContacts(staged);
+    let active = true;
+    const localHistory = getImportHistory();
+    setImportHistory(localHistory);
+    const localStaged = getStagedContacts();
+    if (localStaged.length > 0) {
+      setAllContacts(localStaged);
     }
     const loadedDrafts = getCampaignDrafts();
     setDrafts(loadedDrafts);
+
+    (async () => {
+      setIsLoadingContacts(true);
+      try {
+        const [dbContacts, dbHistory] = await Promise.all([
+          fetchPersistedCampaignContacts(),
+          fetchPersistedImportHistory(),
+        ]);
+
+        if (!active) return;
+
+        if (dbHistory.length > 0) {
+          setImportHistory(dbHistory);
+        }
+
+        if (dbContacts.length > 0) {
+          // Merge DB contacts (authoritative) + any local-only staged contacts
+          const dbPhoneSet = new Set(dbContacts.map((c) => c.normalizedPhone));
+          const localOnly = localStaged.filter(
+            (c) => c.normalizedPhone && !dbPhoneSet.has(c.normalizedPhone)
+          );
+          const merged = [...dbContacts, ...localOnly];
+          setAllContacts(merged);
+          saveStagedContacts(merged);
+          if (localOnly.length > 0) {
+            void upsertPersistedCampaignContacts(localOnly);
+          }
+        } else if (localStaged.length > 0) {
+          // Migrate existing browser-staged contacts to PostgreSQL automatically
+          const syncRes = await upsertPersistedCampaignContacts(localStaged);
+          if (active && syncRes.success && syncRes.savedCount > 0) {
+            setContactSyncNotice(`Synced ${syncRes.savedCount} existing staged contacts to CRM Contact Pool.`);
+          }
+        }
+      } catch (err) {
+        console.warn('[CrmCampaignsPage] Contact hydration error:', err);
+      } finally {
+        if (active) setIsLoadingContacts(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Convert Staging Record to Draft for Monitoring
@@ -241,6 +293,17 @@ export const CrmCampaignsPage: React.FC = () => {
       setAllContacts(mergedContacts);
       saveStagedContacts(mergedContacts);
 
+      const persistResult = await upsertPersistedCampaignContacts(incomingValid);
+      if (persistResult.success) {
+        setContactSyncNotice(
+          `Saved ${persistResult.savedCount} contacts to CRM Contact Pool — ready across all future campaigns without re-uploading.`
+        );
+      } else {
+        setContactSyncNotice(
+          `Contacts imported locally, but database pool sync failed: ${persistResult.error || 'Unknown error'}`
+        );
+      }
+
       const historyRec: ImportHistoryRecord = {
         id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
         originalFilename: currentFile.name,
@@ -260,6 +323,7 @@ export const CrmCampaignsPage: React.FC = () => {
         createdAt: new Date().toISOString(),
       };
       saveImportRecord(historyRec);
+      void savePersistedImportHistory(historyRec);
       setImportHistory(getImportHistory());
 
       setImportStep('completed');
@@ -319,9 +383,16 @@ export const CrmCampaignsPage: React.FC = () => {
     setValidationReport(null);
   };
 
-  const handleClearAllContacts = () => {
+  const handleClearAllContacts = async () => {
+    const confirmed = window.confirm(
+      `Clear all ${allContacts.length.toLocaleString()} saved contacts from the CRM Contact Pool? Future campaigns will require a new upload until contacts are imported again.`
+    );
+    if (!confirmed) return;
+
+    await clearPersistedCampaignContacts();
     setAllContacts([]);
     saveStagedContacts([]);
+    setContactSyncNotice(null);
     handleResetImport();
   };
 
@@ -582,6 +653,7 @@ export const CrmCampaignsPage: React.FC = () => {
         <CampaignComposerWizard
           initialDraft={editingDraft}
           allContacts={allContacts}
+          isLoadingContacts={isLoadingContacts}
           onCancel={() => {
             setEditingDraft(null);
             setActiveTab('dashboard');
@@ -647,6 +719,23 @@ export const CrmCampaignsPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Persistent Pool Sync Notice */}
+          {contactSyncNotice && (
+            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-2.5 text-xs text-emerald-200 flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                {contactSyncNotice}
+              </span>
+              <button
+                type="button"
+                onClick={() => setContactSyncNotice(null)}
+                className="text-emerald-400 hover:text-emerald-200 text-[11px] font-medium"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
           {/* Import Flow Area */}
           <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 space-y-6">
             <div className="flex items-center justify-between border-b border-slate-800 pb-4">
@@ -656,7 +745,7 @@ export const CrmCampaignsPage: React.FC = () => {
                   Import Spreadsheet (CSV / Excel)
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Upload contacts up to 10,000 rows. Phone numbers are normalized, duplicates removed, and documented consent evidence evaluated.
+                  Contacts imported here are permanently saved to your CRM Contact Pool and automatically loaded for all future campaigns.
                 </p>
               </div>
 
