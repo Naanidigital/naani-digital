@@ -529,7 +529,7 @@ export const CrmCampaignsPage: React.FC = () => {
                 .replace(/^https?:\/\//, '')
                 .split('.')[0]}
             </code>
-            ) with dry-run safety lock and Meta Cloud API observability.
+            ) with live Meta Cloud API dispatch and compliance safeguards.
           </p>
         </div>
 

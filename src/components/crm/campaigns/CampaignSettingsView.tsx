@@ -155,21 +155,17 @@ export const CampaignSettingsView: React.FC = () => {
               <ShieldCheck className="w-4 h-4 text-amber-400" />
               <h4 className="text-sm font-bold text-slate-100">Live Dispatch Safety Guard</h4>
             </div>
-            <span className="text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded font-bold uppercase flex items-center gap-1">
+            <span className="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded font-bold uppercase flex items-center gap-1">
               <Lock className="w-3 h-3" />
-              DRY-RUN DEFAULT
+              LIVE DISPATCH ACTIVE
             </span>
           </div>
 
           <div className="space-y-2 text-xs text-slate-300">
             <p className="leading-relaxed">
-              Worker executions default strictly to <strong>DRY-RUN MOCK MODE</strong> to safeguard marketing quotas.
+              Production campaigns execute <strong>LIVE META WHATSAPP DISPATCH</strong> when confirmed by authorized staff.
             </p>
             <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5 text-[11px]">
-              <div className="flex items-center gap-2 text-emerald-400">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                Dry-run executes full DB queue claiming, consent, and pacing without calling Meta
-              </div>
               <div className="flex items-center gap-2 text-emerald-400">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Live dispatch requires explicit server secret ALLOW_LIVE_WHATSAPP_DISPATCH=true

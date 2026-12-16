@@ -286,6 +286,7 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
   };
 
   const handleDispatchBatch = async () => {
+    const isStagingEnv = import.meta.env.VITE_STAGING_MODE === 'true';
     setActionLoading('dispatch');
     setStatusFeedback(null);
     try {
@@ -293,11 +294,11 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
         campaignId,
         batchSize: 50,
         leaseSeconds: 60,
-        dryRun: true,
-        liveDispatchConfirmed: false,
+        dryRun: isStagingEnv,
+        liveDispatchConfirmed: !isStagingEnv,
       });
       if (!res.success) {
-        setStatusFeedback({ type: 'err', text: res.error || 'Dry-run worker dispatch failed.' });
+        setStatusFeedback({ type: 'err', text: res.error || 'Worker dispatch failed.' });
       } else {
         setStatusFeedback({
           type: 'ok',
@@ -594,7 +595,7 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
               ) : (
                 <Send className="w-3.5 h-3.5 mr-1" />
               )}
-              Run Batch (Dry-Run)
+              {import.meta.env.VITE_STAGING_MODE === 'true' ? 'Run Batch (Dry-Run)' : 'Dispatch Queued Batch'}
             </Button>
           )}
 

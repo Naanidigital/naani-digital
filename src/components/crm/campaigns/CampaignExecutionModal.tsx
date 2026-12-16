@@ -9,7 +9,6 @@ import {
   Globe,
   Loader2,
   Send,
-  ShieldAlert,
   ShieldCheck,
   Users,
   X,
@@ -48,6 +47,8 @@ export interface CampaignExecutionModalProps {
   }) => Promise<void>;
 }
 
+const IS_STAGING_ENV = import.meta.env.VITE_STAGING_MODE === 'true';
+
 export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
   isOpen,
   mode,
@@ -69,7 +70,9 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
   const [scheduleTime, setScheduleTime] = useState(defaults.time);
   const [minDate] = useState(defaults.minDate);
   const [userConfirmed, setUserConfirmed] = useState(false);
-  const [dispatchMode, setDispatchMode] = useState<'dry_run' | 'live'>('dry_run');
+  const [dispatchMode, setDispatchMode] = useState<'dry_run' | 'live'>(
+    IS_STAGING_ENV ? 'dry_run' : 'live'
+  );
 
   useEffect(() => {
     if (isOpen) {
@@ -77,7 +80,7 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
       setScheduleDate(fresh.date);
       setScheduleTime(fresh.time);
       setUserConfirmed(false);
-      setDispatchMode('dry_run');
+      setDispatchMode(IS_STAGING_ENV ? 'dry_run' : 'live');
     }
   }, [isOpen, mode]);
 
@@ -351,59 +354,33 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
             </div>
           </div>
 
-          {/* Server-Controlled Execution Safety Mode */}
-          <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                Dispatch Execution Mode
-              </span>
-              <span className="text-[10px] font-mono text-slate-400">
-                Server flag enforced on backend
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => setDispatchMode('dry_run')}
-                className={`text-left p-3 rounded-lg border transition-all ${
-                  dispatchMode === 'dry_run'
-                    ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200'
-                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
-                }`}
-              >
-                <div className="font-bold">Dry-Run Simulation</div>
-                <div className="text-[11px] opacity-80 mt-0.5">
-                  Records audit &amp; queue transitions without calling Meta /messages.
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDispatchMode('live')}
-                className={`text-left p-3 rounded-lg border transition-all ${
-                  dispatchMode === 'live'
-                    ? 'bg-amber-500/10 border-amber-500/40 text-amber-200'
-                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
-                }`}
-              >
-                <div className="font-bold">Live WhatsApp Dispatch</div>
-                <div className="text-[11px] opacity-80 mt-0.5">
-                  Requires production &amp; server-side live dispatch authorization.
-                </div>
-              </button>
-            </div>
-
-            {dispatchMode === 'live' && (
-              <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 text-[11px] text-amber-200 flex items-start gap-2">
-                <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
-                <span>
-                  Backend safety locks reject live sends automatically in staging or whenever server-side live dispatch is disabled.
+          {/* Dispatch Execution Mode */}
+          {IS_STAGING_ENV ? (
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  Staging Simulation Mode
+                </span>
+                <span className="text-[10px] font-mono text-amber-300">
+                  Live Meta sends blocked in staging
                 </span>
               </div>
-            )}
-          </div>
+              <div className="text-[11px] text-slate-400">
+                Records audit &amp; queue transitions in staging without calling Meta <code className="font-mono">/messages</code>.
+              </div>
+            </div>
+          ) : (
+            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 text-xs text-emerald-200 flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+              <div>
+                <div className="font-bold text-emerald-300">Live Meta WhatsApp Dispatch</div>
+                <div className="text-[11px] opacity-90 mt-0.5">
+                  Clicking confirm dispatches real WhatsApp messages directly to your {eligibleCount.toLocaleString()} verified opt-in contact(s) via Meta Cloud API.
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Explicit Confirmation Checkbox */}
           <label className="flex items-start gap-2.5 bg-slate-950 border border-slate-700 rounded-xl p-3.5 cursor-pointer text-xs text-slate-200">
@@ -417,8 +394,7 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
               I confirm {mode === 'send_now' ? 'queueing and starting' : 'scheduling'} campaign{' '}
               <strong className="text-amber-300">{campaignName}</strong> for{' '}
               <strong className="text-emerald-300">{eligibleCount.toLocaleString()} eligible contact(s)</strong>{' '}
-              ({ineligibleCount.toLocaleString()} excluded) in{' '}
-              <strong>{dispatchMode === 'dry_run' ? 'Dry-Run Mode' : 'Live Dispatch Mode'}</strong>.
+              ({ineligibleCount.toLocaleString()} excluded){IS_STAGING_ENV ? ' in Staging Simulation' : ' for Live WhatsApp delivery'}.
             </span>
           </label>
 

@@ -124,7 +124,7 @@ export const CampaignDashboardView: React.FC<CampaignDashboardViewProps> = ({
               </span>
             </div>
             <p className="text-xs text-slate-300 mt-1">
-              Production WhatsApp campaign manager with server-enforced dry-run safety lock. Dispatches simulate or execute with atomic queue leasing, consent quarantine, and 60s recipient pacing.
+              Production WhatsApp campaign manager with atomic queue leasing, consent verification, suppression enforcement, and 60s recipient pacing.
             </p>
           </div>
         </div>
