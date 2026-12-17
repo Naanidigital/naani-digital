@@ -36,11 +36,15 @@ import { fetchFollowUpsForLead, fetchSiteVisitsForLead } from "@/lib/crmFollowUp
 import { fetchLeadWhatsAppSummary } from "@/lib/crmWhatsAppIntelligenceService";
 import { getCustomerServiceWindow } from "@/lib/crmWhatsApp";
 import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
+import {
+  formatLeadActivity,
+  type ActivityIconKind,
+  type ActivityTone,
+} from "@/lib/leadActivityFormatter";
 import { CustomerRequirementsSection } from "./CustomerRequirementsSection";
 import { LeadPropertiesAndMatchesSection } from "./LeadPropertiesAndMatchesSection";
 import { LeadFollowUpsAndVisitsSection } from "./LeadFollowUpsAndVisitsSection";
 import {
-  ACTIVITY_TYPE_META,
   formatDisplayDateTime,
   formatTelHref,
   formatWhatsAppHref,
@@ -51,18 +55,106 @@ import {
 import {
   Building2,
   CalendarClock,
+  CheckCircle2,
   Clock,
   Edit3,
   ExternalLink,
+  FileText,
+  Globe,
   History,
+  Info,
   Loader2,
   Mail,
+  MapPin,
   MessageSquare,
   Phone,
+  RefreshCw,
   Send,
   ShieldCheck,
+  SlidersHorizontal,
+  User,
   UserCheck,
+  UserPlus,
+  XCircle,
 } from "lucide-react";
+
+const TIMELINE_TONE_STYLES: Record<
+  ActivityTone,
+  { badge: string; iconBox: string }
+> = {
+  blue: {
+    badge: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+    iconBox: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+  },
+  amber: {
+    badge: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+    iconBox: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  },
+  emerald: {
+    badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+    iconBox: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  },
+  purple: {
+    badge: "bg-purple-500/15 text-purple-300 border-purple-500/30",
+    iconBox: "bg-purple-500/15 text-purple-300 border-purple-500/30",
+  },
+  indigo: {
+    badge: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
+    iconBox: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
+  },
+  cyan: {
+    badge: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
+    iconBox: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
+  },
+  teal: {
+    badge: "bg-teal-500/15 text-teal-300 border-teal-500/30",
+    iconBox: "bg-teal-500/15 text-teal-300 border-teal-500/30",
+  },
+  rose: {
+    badge: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+    iconBox: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+  },
+  slate: {
+    badge: "bg-slate-800 text-slate-200 border-slate-700",
+    iconBox: "bg-slate-800 text-slate-300 border-slate-700",
+  },
+};
+
+function renderTimelineIcon(kind: ActivityIconKind) {
+  const cls = "w-3.5 h-3.5";
+  switch (kind) {
+    case "user-plus":
+      return <UserPlus className={cls} />;
+    case "user":
+      return <User className={cls} />;
+    case "phone":
+      return <Phone className={cls} />;
+    case "refresh":
+      return <RefreshCw className={cls} />;
+    case "calendar":
+      return <CalendarClock className={cls} />;
+    case "check":
+      return <CheckCircle2 className={cls} />;
+    case "x-circle":
+      return <XCircle className={cls} />;
+    case "building":
+      return <Building2 className={cls} />;
+    case "sliders":
+      return <SlidersHorizontal className={cls} />;
+    case "map-pin":
+      return <MapPin className={cls} />;
+    case "file-text":
+      return <FileText className={cls} />;
+    case "message":
+      return <MessageSquare className={cls} />;
+    case "globe":
+      return <Globe className={cls} />;
+    case "user-check":
+      return <UserCheck className={cls} />;
+    default:
+      return <Info className={cls} />;
+  }
+}
 
 interface LeadDetailSheetProps {
   lead: CrmLead | null;
@@ -675,14 +767,14 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
             </div>
           </form>
 
-          {/* Append-Only Activity Timeline */}
+          {/* User-Friendly Activity History */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <History className="w-3.5 h-3.5 text-amber-400" />
-                Audit & Activity Timeline
+                Activity History
               </h4>
-              <span className="text-[11px] text-slate-500">Append-only</span>
+              <span className="text-[11px] text-slate-500">Latest first</span>
             </div>
 
             {loadingActivities ? (
@@ -696,52 +788,57 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               </div>
             ) : (
               <div className="space-y-2.5">
-                {activities.map((act) => {
-                  const meta = ACTIVITY_TYPE_META[act.activity_type] ?? {
-                    label: act.activity_type,
-                    colorClass: "bg-slate-800 text-slate-300 border-slate-700",
-                  };
-                  const hasAfter = act.after_values && Object.keys(act.after_values).length > 0;
-                  const hasBefore = act.before_values && Object.keys(act.before_values).length > 0;
-                  return (
-                    <div
-                      key={act.id}
-                      className="p-3 rounded-xl bg-slate-900/60 border border-slate-800/90 space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded border ${meta.colorClass}`}
+                {[...activities]
+                  .sort(
+                    (a, b) =>
+                      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+                  )
+                  .map((act) => {
+                    const item = formatLeadActivity(act, staffLookup);
+                    const tone = TIMELINE_TONE_STYLES[item.tone] ?? TIMELINE_TONE_STYLES.slate;
+                    return (
+                      <div
+                        key={item.id}
+                        className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/90 flex items-start gap-3"
+                      >
+                        <div
+                          className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${tone.iconBox}`}
+                          aria-hidden="true"
                         >
-                          {meta.label}
-                        </span>
-                        <span className="text-[11px] text-slate-500 flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {formatDisplayDateTime(act.created_at)}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-200 leading-relaxed">{act.summary}</p>
-                      {(hasBefore || hasAfter) && (
-                        <div className="text-[11px] text-slate-400 font-mono bg-slate-950/70 rounded p-2 border border-slate-800/70 space-y-0.5 overflow-x-auto">
-                          {hasBefore && (
-                            <div>
-                              <span className="text-rose-400/80">Before:</span>{" "}
-                              {JSON.stringify(act.before_values)}
-                            </div>
-                          )}
-                          {hasAfter && (
-                            <div>
-                              <span className="text-emerald-400/80">After:</span>{" "}
-                              {JSON.stringify(act.after_values)}
-                            </div>
-                          )}
+                          {renderTimelineIcon(item.icon)}
                         </div>
-                      )}
-                      <div className="text-[11px] text-slate-500">
-                        Actor: {act.actor_email || "system"}
+
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${tone.badge}`}
+                            >
+                              {item.title}
+                            </span>
+                            <span className="text-[11px] text-slate-400 flex items-center gap-1 shrink-0">
+                              <Clock className="w-3 h-3" />
+                              {item.timestampLabel}
+                            </span>
+                          </div>
+
+                          <p className="text-xs sm:text-[13px] text-slate-100 leading-relaxed font-medium">
+                            {item.description}
+                          </p>
+
+                          {item.detail && (
+                            <p className="text-xs text-slate-300 bg-slate-950/60 border border-slate-800/80 rounded-lg px-2.5 py-2 leading-relaxed break-words">
+                              {item.detail}
+                            </p>
+                          )}
+
+                          <div className="text-[11px] text-slate-400 flex items-center gap-1.5 pt-0.5">
+                            <User className="w-3 h-3 text-slate-500 shrink-0" />
+                            <span>By {item.actorLabel}</span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
             )}
           </div>
