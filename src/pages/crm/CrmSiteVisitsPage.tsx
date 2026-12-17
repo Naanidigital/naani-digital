@@ -323,21 +323,21 @@ export const CrmSiteVisitsPage: React.FC = () => {
           </DialogHeader>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-2 text-xs">
             <div>
-              <label className="block mb-1 font-medium">Visit Date</label>
-              <Input type="date" value={reschedDate} onChange={(e) => setReschedDate(e.target.value)} className="h-11 sm:h-9 text-base sm:text-xs" />
+              <label className="block mb-1 font-medium text-slate-700">Visit Date</label>
+              <Input type="date" value={reschedDate} onChange={(e) => setReschedDate(e.target.value)} className="h-11 sm:h-9 bg-slate-50 border-slate-200 text-slate-900 text-base sm:text-xs" />
             </div>
             <div>
-              <label className="block mb-1 font-medium">Visit Time</label>
-              <Input type="time" value={reschedTime} onChange={(e) => setReschedTime(e.target.value)} className="h-11 sm:h-9 text-base sm:text-xs" />
+              <label className="block mb-1 font-medium text-slate-700">Visit Time</label>
+              <Input type="time" value={reschedTime} onChange={(e) => setReschedTime(e.target.value)} className="h-11 sm:h-9 bg-slate-50 border-slate-200 text-slate-900 text-base sm:text-xs" />
             </div>
             <div className="sm:col-span-2">
-              <label className="block mb-1 font-medium">Notes</label>
-              <Textarea value={reschedNotes} onChange={(e) => setReschedNotes(e.target.value)} placeholder="Reason for rescheduling" className="text-base sm:text-xs" />
+              <label className="block mb-1 font-medium text-slate-700">Notes</label>
+              <Textarea value={reschedNotes} onChange={(e) => setReschedNotes(e.target.value)} placeholder="Reason for rescheduling" className="bg-slate-50 border-slate-200 text-slate-900 text-base sm:text-xs" />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setReschedTarget(null)}>Cancel</Button>
-            <Button onClick={() => void handleReschedule()} className="bg-[#0F172A] text-white">Save Reschedule</Button>
+            <Button variant="outline" onClick={() => setReschedTarget(null)} className="bg-white border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900">Cancel</Button>
+            <Button onClick={() => void handleReschedule()} className="bg-[#0F172A] hover:bg-slate-800 text-white">Save Reschedule</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -353,15 +353,15 @@ export const CrmSiteVisitsPage: React.FC = () => {
           </DialogHeader>
           <div className="space-y-3 py-2 text-xs">
             <div>
-              <label className="block mb-1 font-medium">Customer Feedback</label>
-              <Textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Buyer reaction, unit preference, pricing notes..." />
+              <label className="block mb-1 font-medium text-slate-700">Customer Feedback</label>
+              <Textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Buyer reaction, unit preference, pricing notes..." className="bg-slate-50 border-slate-200 text-slate-900 text-base sm:text-xs" />
             </div>
             <div>
-              <label className="block mb-1 font-medium">Interest Level After Visit</label>
+              <label className="block mb-1 font-medium text-slate-700">Interest Level After Visit</label>
               <select
                 value={interestAfter}
                 onChange={(e) => setInterestAfter(e.target.value as InterestLevelAfterVisit)}
-                className="w-full h-9 border border-slate-200 rounded-md px-2"
+                className="w-full h-11 sm:h-9 bg-slate-50 border border-slate-200 text-slate-900 rounded-md px-2 text-base sm:text-xs"
               >
                 {INTEREST_AFTER_VISIT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
@@ -369,13 +369,13 @@ export const CrmSiteVisitsPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block mb-1 font-medium">Next Follow-Up Date/Time (Optional)</label>
-              <Input type="datetime-local" value={nextFollowUp} onChange={(e) => setNextFollowUp(e.target.value)} />
+              <label className="block mb-1 font-medium text-slate-700">Next Follow-Up Date/Time (Optional)</label>
+              <Input type="datetime-local" value={nextFollowUp} onChange={(e) => setNextFollowUp(e.target.value)} className="h-11 sm:h-9 bg-slate-50 border-slate-200 text-slate-900 text-base sm:text-xs" />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCompleteTarget(null)}>Cancel</Button>
-            <Button disabled={!feedback.trim()} onClick={() => void handleComplete()} className="bg-[#0F172A] text-white">Mark Completed</Button>
+            <Button variant="outline" onClick={() => setCompleteTarget(null)} className="bg-white border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900">Cancel</Button>
+            <Button disabled={!feedback.trim()} onClick={() => void handleComplete()} className="bg-[#0F172A] hover:bg-slate-800 text-white">Mark Completed</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -258,17 +258,17 @@ export const CrmRemindersPage: React.FC = () => {
           </DialogHeader>
           <div className="space-y-3 py-2 text-xs">
             <div>
-              <label className="block mb-1 font-medium">New Date &amp; Time</label>
-              <Input type="datetime-local" value={reschedDateTime} onChange={(e) => setReschedDateTime(e.target.value)} />
+              <label className="block mb-1 font-medium text-slate-700">New Date &amp; Time</label>
+              <Input type="datetime-local" value={reschedDateTime} onChange={(e) => setReschedDateTime(e.target.value)} className="h-11 sm:h-9 bg-slate-50 border-slate-200 text-slate-900 text-base sm:text-xs" />
             </div>
             <div>
-              <label className="block mb-1 font-medium">Notes</label>
-              <Textarea value={reschedNotes} onChange={(e) => setReschedNotes(e.target.value)} placeholder="Optional rescheduling note" />
+              <label className="block mb-1 font-medium text-slate-700">Notes</label>
+              <Textarea value={reschedNotes} onChange={(e) => setReschedNotes(e.target.value)} placeholder="Optional rescheduling note" className="bg-slate-50 border-slate-200 text-slate-900 text-base sm:text-xs" />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setReschedTarget(null)}>Cancel</Button>
-            <Button onClick={() => void handleReschedule()} className="bg-[#0F172A] text-white">Save</Button>
+            <Button variant="outline" onClick={() => setReschedTarget(null)} className="bg-white border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900">Cancel</Button>
+            <Button onClick={() => void handleReschedule()} className="bg-[#0F172A] hover:bg-slate-800 text-white">Save</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

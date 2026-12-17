@@ -188,4 +188,12 @@
   .cta-equal-btn {
     @apply inline-flex items-center justify-center gap-2 h-12 w-48 max-w-full px-5 rounded-xl font-bold text-sm sm:text-base shadow-md transition-all hover:scale-105;
   }
+
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
 }

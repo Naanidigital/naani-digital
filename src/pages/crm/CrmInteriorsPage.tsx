@@ -408,7 +408,7 @@ export const CrmInteriorsPage: React.FC = () => {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConvertOpen(false)} className="border-slate-200 text-slate-700">
+            <Button variant="outline" onClick={() => setConvertOpen(false)} className="bg-white border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900">
               Cancel
             </Button>
             <Button onClick={() => void handleConvertLead()} disabled={converting || !selectedLeadId} className="bg-[#0F172A] text-white hover:bg-slate-800">

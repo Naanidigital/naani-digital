@@ -484,9 +484,9 @@ export const CrmLeadsPage: React.FC = () => {
 
       {/* Filters Card */}
       <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3 shadow-2xs w-full min-w-0">
-        {/* Search Input (Full-width on mobile) */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2.5">
-          <div className="relative md:col-span-2 min-w-0">
+        {/* Search Input (Full-width on mobile; 2-col at 768px; 6-col at 1024px+) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <div className="relative md:col-span-2 lg:col-span-2 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
@@ -592,7 +592,7 @@ export const CrmLeadsPage: React.FC = () => {
               setStatusFilter(e.target.value as CrmLeadStatus | "all");
               setPage(1);
             }}
-            className="shrink-0 h-10 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs font-medium text-slate-700 outline-none max-w-[150px]"
+            className="shrink-0 h-10 py-0 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs font-medium text-slate-700 outline-none max-w-[150px]"
           >
             <option value="all">All Statuses</option>
             {LEAD_STATUS_OPTIONS.map((o) => (
@@ -606,7 +606,7 @@ export const CrmLeadsPage: React.FC = () => {
             aria-label="Mobile Filter by Priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="shrink-0 h-10 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs font-medium text-slate-700 outline-none"
+            className="shrink-0 h-10 py-0 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs font-medium text-slate-700 outline-none"
           >
             <option value="all">Priority: All</option>
             <option value="hot">Hot</option>
@@ -621,7 +621,7 @@ export const CrmLeadsPage: React.FC = () => {
               setSourceFilter(e.target.value);
               setPage(1);
             }}
-            className="shrink-0 h-10 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs font-medium text-slate-700 outline-none max-w-[140px]"
+            className="shrink-0 h-10 py-0 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs font-medium text-slate-700 outline-none max-w-[140px]"
           >
             <option value="all">All Sources</option>
             {availableSources.map((src) => (
@@ -991,7 +991,7 @@ export const CrmLeadsPage: React.FC = () => {
                           aria-label={`Change status for ${lead.full_name || lead.phone}`}
                           value={lead.status}
                           onChange={(e) => void handleInlineStatusChange(lead.id, e.target.value as CrmLeadStatus)}
-                          className="flex-1 min-w-0 h-10 sm:h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 outline-none"
+                          className="flex-1 min-w-0 h-10 sm:h-9 py-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 outline-none"
                         >
                           {LEAD_STATUS_OPTIONS.map((o) => (
                             <option key={o.value} value={o.value}>
@@ -1396,7 +1396,7 @@ export const CrmLeadsPage: React.FC = () => {
                 resetFilters();
                 setMobileFiltersOpen(false);
               }}
-              className="flex-1 h-11 border-slate-200 text-slate-700"
+              className="flex-1 h-11 bg-white border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium"
             >
               Reset
             </Button>

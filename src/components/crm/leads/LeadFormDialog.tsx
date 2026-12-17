@@ -526,7 +526,7 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="flex-1 sm:flex-initial h-11 sm:h-10 border-slate-200 text-slate-700 hover:bg-slate-50"
+              className="flex-1 sm:flex-initial h-11 sm:h-10 bg-white border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium"
               disabled={submitting}
             >
               Cancel
