@@ -62,6 +62,8 @@ const CrmLoginPage = lazy(() => import("./pages/crm/CrmLoginPage").then(m => ({ 
 const CrmOverviewPage = lazy(() => import("./pages/crm/CrmOverviewPage").then(m => ({ default: m.CrmOverviewPage })));
 const CrmLeadsPage = lazy(() => import("./pages/crm/CrmLeadsPage").then(m => ({ default: m.CrmLeadsPage })));
 const CrmFollowUpsPage = lazy(() => import("./pages/crm/CrmFollowUpsPage").then(m => ({ default: m.CrmFollowUpsPage })));
+const CrmSiteVisitsPage = lazy(() => import("./pages/crm/CrmSiteVisitsPage").then(m => ({ default: m.CrmSiteVisitsPage })));
+const CrmRemindersPage = lazy(() => import("./pages/crm/CrmRemindersPage").then(m => ({ default: m.CrmRemindersPage })));
 const CrmInteriorsPage = lazy(() => import("./pages/crm/CrmInteriorsPage").then(m => ({ default: m.CrmInteriorsPage })));
 const CrmFinancePage = lazy(() => import("./pages/crm/CrmFinancePage").then(m => ({ default: m.CrmFinancePage })));
 const CrmBusinessIntelligencePage = lazy(() => import("./pages/crm/CrmBusinessIntelligencePage").then(m => ({ default: m.CrmBusinessIntelligencePage })));
@@ -156,6 +158,8 @@ const App = () => (
             <Route path="inbox" element={<CrmInboxPage />} />
             <Route path="campaigns" element={<CrmCampaignsPage />} />
             <Route path="follow-ups" element={<CrmFollowUpsPage />} />
+            <Route path="site-visits" element={<CrmSiteVisitsPage />} />
+            <Route path="reminders" element={<CrmRemindersPage />} />
             <Route path="interiors" element={<CrmInteriorsPage />} />
             <Route path="finance" element={<CrmFinancePage />} />
             <Route path="business-intelligence" element={<CrmBusinessIntelligencePage />} />

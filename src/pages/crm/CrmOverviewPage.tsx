@@ -1,457 +1,553 @@
 import React, { useEffect, useState } from "react";
-import { crmSupabase, CRM_PROJECT_REF, IS_CRM_STAGING } from "@/integrations/supabase/crmClient";
+import { Link } from "react-router-dom";
+import { crmSupabase, CRM_PROJECT_REF } from "@/integrations/supabase/crmClient";
 import {
-  Users,
-  UserPlus,
-  CheckCircle2,
-  CalendarCheck,
-  TrendingUp,
+  AlertTriangle,
+  ArrowRight,
   Award,
-  MessageSquare,
+  BellRing,
+  Building2,
+  CalendarCheck,
+  CheckCircle2,
   Clock,
-  RefreshCw,
-  ExternalLink,
+  Flame,
+  Handshake,
+  Home,
+  MapPin,
+  MessageSquare,
   Phone,
-  ShieldCheck,
-  AlertTriangle
+  PhoneCall,
+  RefreshCw,
+  Target,
+  TrendingUp,
+  UserPlus,
+  Users,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
 
-interface LeadStats {
-  totalLeads: number;
-  newLeads: number;
-  qualifiedLeads: number;
-  siteVisits: number;
-  negotiations: number;
-  closedDeals: number;
-  totalConversations: number;
-  unreadCount: number;
-  dueTodayFollowUps: number;
-  overdueFollowUps: number;
-  upcomingSiteVisits: number;
-}
-
-interface RecentLead {
+interface OverviewLead {
   id: string;
   full_name: string | null;
   phone: string;
   status: string;
   looking_for: string | null;
+  project_name: string | null;
+  preferred_location: string | null;
   created_at: string;
 }
 
-interface RecentConversation {
+interface OverviewFollowUp {
   id: string;
-  wa_id: string;
-  customer_name: string | null;
-  last_message_text: string | null;
-  last_message_at: string;
-  unread_count: number;
+  lead_id: string;
+  scheduled_at: string;
+  purpose: string | null;
+  priority: string;
+  status: string;
+}
+
+interface OverviewSiteVisit {
+  id: string;
+  lead_id: string;
+  project_name: string | null;
+  visit_date: string;
+  visit_time: string;
+  status: string;
+}
+
+interface DashboardStats {
+  totalLeads: number;
+  newLeads: number;
+  contactedLeads: number;
+  interestedLeads: number;
+  visitScheduledLeads: number;
+  visitCompletedLeads: number;
+  negotiationLeads: number;
+  bookedDeals: number;
+  lookingForProperty: number;
+  lostDeadLeads: number;
+  dueTodayFollowUps: number;
+  overdueFollowUps: number;
+  upcomingSiteVisits: number;
+  unreadMessages: number;
+  monthlyTarget: number;
+  monthlyClosedActual: number;
 }
 
 export const CrmOverviewPage: React.FC = () => {
-  const [stats, setStats] = useState<LeadStats>({
+  const [stats, setStats] = useState<DashboardStats>({
     totalLeads: 0,
     newLeads: 0,
-    qualifiedLeads: 0,
-    siteVisits: 0,
-    negotiations: 0,
-    closedDeals: 0,
-    totalConversations: 0,
-    unreadCount: 0,
+    contactedLeads: 0,
+    interestedLeads: 0,
+    visitScheduledLeads: 0,
+    visitCompletedLeads: 0,
+    negotiationLeads: 0,
+    bookedDeals: 0,
+    lookingForProperty: 0,
+    lostDeadLeads: 0,
     dueTodayFollowUps: 0,
     overdueFollowUps: 0,
     upcomingSiteVisits: 0,
+    unreadMessages: 0,
+    monthlyTarget: 5,
+    monthlyClosedActual: 0,
   });
 
-  const [recentLeads, setRecentLeads] = useState<RecentLead[]>([]);
-  const [recentConversations, setRecentConversations] = useState<RecentConversation[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [hotLeads, setHotLeads] = useState<OverviewLead[]>([]);
+  const [todayFollowUps, setTodayFollowUps] = useState<OverviewFollowUp[]>([]);
+  const [upcomingVisits, setUpcomingVisits] = useState<OverviewSiteVisit[]>([]);
+  const [leadLookup, setLeadLookup] = useState<Map<string, OverviewLead>>(new Map());
+  const [loading, setLoading] = useState(true);
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
   const [fetchError, setFetchError] = useState<string | null>(null);
 
   const loadDashboardData = async () => {
     setLoading(true);
     setFetchError(null);
-
     try {
-      // 1. Query Real CRM Leads
-      const { data: leadsData, error: leadsError } = await crmSupabase
-        .from("crm_leads")
-        .select("id, full_name, phone, status, looking_for, created_at")
-        .order("created_at", { ascending: false });
-
-      if (leadsError) {
-        throw new Error(`Leads query error: ${leadsError.message}`);
-      }
-
-      const allLeads = leadsData || [];
-      const total = allLeads.length;
-      const countByStatus = (st: string) => allLeads.filter((l) => l.status === st).length;
-
-      // 2. Query Real CRM Conversations
-      const { data: convData, error: convError } = await crmSupabase
-        .from("crm_conversations")
-        .select("id, wa_id, customer_name, last_message_text, last_message_at, unread_count")
-        .order("last_message_at", { ascending: false });
-
-      if (convError) {
-        throw new Error(`Conversations query error: ${convError.message}`);
-      }
-
-      const allConvs = convData || [];
-      const totalUnread = allConvs.reduce((acc, c) => acc + (c.unread_count || 0), 0);
-
-      // 3. Query In-App Follow-Up & Site Visit Reminder Counts (no external notifications)
-      const [fuRes, svRes] = await Promise.all([
-        crmSupabase.from("crm_follow_ups").select("scheduled_at").eq("status", "pending"),
-        crmSupabase.from("crm_site_visits").select("id").in("status", ["scheduled", "confirmed"]),
+      const monthStart = `${new Date().toISOString().slice(0, 7)}-01`;
+      const [leadsRes, reqRes, fuRes, svRes, convRes, targetRes] = await Promise.all([
+        crmSupabase
+          .from("crm_leads")
+          .select("id, full_name, phone, status, looking_for, project_name, preferred_location, created_at")
+          .order("created_at", { ascending: false }),
+        crmSupabase.from("crm_lead_requirements").select("lead_id"),
+        crmSupabase
+          .from("crm_follow_ups")
+          .select("id, lead_id, scheduled_at, purpose, priority, status")
+          .eq("status", "pending")
+          .order("scheduled_at", { ascending: true }),
+        crmSupabase
+          .from("crm_site_visits")
+          .select("id, lead_id, project_name, visit_date, visit_time, status")
+          .in("status", ["scheduled", "confirmed"])
+          .order("visit_date", { ascending: true }),
+        crmSupabase.from("crm_conversations").select("unread_count").gt("unread_count", 0),
+        crmSupabase
+          .from("crm_sales_targets")
+          .select("target_closures")
+          .is("owner_id", null)
+          .eq("target_month", monthStart)
+          .maybeSingle(),
       ]);
+
+      if (leadsRes.error) throw new Error(leadsRes.error.message);
+
+      const allLeads = (leadsRes.data ?? []) as OverviewLead[];
+      const map = new Map(allLeads.map((l) => [l.id, l]));
+      setLeadLookup(map);
+
+      const countStatus = (st: string) => allLeads.filter((l) => l.status === st).length;
+      const reqLeadSet = new Set((reqRes.data ?? []).map((r) => r.lead_id));
+      const activeLookingSet = new Set(["new", "contacted", "qualified", "site_visit_scheduled", "site_visit_completed", "negotiation"]);
+      const lookingCount = allLeads.filter(
+        (l) => reqLeadSet.has(l.id) || (activeLookingSet.has(l.status) && Boolean(l.looking_for || l.project_name || l.preferred_location))
+      ).length;
+
+      const lostDeadCount = allLeads.filter((l) =>
+        ["closed_lost", "lost", "junk", "not_interested"].includes(l.status)
+      ).length;
+
       const nowMs = Date.now();
       const istNow = new Date(nowMs + 5.5 * 60 * 60 * 1000);
       const todayIst = istNow.toISOString().slice(0, 10);
-      let dueTodayCount = 0;
-      let overdueCount = 0;
-      for (const fu of fuRes.data || []) {
+      let overdue = 0;
+      let dueToday = 0;
+      const dueList: OverviewFollowUp[] = [];
+      for (const fu of (fuRes.data ?? []) as OverviewFollowUp[]) {
         const ms = new Date(fu.scheduled_at).getTime();
-        if (ms < nowMs) overdueCount++;
-        else if (new Date(ms + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10) === todayIst) {
-          dueTodayCount++;
+        const istDate = new Date(ms + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        if (ms < nowMs) {
+          overdue++;
+          dueList.push(fu);
+        } else if (istDate === todayIst) {
+          dueToday++;
+          dueList.push(fu);
         }
       }
 
+      const monthPrefix = new Date().toISOString().slice(0, 7);
+      const monthlyClosedActual = allLeads.filter(
+        (l) => l.status === "closed_won" && l.created_at.startsWith(monthPrefix)
+      ).length;
+
+      const unreadTotal = (convRes.data ?? []).reduce((s, c) => s + (c.unread_count || 0), 0);
+
       setStats({
-        totalLeads: total,
-        newLeads: countByStatus("new"),
-        qualifiedLeads: countByStatus("qualified"),
-        siteVisits: countByStatus("site_visit_scheduled"),
-        negotiations: countByStatus("negotiation"),
-        closedDeals: countByStatus("closed_won"),
-        totalConversations: allConvs.length,
-        unreadCount: totalUnread,
-        dueTodayFollowUps: dueTodayCount,
-        overdueFollowUps: overdueCount,
-        upcomingSiteVisits: (svRes.data || []).length,
+        totalLeads: allLeads.length,
+        newLeads: countStatus("new"),
+        contactedLeads: countStatus("contacted"),
+        interestedLeads: countStatus("qualified"),
+        visitScheduledLeads: countStatus("site_visit_scheduled"),
+        visitCompletedLeads: countStatus("site_visit_completed"),
+        negotiationLeads: countStatus("negotiation"),
+        bookedDeals: countStatus("closed_won"),
+        lookingForProperty: lookingCount,
+        lostDeadLeads: lostDeadCount,
+        dueTodayFollowUps: dueToday,
+        overdueFollowUps: overdue,
+        upcomingSiteVisits: (svRes.data ?? []).length,
+        unreadMessages: unreadTotal,
+        monthlyTarget: targetRes.data?.target_closures ?? 5,
+        monthlyClosedActual,
       });
 
-      setRecentLeads(allLeads.slice(0, 5));
-      setRecentConversations(allConvs.slice(0, 5));
+      setHotLeads(
+        allLeads
+          .filter((l) => l.status === "negotiation" || l.status === "qualified" || l.status === "site_visit_completed")
+          .slice(0, 5)
+      );
+      setTodayFollowUps(dueList.slice(0, 5));
+      setUpcomingVisits(((svRes.data ?? []) as OverviewSiteVisit[]).slice(0, 5));
       setLastRefreshed(new Date());
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn("[CRM Overview] Data load warning:", msg);
-      setFetchError(msg);
+      setFetchError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadDashboardData();
-
-    // Subscribe to Realtime changes on crm_conversations and crm_leads
-    const convChannel = crmSupabase
+    void loadDashboardData();
+    const channel = crmSupabase
       .channel("crm-overview-realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "crm_conversations" },
-        () => loadDashboardData()
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "crm_leads" },
-        () => loadDashboardData()
-      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "crm_leads" }, () => void loadDashboardData())
+      .on("postgres_changes", { event: "*", schema: "public", table: "crm_follow_ups" }, () => void loadDashboardData())
       .subscribe();
-
     return () => {
-      crmSupabase.removeChannel(convChannel);
+      void crmSupabase.removeChannel(channel);
     };
   }, []);
 
+  const kpiCards = [
+    { label: "Total Leads", count: stats.totalLeads, icon: Users, to: "/crm/leads", tone: "text-slate-900", iconBg: "bg-slate-100 text-slate-700" },
+    { label: "New", count: stats.newLeads, icon: UserPlus, to: "/crm/leads?status=new", tone: "text-blue-700", iconBg: "bg-blue-50 text-blue-600" },
+    { label: "Contacted", count: stats.contactedLeads, icon: PhoneCall, to: "/crm/leads?status=contacted", tone: "text-indigo-700", iconBg: "bg-indigo-50 text-indigo-600" },
+    { label: "Interested", count: stats.interestedLeads, icon: CheckCircle2, to: "/crm/leads?status=qualified", tone: "text-amber-700", iconBg: "bg-amber-50 text-amber-600" },
+    { label: "Site Visit Scheduled", count: stats.visitScheduledLeads, icon: MapPin, to: "/crm/leads?status=site_visit_scheduled", tone: "text-purple-700", iconBg: "bg-purple-50 text-purple-600" },
+    { label: "Site Visit Completed", count: stats.visitCompletedLeads, icon: CalendarCheck, to: "/crm/leads?status=site_visit_completed", tone: "text-cyan-700", iconBg: "bg-cyan-50 text-cyan-600" },
+    { label: "Negotiation", count: stats.negotiationLeads, icon: Handshake, to: "/crm/leads?status=negotiation", tone: "text-orange-700", iconBg: "bg-orange-50 text-orange-600" },
+    { label: "Booked", count: stats.bookedDeals, icon: Award, to: "/crm/leads?status=closed_won", tone: "text-emerald-700", iconBg: "bg-emerald-50 text-emerald-600" },
+    { label: "Looking for Property", count: stats.lookingForProperty, icon: Home, to: "/crm/leads", tone: "text-sky-700", iconBg: "bg-sky-50 text-sky-600" },
+    { label: "Lost / Dead", count: stats.lostDeadLeads, icon: XCircle, to: "/crm/leads?status=closed_lost", tone: "text-rose-700", iconBg: "bg-rose-50 text-rose-600" },
+  ];
+
+  const pipelineStages = [
+    { label: "New Enquiry", count: stats.newLeads, color: "bg-blue-500" },
+    { label: "Contacted", count: stats.contactedLeads, color: "bg-indigo-500" },
+    { label: "Interested / Qualified", count: stats.interestedLeads, color: "bg-amber-500" },
+    { label: "Site Visit Scheduled", count: stats.visitScheduledLeads, color: "bg-purple-500" },
+    { label: "Site Visit Completed", count: stats.visitCompletedLeads, color: "bg-cyan-500" },
+    { label: "Negotiation", count: stats.negotiationLeads, color: "bg-orange-500" },
+    { label: "Booked (Won)", count: stats.bookedDeals, color: "bg-emerald-500" },
+  ];
+
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Top Header & Refresh Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-100 tracking-tight">
-            Executive CRM Overview
-          </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Real-time pipeline metrics and WhatsApp engagement for Naani Projects
-          </p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Sales Command Center</h1>
+          <p className="text-sm text-slate-500 mt-0.5">Your real estate sales plan for today</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-xs text-slate-500 hidden sm:block">
-            Last synced: {lastRefreshed.toLocaleTimeString()}
-          </div>
+
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs text-slate-400 hidden sm:inline font-mono">
+            {CRM_PROJECT_REF} · Synced {lastRefreshed.toLocaleTimeString()}
+          </span>
           <Button
             variant="outline"
             size="sm"
-            onClick={loadDashboardData}
+            onClick={() => void loadDashboardData()}
             disabled={loading}
-            className="border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
+            className="bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 mr-2 ${loading ? "animate-spin" : ""}`} />
-            Refresh Data
+            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
           </Button>
+          <Link to="/crm/leads">
+            <Button size="sm" className="bg-[#0F172A] hover:bg-slate-800 text-white">
+              Manage Leads
+            </Button>
+          </Link>
         </div>
       </div>
 
       {fetchError && (
-        <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-500/30 flex items-start gap-3 text-amber-300 text-sm">
-          <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold">Notice: Database Connection Status</p>
-            <p className="text-xs text-amber-400/90 mt-1">{fetchError}</p>
-            <p className="text-xs text-slate-400 mt-1">
-              Ensure <code className="text-slate-200">VITE_CRM_SUPABASE_ANON_KEY</code> is configured for target backend <code className="text-slate-200">{CRM_PROJECT_REF}</code>.
-            </p>
-          </div>
+        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-amber-800 text-xs">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+          <div>{fetchError}</div>
         </div>
       )}
 
-      {/* In-App Follow-Up & Site Visit Reminders Strip */}
-      {(stats.overdueFollowUps > 0 || stats.dueTodayFollowUps > 0 || stats.upcomingSiteVisits > 0) && (
-        <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3 text-sm">
-            <Clock className="w-5 h-5 text-amber-400 shrink-0" />
-            <div className="text-slate-200">
-              <span className="font-semibold">In-App Reminders:</span>{" "}
-              {stats.overdueFollowUps > 0 && (
-                <span className="text-rose-400 font-semibold">{stats.overdueFollowUps} overdue follow-up{stats.overdueFollowUps === 1 ? "" : "s"} · </span>
-              )}
-              <span>{stats.dueTodayFollowUps} due today · </span>
-              <span className="text-emerald-300">{stats.upcomingSiteVisits} active site visit{stats.upcomingSiteVisits === 1 ? "" : "s"}</span>
+      {/* Alerts Bar */}
+      {(stats.overdueFollowUps > 0 || stats.dueTodayFollowUps > 0 || stats.unreadMessages > 0) && (
+        <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+              <BellRing className="w-4 h-4 text-amber-600" />
+              Follow-Up Alerts:
             </div>
+            {stats.overdueFollowUps > 0 && (
+              <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 font-medium">
+                {stats.overdueFollowUps} Overdue
+              </span>
+            )}
+            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">
+              {stats.dueTodayFollowUps} Due Today
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">
+              {stats.upcomingSiteVisits} Upcoming Site Visits
+            </span>
+            {stats.unreadMessages > 0 && (
+              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+                {stats.unreadMessages} Unread WhatsApp
+              </span>
+            )}
           </div>
-          <Link
-            to="/crm/follow-ups"
-            className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-center shrink-0"
-          >
-            Open Follow-Ups Dashboard
-          </Link>
-        </div>
-      )}
-
-      {/* Primary KPI Grid: 6 Real Estate Pipeline Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
-        {/* 1. Total Leads */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Leads</span>
-            <Users className="w-4 h-4 text-slate-400" />
-          </div>
-          <div className="text-2xl md:text-3xl font-black text-slate-100">
-            {stats.totalLeads}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">All captured prospects</div>
-        </div>
-
-        {/* 2. New Leads */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-blue-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">New</span>
-            <UserPlus className="w-4 h-4" />
-          </div>
-          <div className="text-2xl md:text-3xl font-black text-blue-400">
-            {stats.newLeads}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">Pending first contact</div>
-        </div>
-
-        {/* 3. Qualified Leads */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-amber-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Qualified</span>
-            <CheckCircle2 className="w-4 h-4" />
-          </div>
-          <div className="text-2xl md:text-3xl font-black text-amber-400">
-            {stats.qualifiedLeads}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">Budget & timeline verified</div>
-        </div>
-
-        {/* 4. Site Visits */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-purple-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Site Visits</span>
-            <CalendarCheck className="w-4 h-4" />
-          </div>
-          <div className="text-2xl md:text-3xl font-black text-purple-400">
-            {stats.siteVisits}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">Scheduled or completed</div>
-        </div>
-
-        {/* 5. Negotiations */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-emerald-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Negotiation</span>
-            <TrendingUp className="w-4 h-4" />
-          </div>
-          <div className="text-2xl md:text-3xl font-black text-emerald-400">
-            {stats.negotiations}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">Active pricing discussions</div>
-        </div>
-
-        {/* 6. Closed Deals */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-emerald-300 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Closed Won</span>
-            <Award className="w-4 h-4" />
-          </div>
-          <div className="text-2xl md:text-3xl font-black text-emerald-300">
-            {stats.closedDeals}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">Successful transactions</div>
-        </div>
-      </div>
-
-      {/* Secondary Highlights: WhatsApp Activity & Quick Access */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <div className="text-xs text-slate-400 uppercase font-semibold">Active WhatsApp Threads</div>
-            <div className="text-2xl font-bold text-slate-100 mt-1">{stats.totalConversations}</div>
-            <div className="text-xs text-slate-500 mt-0.5">Total linked customer conversations</div>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
-            <MessageSquare className="w-6 h-6" />
-          </div>
-        </div>
-
-        <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <div className="text-xs text-slate-400 uppercase font-semibold">Unread Inbound Messages</div>
-            <div className="text-2xl font-bold text-amber-400 mt-1">{stats.unreadCount}</div>
-            <div className="text-xs text-slate-500 mt-0.5">Managed by database trigger</div>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
-            <Clock className="w-6 h-6" />
-          </div>
-        </div>
-
-        <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <div className="text-xs text-slate-400 uppercase font-semibold">Primary Target Backend</div>
-            <div className={`text-lg font-bold mt-1 font-mono ${IS_CRM_STAGING ? "text-amber-400" : "text-emerald-400"}`}>
-              {CRM_PROJECT_REF}
-            </div>
-            <div className="text-xs text-slate-500 mt-0.5">
-              {IS_CRM_STAGING
-                ? "Staging CRM Environment (Isolated)"
-                : "Production CRM Environment"}
-            </div>
-          </div>
-          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${IS_CRM_STAGING ? "bg-amber-500/10 text-amber-400" : "bg-emerald-500/10 text-emerald-400"}`}>
-            <ShieldCheck className="w-6 h-6" />
-          </div>
-        </div>
-      </div>
-
-      {/* Dual Activity Lists: Recent Leads & Recent WhatsApp Conversations */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left Column: Recent Leads */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
-          <div className="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-amber-400" />
-              <h2 className="text-base font-bold text-slate-100">Recent Leads</h2>
-            </div>
-            <Link
-              to="/crm/leads"
-              className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
-            >
-              View All <ExternalLink className="w-3 h-3" />
+          <div className="flex items-center gap-2">
+            <Link to="/crm/reminders" className="text-xs font-semibold text-[#0F172A] hover:underline">
+              Open Reminders →
             </Link>
           </div>
+        </div>
+      )}
 
-          {recentLeads.length === 0 ? (
-            <div className="py-12 text-center text-slate-500 text-sm">
-              <p>No leads recorded in <code className="text-slate-400">public.crm_leads</code> yet.</p>
-              <p className="text-xs text-slate-600 mt-1">
-                Inbound WhatsApp chats and website captures will populate this table automatically.
-              </p>
+      {/* 10 Compact KPI Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {kpiCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.label}
+              className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:border-slate-300 transition-colors shadow-2xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-slate-500">{card.label}</span>
+                <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${card.iconBg}`}>
+                  <Icon className="w-3.5 h-3.5" />
+                </span>
+              </div>
+              <div className={`text-2xl font-bold mt-2 ${card.tone}`}>{card.count}</div>
+              <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+                <Link
+                  to={card.to}
+                  className="text-[11px] font-semibold text-slate-600 hover:text-[#0F172A] inline-flex items-center gap-1"
+                >
+                  View <ArrowRight className="w-3 h-3" />
+                </Link>
+              </div>
             </div>
-          ) : (
-            <div className="divide-y divide-slate-800/60">
-              {recentLeads.map((lead) => (
-                <div key={lead.id} className="py-3 flex items-center justify-between">
-                  <div>
-                    <div className="font-semibold text-sm text-slate-200">
-                      {lead.full_name || "Anonymous Contact"}
-                    </div>
-                    <div className="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
-                      <span className="flex items-center gap-1 font-mono text-slate-300">
-                        <Phone className="w-3 h-3 text-slate-500" /> {lead.phone}
-                      </span>
-                      {lead.looking_for && (
-                        <span className="text-[11px] bg-slate-800 text-slate-400 px-1.5 py-0.2 rounded">
-                          {lead.looking_for}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div>
-                    <span className="text-xs px-2.5 py-1 rounded-full font-medium capitalize bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                      {lead.status.replace(/_/g, " ")}
+          );
+        })}
+      </div>
+
+      {/* Pipeline & Monthly Target */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Stage-wise Lead Pipeline */}
+        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-[#0F172A]" />
+                Lead Pipeline — Stage-Wise Distribution
+              </h2>
+              <p className="text-xs text-slate-500">Live count breakdown across sales stages</p>
+            </div>
+            <Link to="/crm/leads?view=pipeline" className="text-xs font-semibold text-[#0F172A] hover:underline">
+              Open Pipeline →
+            </Link>
+          </div>
+          <div className="space-y-3">
+            {pipelineStages.map((st) => {
+              const pct = stats.totalLeads > 0 ? Math.round((st.count / stats.totalLeads) * 100) : 0;
+              return (
+                <div key={st.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-slate-700">{st.label}</span>
+                    <span className="font-semibold text-slate-900">
+                      {st.count} <span className="text-slate-400 font-normal">({pct}%)</span>
                     </span>
                   </div>
+                  <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div className={`h-full rounded-full ${st.color}`} style={{ width: `${pct}%` }} />
+                  </div>
                 </div>
-              ))}
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Monthly Booking Target */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <Target className="w-4 h-4 text-amber-600" />
+                Monthly Booking Target
+              </h2>
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                {new Date().toISOString().slice(0, 7)}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">Actual closed deals vs configured target</p>
+
+            <div className="mt-5 flex items-baseline gap-2">
+              <span className="text-3xl font-bold text-slate-900">{stats.monthlyClosedActual}</span>
+              <span className="text-sm text-slate-500">/ {stats.monthlyTarget} deals</span>
+            </div>
+
+            <div className="mt-3 h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-emerald-600"
+                style={{
+                  width: `${Math.min(100, stats.monthlyTarget > 0 ? Math.round((stats.monthlyClosedActual / stats.monthlyTarget) * 100) : 0)}%`,
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+            <div className="flex justify-between">
+              <span>Remaining to hit target</span>
+              <span className="font-semibold text-slate-900">
+                {Math.max(0, stats.monthlyTarget - stats.monthlyClosedActual)} deals
+              </span>
+            </div>
+            <Link
+              to="/crm/analytics"
+              className="block text-center w-full py-2 rounded-lg bg-[#0F172A] text-white font-medium hover:bg-slate-800 transition-colors"
+            >
+              Open Full Sales Analytics
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom 3 Action Panels: Today's Follow-Ups | Upcoming Site Visits | Hot Leads */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Today's Follow-ups */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <Clock className="w-4 h-4 text-amber-600" />
+              Today&apos;s Follow-ups
+            </h2>
+            <Link to="/crm/reminders" className="text-xs font-semibold text-[#0F172A] hover:underline">
+              View all →
+            </Link>
+          </div>
+          {todayFollowUps.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-400">
+              No overdue or due-today follow-ups pending.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {todayFollowUps.map((fu) => {
+                const lead = leadLookup.get(fu.lead_id);
+                const isOver = new Date(fu.scheduled_at).getTime() < Date.now();
+                return (
+                  <div key={fu.id} className="py-2.5 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-slate-900 truncate">
+                        {lead?.full_name || lead?.phone || "Customer"}
+                      </div>
+                      <div className="text-[11px] text-slate-500 truncate">{fu.purpose || "Follow-up call"}</div>
+                    </div>
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                        isOver ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"
+                      }`}
+                    >
+                      {isOver ? "Overdue" : "Today"}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
 
-        {/* Right Column: Recent WhatsApp Conversations */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
-          <div className="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
-            <div className="flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-emerald-400" />
-              <h2 className="text-base font-bold text-slate-100">Live WhatsApp Conversations</h2>
-            </div>
-            <Link
-              to="/crm/inbox"
-              className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1"
-            >
-              Open Inbox <ExternalLink className="w-3 h-3" />
+        {/* Upcoming Site Visits */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <Building2 className="w-4 h-4 text-purple-600" />
+              Upcoming Site Visits
+            </h2>
+            <Link to="/crm/site-visits" className="text-xs font-semibold text-[#0F172A] hover:underline">
+              View all →
             </Link>
           </div>
+          {upcomingVisits.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-400">No upcoming site visits scheduled.</div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {upcomingVisits.map((sv) => {
+                const lead = leadLookup.get(sv.lead_id);
+                return (
+                  <div key={sv.id} className="py-2.5 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-slate-900 truncate">
+                        {lead?.full_name || lead?.phone || "Customer"}
+                      </div>
+                      <div className="text-[11px] text-slate-500 truncate">
+                        {sv.project_name || "Property Visit"} · {sv.visit_date} {sv.visit_time}
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 capitalize shrink-0">
+                      {sv.status}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
-          {recentConversations.length === 0 ? (
-            <div className="py-12 text-center text-slate-500 text-sm">
-              <p>No conversations recorded in <code className="text-slate-400">public.crm_conversations</code> yet.</p>
-              <p className="text-xs text-slate-600 mt-1">
-                Once the WhatsApp webhook receives messages, live conversation threads will show here.
-              </p>
+        {/* Hot Leads */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <Flame className="w-4 h-4 text-red-500" />
+              Hot &amp; High-Intent Leads
+            </h2>
+            <Link to="/crm/leads" className="text-xs font-semibold text-[#0F172A] hover:underline">
+              All leads →
+            </Link>
+          </div>
+          {hotLeads.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-400">
+              No hot/negotiation leads marked yet.
             </div>
           ) : (
-            <div className="divide-y divide-slate-800/60">
-              {recentConversations.map((conv) => (
-                <div key={conv.id} className="py-3 flex items-center justify-between">
-                  <div className="overflow-hidden pr-3">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-slate-200">
-                        {conv.customer_name || `+${conv.wa_id}`}
-                      </span>
-                      {conv.unread_count > 0 && (
-                        <span className="bg-amber-500 text-slate-950 font-extrabold text-[10px] px-1.5 py-0.2 rounded-full">
-                          {conv.unread_count} new
-                        </span>
-                      )}
+            <div className="divide-y divide-slate-100">
+              {hotLeads.map((l) => (
+                <div key={l.id} className="py-2.5 flex items-center justify-between gap-2">
+                  <Link to={`/crm/leads?leadId=${l.id}`} className="min-w-0 hover:underline">
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      {l.full_name || "Unnamed Prospect"}
                     </div>
-                    <div className="text-xs text-slate-400 truncate mt-0.5">
-                      {conv.last_message_text || "[No message content]"}
+                    <div className="text-[11px] text-slate-500 truncate">
+                      {l.project_name || l.preferred_location || l.phone}
                     </div>
-                  </div>
-                  <div className="text-[11px] text-slate-500 whitespace-nowrap">
-                    {new Date(conv.last_message_at).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+                  </Link>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <a
+                      href={`tel:${l.phone}`}
+                      className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50"
+                      title="Call"
+                    >
+                      <Phone className="w-3 h-3" />
+                    </a>
+                    <Link
+                      to={`/crm/inbox?phone=${l.phone}`}
+                      className="p-1.5 rounded-md border border-slate-200 text-emerald-600 hover:bg-emerald-50"
+                      title="WhatsApp"
+                    >
+                      <MessageSquare className="w-3 h-3" />
+                    </Link>
                   </div>
                 </div>
               ))}

@@ -92,16 +92,16 @@ export const CrmInstallAppControl: React.FC = () => {
         <button
           type="button"
           onClick={() => void handleInstallClick()}
-          className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 text-xs font-medium text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 rounded-lg transition-colors"
+          className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 text-xs font-medium text-[#0F172A] bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors"
         >
-          <Download className="w-3.5 h-3.5" />
+          <Download className="w-3.5 h-3.5 text-amber-600" />
           Install CRM App
         </button>
         <button
           type="button"
           onClick={handleDismiss}
           title="Dismiss install suggestion"
-          className="p-1.5 text-slate-500 hover:text-slate-300 rounded-lg hover:bg-slate-800"
+          className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/70"
         >
           <X className="w-3.5 h-3.5" />
         </button>

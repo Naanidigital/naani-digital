@@ -1,52 +1,81 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useCrmAuth } from "@/contexts/CrmAuthContext";
-import { CRM_PROJECT_REF, IS_CRM_STAGING } from "@/integrations/supabase/crmClient";
-import { crmSupabase } from "@/integrations/supabase/crmClient";
+import { CRM_PROJECT_REF, IS_CRM_STAGING, crmSupabase } from "@/integrations/supabase/crmClient";
 import {
-  LayoutDashboard,
-  MessageSquare,
-  Users,
-  CalendarCheck,
-  BarChart3,
-  Settings,
-  LogOut,
-  Building2,
-  Menu,
-  X,
-  ExternalLink,
-  Shield,
-  CircleDot,
-  Send,
-  Globe,
-  BookOpen,
-  Paintbrush,
+  Award,
   BadgeIndianRupee,
-  Compass
+  BarChart3,
+  BellRing,
+  BookOpen,
+  CalendarCheck,
+  Compass,
+  ExternalLink,
+  Globe,
+  Kanban,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Menu,
+  MessageSquare,
+  Paintbrush,
+  Send,
+  Settings,
+  Shield,
+  Users,
+  X,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { CrmInstallAppControl } from "./CrmInstallAppCard";
 
 interface NavItem {
   label: string;
   path: string;
   icon: React.ElementType;
-  badge?: string;
+  matchExact?: boolean;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { label: "Overview", path: "/crm", icon: LayoutDashboard },
-  { label: "Project Publishing", path: "/crm/publishing", icon: Globe },
-  { label: "Blog CMS", path: "/crm/blog", icon: BookOpen },
-  { label: "WhatsApp Inbox", path: "/crm/inbox", icon: MessageSquare },
-  { label: "Campaigns", path: "/crm/campaigns", icon: Send },
-  { label: "Leads", path: "/crm/leads", icon: Users },
-  { label: "Follow-ups", path: "/crm/follow-ups", icon: CalendarCheck },
-  { label: "Interior CRM", path: "/crm/interiors", icon: Paintbrush },
-  { label: "Finance", path: "/crm/finance", icon: BadgeIndianRupee },
-  { label: "Business Intel", path: "/crm/business-intelligence", icon: Compass },
-  { label: "Analytics", path: "/crm/analytics", icon: BarChart3 },
-  { label: "Settings", path: "/crm/settings", icon: Settings },
+interface NavGroup {
+  title: string;
+  items: NavItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    title: "MAIN",
+    items: [
+      { label: "Dashboard", path: "/crm", icon: LayoutDashboard, matchExact: true },
+      { label: "Leads", path: "/crm/leads", icon: Users },
+      { label: "Pipeline", path: "/crm/leads?view=pipeline", icon: Kanban },
+      { label: "Properties", path: "/crm/publishing", icon: Globe },
+      { label: "Site Visits", path: "/crm/site-visits", icon: MapPin },
+      { label: "Follow-ups", path: "/crm/follow-ups", icon: CalendarCheck },
+      { label: "Reminders", path: "/crm/reminders", icon: BellRing },
+    ],
+  },
+  {
+    title: "SALES & COMMUNICATION",
+    items: [
+      { label: "WhatsApp Inbox", path: "/crm/inbox", icon: MessageSquare },
+      { label: "Campaigns", path: "/crm/campaigns", icon: Send },
+      { label: "Closed Deals", path: "/crm/leads?status=closed_won", icon: Award },
+    ],
+  },
+  {
+    title: "BUSINESS",
+    items: [
+      { label: "Interior CRM", path: "/crm/interiors", icon: Paintbrush },
+      { label: "Finance", path: "/crm/finance", icon: BadgeIndianRupee },
+      { label: "Analytics", path: "/crm/analytics", icon: BarChart3 },
+      { label: "Business Intelligence", path: "/crm/business-intelligence", icon: Compass },
+    ],
+  },
+  {
+    title: "SETTINGS",
+    items: [
+      { label: "Blog CMS", path: "/crm/blog", icon: BookOpen },
+      { label: "Settings", path: "/crm/settings", icon: Settings },
+    ],
+  },
 ];
 
 export const CrmLayout: React.FC = () => {
@@ -56,8 +85,16 @@ export const CrmLayout: React.FC = () => {
   const [dueFollowUpCount, setDueFollowUpCount] = useState(0);
   const location = useLocation();
   const isInbox = location.pathname.startsWith("/crm/inbox");
+  const isLightNativeRoute =
+    location.pathname === "/crm" ||
+    location.pathname === "/crm/" ||
+    location.pathname.startsWith("/crm/leads") ||
+    location.pathname.startsWith("/crm/site-visits") ||
+    location.pathname.startsWith("/crm/reminders") ||
+    location.pathname.startsWith("/crm/interiors") ||
+    location.pathname.startsWith("/crm/finance") ||
+    location.pathname.startsWith("/crm/business-intelligence");
 
-  // Fetch total unread conversations count and due/overdue in-app follow-up badge
   useEffect(() => {
     const fetchUnread = async () => {
       try {
@@ -73,7 +110,6 @@ export const CrmLayout: React.FC = () => {
 
     const fetchDueFollowUps = async () => {
       try {
-        // End of today in IST (UTC+05:30)
         const now = new Date();
         const ist = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
         const todayIst = ist.toISOString().slice(0, 10);
@@ -89,20 +125,20 @@ export const CrmLayout: React.FC = () => {
       }
     };
 
-    fetchUnread();
-    fetchDueFollowUps();
+    void fetchUnread();
+    void fetchDueFollowUps();
 
     const channel = crmSupabase
       .channel("crm-layout-unread")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "crm_conversations" },
-        () => fetchUnread()
+        () => void fetchUnread()
       )
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "crm_follow_ups" },
-        () => fetchDueFollowUps()
+        () => void fetchDueFollowUps()
       )
       .subscribe();
 
@@ -111,119 +147,148 @@ export const CrmLayout: React.FC = () => {
     };
   }, []);
 
-  // Highlight exact match for /crm, and prefix match for sub-routes
-  const isActive = (path: string) => {
-    if (path === "/crm") return location.pathname === "/crm";
-    return location.pathname.startsWith(path);
+  const isActive = (item: NavItem) => {
+    if (item.path.includes("?")) {
+      return `${location.pathname}${location.search}` === item.path;
+    }
+    if (item.matchExact) {
+      return location.pathname === item.path;
+    }
+    if (item.path === "/crm/leads") {
+      return (
+        location.pathname === "/crm/leads" &&
+        !location.search.includes("view=pipeline") &&
+        !location.search.includes("status=closed_won")
+      );
+    }
+    return location.pathname.startsWith(item.path);
   };
 
   const isStaging = IS_CRM_STAGING;
   const projectRef = CRM_PROJECT_REF;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row font-sans selection:bg-amber-500 selection:text-slate-950">
-      {/* Mobile Top Header */}
-      <div className="md:hidden flex items-center justify-between p-4 bg-slate-900 border-b border-slate-800">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col md:flex-row font-sans">
+      {/* Mobile Header */}
+      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 sticky top-0 z-30">
         <Link to="/crm" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
-            <Building2 className="w-5 h-5" />
-          </div>
+          <img
+            src="/icons/crm-icon-192.png"
+            alt="Naani Projects"
+            className="w-8 h-8 rounded-lg border border-slate-200 bg-white object-contain"
+          />
           <div>
-            <span className="font-bold text-slate-100 text-sm">Naani CRM</span>
-            {isStaging ? (
-              <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 rounded ml-1.5 uppercase font-mono font-bold">
+            <span className="font-bold text-slate-900 text-sm">Naani CRM</span>
+            {isStaging && (
+              <span className="text-[10px] bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.2 rounded ml-1.5 uppercase font-mono font-bold">
                 STAGING
-              </span>
-            ) : (
-              <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.2 rounded ml-1.5 uppercase font-mono">
-                Staff
               </span>
             )}
           </div>
         </Link>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+          className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
           aria-label="Toggle menu"
         >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      {/* Sidebar Navigation (Desktop Persistent & Mobile Slide) */}
+      {/* Fixed Left Sidebar */}
       <aside
-        className={`fixed md:sticky top-0 left-0 z-40 h-screen w-64 bg-slate-900/95 md:bg-slate-900 border-r border-slate-800 flex flex-col justify-between transition-transform duration-200 ease-in-out ${
+        className={`fixed md:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-200 ease-in-out ${
           mobileMenuOpen ? "translate-x-0 flex" : "-translate-x-full hidden md:flex md:translate-x-0"
         }`}
       >
-        <div>
-          {/* Brand Header */}
-          <div className="p-5 border-b border-slate-800/80 flex items-center justify-between">
-            <Link to="/crm" className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-600 to-amber-400 text-slate-950 flex items-center justify-center font-black shadow-lg shadow-amber-500/20">
-                <Building2 className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="font-bold text-slate-100 text-base leading-tight flex items-center gap-1.5">
-                  Naani CRM
+        <div className="flex flex-col min-h-0 flex-1">
+          {/* Naani Projects Brand Header */}
+          <div className="px-4 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+            <Link to="/crm" className="flex items-center gap-3 min-w-0">
+              <img
+                src="/icons/crm-icon-192.png"
+                alt="Naani Projects"
+                className="w-9 h-9 rounded-lg border border-slate-200 bg-white object-contain shrink-0"
+              />
+              <div className="min-w-0">
+                <div className="font-bold text-slate-900 text-sm leading-tight flex items-center gap-1.5 truncate">
+                  Naani Projects
                   {isStaging && (
-                    <span className="text-[9px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
+                    <span className="text-[9px] font-mono bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded font-bold uppercase">
                       STAGING
                     </span>
                   )}
                 </div>
-                <div className="text-[10px] font-mono text-slate-400 flex items-center gap-1.5 mt-0.5">
-                  <span className={`w-1.5 h-1.5 rounded-full inline-block animate-pulse ${isStaging ? "bg-amber-400" : "bg-emerald-400"}`}></span>
-                  {projectRef}
+                <div className="text-[11px] font-mono text-slate-500 flex items-center gap-1.5 mt-0.5 truncate">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full inline-block ${
+                      isStaging ? "bg-amber-500" : "bg-emerald-500"
+                    }`}
+                  />
+                  CRM · {projectRef.slice(0, 10)}
                 </div>
               </div>
             </Link>
           </div>
 
-          {/* Navigation Items */}
-          <nav className="p-3 space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const active = isActive(item.path);
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                    active
-                      ? "bg-amber-500/10 text-amber-400 border border-amber-500/20 shadow-sm shadow-amber-500/5 font-semibold"
-                      : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 ${active ? "text-amber-400" : "text-slate-400"}`} />
-                  <span className="flex-1">{item.label}</span>
-                  {item.path === "/crm/inbox" && unreadCount > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-emerald-500 text-slate-950 font-bold text-[10px]">
-                      {unreadCount}
-                    </span>
-                  )}
-                  {item.path === "/crm/follow-ups" && dueFollowUpCount > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 font-bold text-[10px]">
-                      {dueFollowUpCount}
-                    </span>
-                  )}
-                </NavLink>
-              );
-            })}
+          {/* Grouped Navigation */}
+          <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-5">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.title}>
+                <div className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  {group.title}
+                </div>
+                <div className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const active = isActive(item);
+                    const Icon = item.icon;
+                    return (
+                      <NavLink
+                        key={item.path}
+                        to={item.path}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
+                          active
+                            ? "bg-[#0F172A] text-white shadow-xs"
+                            : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                        }`}
+                      >
+                        <Icon className={`w-4 h-4 shrink-0 ${active ? "text-amber-400" : "text-slate-400"}`} />
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {item.path === "/crm/inbox" && unreadCount > 0 && (
+                          <span className="px-1.5 py-0.2 rounded-full bg-emerald-500 text-white font-semibold text-[10px]">
+                            {unreadCount}
+                          </span>
+                        )}
+                        {(item.path === "/crm/follow-ups" || item.path === "/crm/reminders") &&
+                          dueFollowUpCount > 0 && (
+                            <span
+                              className={`px-1.5 py-0.2 rounded-full font-semibold text-[10px] ${
+                                active ? "bg-amber-400 text-slate-950" : "bg-amber-100 text-amber-800"
+                              }`}
+                            >
+                              {dueFollowUpCount}
+                            </span>
+                          )}
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </nav>
         </div>
 
-        {/* User Footer Profile & Sign Out */}
-        <div className="p-3 border-t border-slate-800/80 space-y-2">
-          <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between">
+        {/* User Profile, Install PWA & Sign Out */}
+        <div className="p-3 border-t border-slate-200 bg-slate-50/70 space-y-2 shrink-0">
+          <div className="px-2.5 py-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between">
             <div className="overflow-hidden">
-              <div className="text-xs font-semibold text-slate-200 truncate">
+              <div className="text-xs font-semibold text-slate-900 truncate">
                 {user?.email || "Staff Operator"}
               </div>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <Shield className="w-3 h-3 text-amber-400" />
-                <span className="text-[10px] font-mono text-amber-400/90 uppercase font-bold tracking-wider">
+              <div className="flex items-center gap-1 mt-0.5">
+                <Shield className="w-3 h-3 text-[#0F172A]" />
+                <span className="text-[10px] font-mono text-slate-600 uppercase font-semibold tracking-wider">
                   {role || "staff"}
                 </span>
               </div>
@@ -237,16 +302,17 @@ export const CrmLayout: React.FC = () => {
               href="/"
               target="_blank"
               rel="noreferrer"
-              className="flex-1 text-center py-1.5 text-xs text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-1"
+              className="flex-1 text-center py-1.5 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 rounded-lg transition-colors flex items-center justify-center gap-1"
             >
               Public Site <ExternalLink className="w-3 h-3" />
             </a>
             <button
-              onClick={() => signOut()}
-              className="px-3 py-1.5 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors flex items-center gap-1"
+              onClick={() => void signOut()}
+              className="px-3 py-1.5 text-xs text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors flex items-center gap-1 font-medium"
               title="Sign Out"
             >
               <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
@@ -256,19 +322,25 @@ export const CrmLayout: React.FC = () => {
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-30 md:hidden"
+          className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-30 md:hidden"
         />
       )}
 
       {/* Main Content Viewport */}
       <main
-        className={`flex-1 min-w-0 bg-slate-950 ${
+        className={`flex-1 min-w-0 bg-[#F8FAFC] ${
           isInbox
-            ? "h-[calc(100vh-65px)] md:h-screen overflow-hidden flex flex-col"
-            : "p-4 md:p-8 overflow-y-auto"
+            ? "h-[calc(100vh-57px)] md:h-screen overflow-hidden flex flex-col bg-slate-950 text-slate-100"
+            : "p-4 md:p-6 lg:p-8 overflow-y-auto"
         }`}
       >
-        <Outlet />
+        {isLightNativeRoute || isInbox ? (
+          <Outlet />
+        ) : (
+          <div className="bg-slate-950 text-slate-100 rounded-2xl border border-slate-200 p-4 md:p-6 shadow-xs">
+            <Outlet />
+          </div>
+        )}
       </main>
     </div>
   );

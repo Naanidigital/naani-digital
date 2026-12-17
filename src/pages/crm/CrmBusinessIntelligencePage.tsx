@@ -115,20 +115,20 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="max-w-7xl mx-auto space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold text-white">Business Automation &amp; Intelligence</h1>
-            <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-mono text-amber-300">
+            <h1 className="text-2xl font-bold text-slate-900">Business Automation &amp; Intelligence</h1>
+            <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-mono text-slate-600">
               ENV: {CRM_PROJECT_REF}
             </span>
-            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] text-emerald-300">
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] text-emerald-700">
               <ShieldCheck className="mr-1 inline h-3 w-3" />
               AUTO-DISPATCH &amp; AUTO-PAYOUTS DISABLED
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 text-sm text-slate-500">
             Unified command centre connecting sales, follow-ups, WhatsApp, bookings, brokerage, commissions &amp; interior operations ({role ?? "staff"}).
           </p>
         </div>
@@ -138,7 +138,7 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
             aria-label="Date Window"
             value={dateWindow}
             onChange={(e) => setDateWindow(e.target.value)}
-            className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-xs text-slate-200"
+            className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700"
           >
             <option value="today">Today</option>
             <option value="yesterday">Yesterday</option>
@@ -154,7 +154,7 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => void loadData()}
-            className="border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
+            className="border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
           >
             <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
             Refresh
@@ -162,7 +162,7 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 p-1.5">
+      <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5">
         {TABS.map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
@@ -172,7 +172,7 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab(t.id)}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                active ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                active ? "bg-[#0F172A] text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -188,22 +188,22 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900 py-16 text-sm text-slate-400">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-amber-500" />
+        <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-16 text-sm text-slate-500">
+          <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#0F172A]" />
           Loading command centre...
         </div>
       ) : activeTab === "automation" ? (
         <div className="space-y-3">
           <div className="grid gap-2.5 sm:grid-cols-2">
             {dataset.rules.map((r) => (
-              <div key={r.rule_key} className="rounded-xl border border-slate-800 bg-slate-900 p-3.5">
+              <div key={r.rule_key} className="rounded-xl border border-slate-200 bg-white p-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-white">{r.name}</span>
-                  <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] uppercase text-amber-300">
+                  <span className="text-xs font-semibold text-slate-900">{r.name}</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] uppercase font-medium text-slate-700">
                     {r.severity} · {r.is_enabled ? "active" : "paused"}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-400">{r.description}</p>
+                <p className="mt-1 text-[11px] text-slate-500">{r.description}</p>
               </div>
             ))}
           </div>
@@ -211,18 +211,18 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
       ) : activeTab === "notifications" ? (
         <div className="space-y-2">
           {dataset.notifications.length === 0 ? (
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-8 text-center text-xs text-slate-400">
+            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
               No in-app notifications pending.
             </div>
           ) : (
             dataset.notifications.map((n) => (
-              <div key={n.id} className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900 p-3">
+              <div key={n.id} className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3">
                 <div>
-                  <div className="text-xs font-semibold text-white">{n.title}</div>
-                  <div className="text-[11px] text-slate-400">{n.message}</div>
+                  <div className="text-xs font-semibold text-slate-900">{n.title}</div>
+                  <div className="text-[11px] text-slate-500">{n.message}</div>
                 </div>
                 {!n.is_read && (
-                  <Button size="sm" variant="outline" onClick={() => void handleMarkRead(n.id)} className="border-slate-700 text-xs">
+                  <Button size="sm" variant="outline" onClick={() => void handleMarkRead(n.id)} className="border-slate-200 text-xs">
                     Mark Read
                   </Button>
                 )}
@@ -231,13 +231,13 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
           )}
         </div>
       ) : activeTab === "reports" ? (
-        <div className="rounded-xl border border-slate-800 bg-slate-900 p-5 text-xs text-slate-300">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 text-xs text-slate-600">
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-semibold text-white">Management Reports &amp; Formula-Safe CSV Export</div>
-              <div className="mt-1 text-slate-400">Window: {dateWindow}</div>
+              <div className="font-semibold text-slate-900">Management Reports &amp; Formula-Safe CSV Export</div>
+              <div className="mt-1 text-slate-500">Window: {dateWindow}</div>
             </div>
-            <Button size="sm" onClick={handleExportCsv} className="bg-amber-500 text-slate-950 hover:bg-amber-400">
+            <Button size="sm" onClick={handleExportCsv} className="bg-[#0F172A] text-white hover:bg-slate-800">
               <Download className="mr-1.5 h-3.5 w-3.5" />
               Export CSV
             </Button>
@@ -245,22 +245,22 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-3.5">
-            <div className="text-[11px] text-slate-400">Active BI Rules</div>
-            <div className="mt-1 text-lg font-bold text-white">{dataset.rules.filter((r) => r.is_enabled).length}</div>
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+            <div className="text-[11px] text-slate-500">Active BI Rules</div>
+            <div className="mt-1 text-lg font-bold text-slate-900">{dataset.rules.filter((r) => r.is_enabled).length}</div>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-3.5">
-            <div className="text-[11px] text-slate-400">Monthly Booking Target</div>
-            <div className="mt-1 text-lg font-bold text-white">{dataset.assumptions.monthly_booking_target} deals</div>
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+            <div className="text-[11px] text-slate-500">Monthly Booking Target</div>
+            <div className="mt-1 text-lg font-bold text-slate-900">{dataset.assumptions.monthly_booking_target} deals</div>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-3.5">
-            <div className="text-[11px] text-slate-400">Unread Notifications</div>
-            <div className="mt-1 text-lg font-bold text-white">{unreadCount}</div>
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+            <div className="text-[11px] text-slate-500">Unread Notifications</div>
+            <div className="mt-1 text-lg font-bold text-slate-900">{unreadCount}</div>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-3.5">
-            <div className="text-[11px] text-slate-400">Automation Runs Logged</div>
-            <div className="mt-1 text-lg font-bold text-white">
-              <Activity className="mr-1 inline h-4 w-4 text-amber-400" />
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+            <div className="text-[11px] text-slate-500">Automation Runs Logged</div>
+            <div className="mt-1 text-lg font-bold text-slate-900">
+              <Activity className="mr-1 inline h-4 w-4 text-amber-600" />
               {dataset.runs.length}
             </div>
           </div>

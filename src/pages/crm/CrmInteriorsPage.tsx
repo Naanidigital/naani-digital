@@ -193,20 +193,20 @@ export const CrmInteriorsPage: React.FC = () => {
   }, [dataset.enquiries, customerMap, searchQuery]);
 
   return (
-    <div className="space-y-5">
+    <div className="max-w-7xl mx-auto space-y-5">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold text-white">Interior Design CRM</h1>
-            <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-mono text-amber-300">
+            <h1 className="text-2xl font-bold text-slate-900">Interior Design CRM</h1>
+            <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-mono text-slate-600">
               ENV: {CRM_PROJECT_REF}
             </span>
-            <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">
-              Role: {role ?? "staff"}
+            <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700 capitalize">
+              {role ?? "staff"}
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 text-sm text-slate-500">
             End-to-end interior enquiries, site measurements, INR quotations, design revisions, 12-stage execution, procurement &amp; payments.
           </p>
         </div>
@@ -217,7 +217,7 @@ export const CrmInteriorsPage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => void loadData()}
-            className="border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
+            className="border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
           >
             <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
             Refresh
@@ -226,7 +226,7 @@ export const CrmInteriorsPage: React.FC = () => {
             type="button"
             size="sm"
             onClick={() => void openConvertModal()}
-            className="bg-amber-500 text-slate-950 hover:bg-amber-400"
+            className="bg-[#0F172A] text-white hover:bg-slate-800"
           >
             <Plus className="mr-1.5 h-3.5 w-3.5" />
             Convert Property Lead
@@ -235,7 +235,7 @@ export const CrmInteriorsPage: React.FC = () => {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 p-1.5">
+      <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5">
         {TABS.map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
@@ -246,8 +246,8 @@ export const CrmInteriorsPage: React.FC = () => {
               onClick={() => setActiveTab(t.id)}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 active
-                  ? "bg-amber-500 text-slate-950"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                  ? "bg-[#0F172A] text-white"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -259,18 +259,18 @@ export const CrmInteriorsPage: React.FC = () => {
 
       {/* Search */}
       <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+        <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
         <Input
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search customer, phone, property, style, or status..."
-          className="border-slate-800 bg-slate-900 pl-9 text-xs text-slate-200"
+          className="border-slate-200 bg-white pl-9 text-xs text-slate-900"
         />
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900 py-16 text-sm text-slate-400">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-amber-500" />
+        <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-16 text-sm text-slate-500">
+          <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#0F172A]" />
           Loading Interior CRM...
         </div>
       ) : activeTab === "dashboard" || activeTab === "reports" ? (
@@ -291,26 +291,26 @@ export const CrmInteriorsPage: React.FC = () => {
                 val: metrics.projectProfitabilityPct !== null ? `${metrics.projectProfitabilityPct}%` : "Not Available",
               },
             ].map((kpi) => (
-              <div key={kpi.label} className="rounded-xl border border-slate-800 bg-slate-900 p-3.5">
-                <div className="text-[11px] font-medium text-slate-400">{kpi.label}</div>
-                <div className="mt-1 text-lg font-bold text-white">{kpi.val}</div>
+              <div key={kpi.label} className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs">
+                <div className="text-[11px] font-medium text-slate-500">{kpi.label}</div>
+                <div className="mt-1 text-lg font-bold text-slate-900">{kpi.val}</div>
               </div>
             ))}
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-xs text-slate-400">
-            <Building2 className="mr-1.5 inline h-4 w-4 text-amber-400" />
+          <div className="rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600">
+            <Building2 className="mr-1.5 inline h-4 w-4 text-amber-600" />
             Interior revenue is tracked separately from Phase 6 real-estate sales revenue. Quotation values are never counted as received payments.
           </div>
         </div>
       ) : activeTab === "enquiries" ? (
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           {filteredEnquiries.length === 0 ? (
-            <div className="p-10 text-center text-xs text-slate-400">
+            <div className="p-10 text-center text-xs text-slate-500">
               No interior enquiries yet. Click &ldquo;Convert Property Lead&rdquo; to convert an existing buyer without duplicating customer data.
             </div>
           ) : (
-            <table className="w-full text-left text-xs text-slate-300">
-              <thead className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase text-slate-400">
+            <table className="w-full text-left text-xs text-slate-700">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Customer</th>
                   <th className="px-4 py-3">Property</th>
@@ -319,20 +319,20 @@ export const CrmInteriorsPage: React.FC = () => {
                   <th className="px-4 py-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800">
+              <tbody className="divide-y divide-slate-100">
                 {filteredEnquiries.map((e) => {
                   const cust = customerMap.get(e.customer_id);
                   return (
-                    <tr key={e.id} className="hover:bg-slate-800/40">
-                      <td className="px-4 py-3 font-medium text-white">
+                    <tr key={e.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 font-medium text-slate-900">
                         {cust?.full_name ?? "Customer"}
-                        <div className="text-[11px] text-slate-400">{cust?.phone}</div>
+                        <div className="text-[11px] text-slate-500">{cust?.phone}</div>
                       </td>
                       <td className="px-4 py-3">{e.property_name ?? "—"}</td>
                       <td className="px-4 py-3 capitalize">{e.preferred_style}</td>
                       <td className="px-4 py-3">{e.budget_inr ? formatInrCompact(Number(e.budget_inr)) : "—"}</td>
                       <td className="px-4 py-3">
-                        <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-amber-300">
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
                           {e.status}
                         </span>
                       </td>
@@ -344,11 +344,11 @@ export const CrmInteriorsPage: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-800 bg-slate-900 p-8 text-center text-xs text-slate-400">
-          <CheckCircle2 className="mx-auto mb-2 h-6 w-6 text-emerald-500" />
-          <div className="font-medium text-slate-200 capitalize">{activeTab} Module Active</div>
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
+          <CheckCircle2 className="mx-auto mb-2 h-6 w-6 text-emerald-600" />
+          <div className="font-semibold text-slate-900 capitalize">{activeTab} Module Active</div>
           <p className="mt-1">
-            Connected to staging tables for {activeTab}. Records: {
+            Connected to CRM database for {activeTab}. Records: {
               activeTab === "measurements" ? dataset.measurements.length :
               activeTab === "quotations" ? dataset.quotations.length :
               activeTab === "proposals" ? dataset.proposals.length :
@@ -362,20 +362,20 @@ export const CrmInteriorsPage: React.FC = () => {
 
       {/* Convert Property Lead Dialog */}
       <Dialog open={convertOpen} onOpenChange={setConvertOpen}>
-        <DialogContent className="border-slate-800 bg-slate-900 text-slate-100">
+        <DialogContent className="border-slate-200 bg-white text-slate-900">
           <DialogHeader>
             <DialogTitle>Convert Property Lead to Interior Enquiry</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-slate-500">
               Links the existing buyer to a canonical customer profile without creating duplicate customer records.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2 text-xs">
             <div>
-              <label className="mb-1 block text-slate-300">Property Lead</label>
+              <label className="mb-1 block font-medium text-slate-700">Property Lead</label>
               <select
                 value={selectedLeadId}
                 onChange={(e) => setSelectedLeadId(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-900"
               >
                 {propertyLeads.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -385,11 +385,11 @@ export const CrmInteriorsPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-slate-300">Preferred Interior Style</label>
+              <label className="mb-1 block font-medium text-slate-700">Preferred Interior Style</label>
               <select
                 value={convertStyle}
                 onChange={(e) => setConvertStyle(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-900"
               >
                 {["modern", "contemporary", "minimalist", "traditional", "luxury", "industrial", "scandinavian", "custom"].map((s) => (
                   <option key={s} value={s}>{s}</option>
@@ -397,21 +397,21 @@ export const CrmInteriorsPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-slate-300">Estimated Interior Budget (INR)</label>
+              <label className="mb-1 block font-medium text-slate-700">Estimated Interior Budget (INR)</label>
               <Input
                 type="number"
                 value={convertBudget}
                 onChange={(e) => setConvertBudget(e.target.value)}
                 placeholder="e.g. 1500000"
-                className="border-slate-700 bg-slate-950 text-slate-200"
+                className="border-slate-200 bg-slate-50 text-slate-900"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConvertOpen(false)} className="border-slate-700 text-slate-300">
+            <Button variant="outline" onClick={() => setConvertOpen(false)} className="border-slate-200 text-slate-700">
               Cancel
             </Button>
-            <Button onClick={() => void handleConvertLead()} disabled={converting || !selectedLeadId} className="bg-amber-500 text-slate-950 hover:bg-amber-400">
+            <Button onClick={() => void handleConvertLead()} disabled={converting || !selectedLeadId} className="bg-[#0F172A] text-white hover:bg-slate-800">
               {converting ? "Converting..." : "Convert Lead"}
             </Button>
           </DialogFooter>
