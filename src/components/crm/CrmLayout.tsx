@@ -85,15 +85,6 @@ export const CrmLayout: React.FC = () => {
   const [dueFollowUpCount, setDueFollowUpCount] = useState(0);
   const location = useLocation();
   const isInbox = location.pathname.startsWith("/crm/inbox");
-  const isLightNativeRoute =
-    location.pathname === "/crm" ||
-    location.pathname === "/crm/" ||
-    location.pathname.startsWith("/crm/leads") ||
-    location.pathname.startsWith("/crm/site-visits") ||
-    location.pathname.startsWith("/crm/reminders") ||
-    location.pathname.startsWith("/crm/interiors") ||
-    location.pathname.startsWith("/crm/finance") ||
-    location.pathname.startsWith("/crm/business-intelligence");
 
   useEffect(() => {
     const fetchUnread = async () => {
@@ -333,19 +324,13 @@ export const CrmLayout: React.FC = () => {
 
       {/* Main Content Viewport */}
       <main
-        className={`flex-1 w-full max-w-full min-w-0 bg-[#F8FAFC] ${
+        className={`flex-1 w-full max-w-full min-w-0 bg-[#F8FAFC] text-[#172033] ${
           isInbox
-            ? "h-[calc(100dvh-61px)] md:h-screen overflow-hidden flex flex-col bg-slate-950 text-slate-100"
+            ? "h-[calc(100dvh-61px)] md:h-screen overflow-hidden flex flex-col"
             : "px-3 py-4 sm:px-5 sm:py-5 md:p-6 lg:p-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto"
         }`}
       >
-        {isLightNativeRoute || isInbox ? (
-          <Outlet />
-        ) : (
-          <div className="w-full min-w-0 bg-slate-950 text-slate-100 rounded-xl sm:rounded-2xl border border-slate-200 p-3 sm:p-4 md:p-6 shadow-xs overflow-x-clip">
-            <Outlet />
-          </div>
-        )}
+        <Outlet />
       </main>
     </div>
   );

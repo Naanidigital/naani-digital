@@ -36,29 +36,29 @@ export const ColumnMapper: React.FC<ColumnMapperProps> = ({ mappings, onMappingC
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h4 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
+          <h4 className="text-sm font-semibold text-[#172033] flex items-center gap-2">
             <span>Map Spreadsheet Columns</span>
-            <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded font-mono">
+            <span className="text-[10px] bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded font-mono">
               Auto-Detection Active
             </span>
           </h4>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#64748B]">
             Confirm or change the mapping for each column. At least one column must be mapped to Phone Number.
           </p>
         </div>
       </div>
 
       {!hasPhoneMapped && (
-        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs flex items-center gap-2">
+        <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>Please map at least one column to <strong>Phone Number</strong> to proceed.</span>
         </div>
       )}
 
-      <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/40">
+      <div className="border border-[#E2E8F0] rounded-xl overflow-hidden bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-900/90 border-b border-slate-800 text-slate-400 uppercase text-[10px] tracking-wider font-mono">
+          <table className="w-full text-left text-xs text-slate-700">
+            <thead className="bg-white border-b border-[#E2E8F0] text-[#64748B] uppercase text-[10px] tracking-wider font-mono">
               <tr>
                 <th className="py-3 px-4">File Header</th>
                 <th className="py-3 px-4">Sample Data</th>
@@ -66,15 +66,15 @@ export const ColumnMapper: React.FC<ColumnMapperProps> = ({ mappings, onMappingC
                 <th className="py-3 px-4 text-right">Detection</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-sans">
+            <tbody className="divide-y divide-slate-100 font-sans">
               {mappings.map((mapping) => (
-                <tr key={mapping.fileHeader} className="hover:bg-slate-800/30 transition-colors">
-                  <td className="py-3 px-4 font-mono font-medium text-slate-200">
+                <tr key={mapping.fileHeader} className="hover:bg-slate-100 transition-colors">
+                  <td className="py-3 px-4 font-mono font-medium text-[#172033]">
                     {mapping.fileHeader}
                   </td>
-                  <td className="py-3 px-4 text-slate-400 max-w-xs truncate">
+                  <td className="py-3 px-4 text-[#64748B] max-w-xs truncate">
                     {mapping.sampleValues.length > 0 ? (
-                      <span className="bg-slate-800/80 px-2 py-0.5 rounded text-[11px] text-slate-300 font-mono">
+                      <span className="bg-slate-100 px-2 py-0.5 rounded text-[11px] text-slate-700 font-mono">
                         {mapping.sampleValues.join(', ')}
                       </span>
                     ) : (
@@ -87,14 +87,14 @@ export const ColumnMapper: React.FC<ColumnMapperProps> = ({ mappings, onMappingC
                       onChange={(e) => onMappingChange(mapping.fileHeader, e.target.value as StandardField)}
                       className={`w-full min-w-[170px] max-w-[240px] text-xs rounded-lg px-2.5 py-1.5 border font-medium focus:outline-none transition-colors ${
                         mapping.targetField === 'phone'
-                          ? 'bg-amber-950/40 border-amber-500/50 text-amber-300'
+                          ? 'bg-amber-50 border-amber-200 text-amber-800'
                           : mapping.targetField !== 'ignore'
-                          ? 'bg-slate-800 border-slate-700 text-slate-100'
-                          : 'bg-slate-900 border-slate-800 text-slate-500'
+                          ? 'bg-slate-100 border-[#E2E8F0] text-[#172033]'
+                          : 'bg-white border-[#E2E8F0] text-[#64748B]'
                       }`}
                     >
                       {FIELD_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value} className="bg-slate-900 text-slate-200">
+                        <option key={opt.value} value={opt.value} className="bg-white text-[#172033]">
                           {opt.label}
                         </option>
                       ))}
@@ -102,7 +102,7 @@ export const ColumnMapper: React.FC<ColumnMapperProps> = ({ mappings, onMappingC
                   </td>
                   <td className="py-3 px-4 text-right">
                     {mapping.confidence > 0 && mapping.targetField !== 'ignore' ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded font-mono">
+                      <span className="inline-flex items-center gap-1 text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-mono">
                         <Sparkles className="w-3 h-3" />
                         {Math.round(mapping.confidence * 100)}% match
                       </span>

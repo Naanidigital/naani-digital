@@ -115,18 +115,18 @@ export const CampaignApprovalsTab: React.FC = () => {
 
   return (
     <div className="space-y-5 text-xs">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-amber-400" />
+            <h2 className="text-lg font-bold text-[#172033] flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-amber-700" />
               Campaign Approvals &amp; Schedule Governance
             </h2>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold">
               STAGING — CAMPAIGN EXECUTION DISABLED
             </span>
           </div>
-          <p className="text-slate-400 mt-0.5">
+          <p className="text-[#64748B] mt-0.5">
             {isAdmin
               ? "Administrator view: review submitted campaigns, approve/reject drafts, save schedules without sending, or archive campaigns."
               : isAgent
@@ -140,7 +140,7 @@ export const CampaignApprovalsTab: React.FC = () => {
             aria-label="Filter campaigns by approval status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200"
+            className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-[#172033]"
           >
             <option value="ALL">All Statuses</option>
             <option value="awaiting_approval">Awaiting Approval</option>
@@ -157,7 +157,7 @@ export const CampaignApprovalsTab: React.FC = () => {
             variant="outline"
             onClick={() => void loadData()}
             disabled={loading}
-            className="border-slate-700 text-slate-200 h-9"
+            className="border-[#E2E8F0] text-[#172033] h-9"
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -166,12 +166,12 @@ export const CampaignApprovalsTab: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="p-10 text-center bg-slate-900 border border-slate-800 rounded-2xl text-slate-400">
-          <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-amber-400" />
+        <div className="p-10 text-center bg-white border border-[#E2E8F0] rounded-2xl text-[#64748B]">
+          <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-amber-700" />
           Loading campaign approvals...
         </div>
       ) : filtered.length === 0 ? (
-        <div className="p-10 text-center bg-slate-900 border border-slate-800 rounded-2xl text-slate-400">
+        <div className="p-10 text-center bg-white border border-[#E2E8F0] rounded-2xl text-[#64748B]">
           No campaigns found in this approval filter.
         </div>
       ) : (
@@ -182,23 +182,23 @@ export const CampaignApprovalsTab: React.FC = () => {
             return (
               <div
                 key={c.id}
-                className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3"
+                className="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-3"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-bold text-slate-100">{c.name}</span>
-                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 uppercase">
+                      <span className="text-sm font-bold text-[#172033]">{c.name}</span>
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-100 text-amber-800 border border-[#E2E8F0] uppercase">
                         {c.status}
                       </span>
                       {c.execution_disabled && (
-                        <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-rose-950/40 text-rose-300 border border-rose-500/30">
+                        <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200">
                           Execution Disabled
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
-                      Template: <code className="text-slate-300">{c.template_name}</code> · Category:{" "}
+                    <div className="text-[11px] text-[#64748B] mt-0.5">
+                      Template: <code className="text-slate-700">{c.template_name}</code> · Category:{" "}
                       {c.campaign_category || c.campaign_type}
                       {c.scheduled_at && ` · Scheduled (No Send): ${new Date(c.scheduled_at).toLocaleString()}`}
                     </div>
@@ -239,7 +239,7 @@ export const CampaignApprovalsTab: React.FC = () => {
                           setRejectTarget(c);
                           setRejectReason("");
                         }}
-                        className="h-7 px-2.5 text-[11px] border-rose-500/40 text-rose-300 hover:bg-rose-950/40"
+                        className="h-7 px-2.5 text-[11px] border-red-200 text-red-700 hover:bg-red-50"
                       >
                         <XCircle className="w-3 h-3 mr-1" /> Reject
                       </Button>
@@ -255,7 +255,7 @@ export const CampaignApprovalsTab: React.FC = () => {
                           setScheduleTarget(c);
                           setScheduleInput("");
                         }}
-                        className="h-7 px-2.5 text-[11px] border-sky-500/40 text-sky-300 hover:bg-sky-950/40"
+                        className="h-7 px-2.5 text-[11px] border-sky-200 text-sky-700 hover:bg-sky-50"
                       >
                         <Calendar className="w-3 h-3 mr-1" /> Schedule (Save Only)
                       </Button>
@@ -268,7 +268,7 @@ export const CampaignApprovalsTab: React.FC = () => {
                         variant="ghost"
                         disabled={isBusy}
                         onClick={() => void runAction(c, "archive")}
-                        className="h-7 px-2 text-[11px] text-slate-400 hover:text-rose-300"
+                        className="h-7 px-2 text-[11px] text-[#64748B] hover:text-red-700"
                       >
                         <Archive className="w-3 h-3 mr-1" /> Archive
                       </Button>
@@ -281,7 +281,7 @@ export const CampaignApprovalsTab: React.FC = () => {
                         variant="ghost"
                         disabled={isBusy}
                         onClick={() => void runAction(c, "return_to_draft")}
-                        className="h-7 px-2 text-[11px] text-slate-300"
+                        className="h-7 px-2 text-[11px] text-slate-700"
                       >
                         <RotateCcw className="w-3 h-3 mr-1" /> Return to Draft
                       </Button>
@@ -293,41 +293,41 @@ export const CampaignApprovalsTab: React.FC = () => {
                       variant="ghost"
                       disabled
                       title="Campaign execution disabled on staging"
-                      className="h-7 px-2 text-[11px] text-rose-300/50 cursor-not-allowed"
+                      className="h-7 px-2 text-[11px] text-red-700/50 cursor-not-allowed"
                     >
                       <Ban className="w-3 h-3 mr-1" /> Execution Disabled
                     </Button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-mono bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-mono bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
                   <div>
-                    <span className="text-slate-500 block text-[10px]">Matching</span>
-                    <span className="text-slate-200 font-bold">
+                    <span className="text-[#64748B] block text-[10px]">Matching</span>
+                    <span className="text-[#172033] font-bold">
                       {snap?.total_matching ?? c.total_recipients}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block text-[10px]">Eligible Opt-In</span>
-                    <span className="text-emerald-300 font-bold">
+                    <span className="text-[#64748B] block text-[10px]">Eligible Opt-In</span>
+                    <span className="text-emerald-700 font-bold">
                       {snap?.eligible_count ?? c.eligible_recipients}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block text-[10px]">Missing Opt-In</span>
-                    <span className="text-amber-300 font-bold">
+                    <span className="text-[#64748B] block text-[10px]">Missing Opt-In</span>
+                    <span className="text-amber-800 font-bold">
                       {snap?.missing_opt_in_count ?? 0}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block text-[10px]">Suppressed/Opt-Out</span>
-                    <span className="text-rose-300 font-bold">
+                    <span className="text-[#64748B] block text-[10px]">Suppressed/Opt-Out</span>
+                    <span className="text-red-700 font-bold">
                       {(snap?.suppressed_count ?? 0) + (snap?.opted_out_count ?? c.opted_out_count)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block text-[10px]">Snapshot Hash</span>
-                    <span className="text-slate-400">{snap?.snapshot_hash || "Legacy"}</span>
+                    <span className="text-[#64748B] block text-[10px]">Snapshot Hash</span>
+                    <span className="text-[#64748B]">{snap?.snapshot_hash || "Legacy"}</span>
                   </div>
                 </div>
               </div>
@@ -338,22 +338,22 @@ export const CampaignApprovalsTab: React.FC = () => {
 
       {/* Recent Approval Audit Decisions */}
       {(approvals as Phase7bCampaignApprovalRecord[]).length > 0 && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
-          <div className="font-bold text-slate-200 flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-amber-400" /> Recent Approval Audit Decisions
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-2">
+          <div className="font-bold text-[#172033] flex items-center gap-1.5">
+            <Clock className="w-4 h-4 text-amber-700" /> Recent Approval Audit Decisions
           </div>
           <div className="space-y-1.5 max-h-48 overflow-y-auto">
             {(approvals as Phase7bCampaignApprovalRecord[]).slice(0, 15).map((a) => (
               <div
                 key={a.id}
-                className="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-[11px]"
+                className="flex items-center justify-between gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-1.5 text-[11px]"
               >
                 <span>
-                  <strong className="text-amber-300 uppercase">{a.action}</strong> ({a.from_status} →{" "}
+                  <strong className="text-amber-800 uppercase">{a.action}</strong> ({a.from_status} →{" "}
                   {a.to_status}) by {a.actor_email || "Staff"} ({a.actor_role || "staff"})
                   {a.notes ? ` — ${a.notes}` : ""}
                 </span>
-                <span className="text-slate-500 shrink-0">
+                <span className="text-[#64748B] shrink-0">
                   {new Date(a.created_at).toLocaleString()}
                 </span>
               </div>
@@ -364,12 +364,12 @@ export const CampaignApprovalsTab: React.FC = () => {
 
       {/* Schedule Modal */}
       {scheduleTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-md w-full space-y-3">
-            <h4 className="text-sm font-bold text-slate-100">
+        <div className="fixed inset-0 z-50 bg-[#F8FAFC] flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 max-w-md w-full space-y-3">
+            <h4 className="text-sm font-bold text-[#172033]">
               Schedule Campaign (Save Record Only)
             </h4>
-            <p className="text-slate-400">
+            <p className="text-[#64748B]">
               Saves schedule metadata for <strong>{scheduleTarget.name}</strong>.{" "}
               <strong>STAGING — CAMPAIGN EXECUTION DISABLED</strong> prevents automatic worker dispatch.
             </p>
@@ -377,7 +377,7 @@ export const CampaignApprovalsTab: React.FC = () => {
               type="datetime-local"
               value={scheduleInput}
               onChange={(e) => setScheduleInput(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100"
+              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033]"
             />
             <div className="flex justify-end gap-2">
               <Button
@@ -385,7 +385,7 @@ export const CampaignApprovalsTab: React.FC = () => {
                 size="sm"
                 variant="outline"
                 onClick={() => setScheduleTarget(null)}
-                className="border-slate-700 text-slate-300"
+                className="border-[#E2E8F0] text-slate-700"
               >
                 Cancel
               </Button>
@@ -410,15 +410,15 @@ export const CampaignApprovalsTab: React.FC = () => {
 
       {/* Reject Modal */}
       {rejectTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-md w-full space-y-3">
-            <h4 className="text-sm font-bold text-slate-100">Reject / Return Campaign</h4>
+        <div className="fixed inset-0 z-50 bg-[#F8FAFC] flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 max-w-md w-full space-y-3">
+            <h4 className="text-sm font-bold text-[#172033]">Reject / Return Campaign</h4>
             <textarea
               rows={3}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Reason for rejecting or returning draft..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100"
+              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033]"
             />
             <div className="flex justify-end gap-2">
               <Button
@@ -426,7 +426,7 @@ export const CampaignApprovalsTab: React.FC = () => {
                 size="sm"
                 variant="outline"
                 onClick={() => setRejectTarget(null)}
-                className="border-slate-700 text-slate-300"
+                className="border-[#E2E8F0] text-slate-700"
               >
                 Cancel
               </Button>

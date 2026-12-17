@@ -280,27 +280,27 @@ export const GoogleSheetsBackupSection: React.FC = () => {
   const activeSheetId = state.config?.spreadsheet_id || DEFAULT_SPREADSHEET_ID;
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-sm space-y-5">
+    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm space-y-5">
       {/* Section Header & Primary Action */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold shrink-0">
             <FileSpreadsheet className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-100 flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-bold text-[#172033] flex flex-wrap items-center gap-2">
               Google Sheets Backup
               <span
                 className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded border ${
                   isIntegrationActive
-                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-                    : "bg-slate-800 text-amber-300 border-amber-500/30"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-slate-100 text-amber-800 border-amber-200"
                 }`}
               >
                 {isIntegrationActive ? "Active · Manual Push Only" : "Prepared — Not Connected"}
               </span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#64748B] mt-0.5">
               CRM-first one-way backup architecture (Supabase CRM → Google Sheets). Never overwrites CRM data.
             </p>
           </div>
@@ -313,7 +313,7 @@ export const GoogleSheetsBackupSection: React.FC = () => {
             size="sm"
             onClick={() => void loadState()}
             disabled={loading || pushing}
-            className="border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800"
+            className="border-[#E2E8F0] bg-[#F8FAFC] text-slate-700 hover:bg-slate-100"
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -326,7 +326,7 @@ export const GoogleSheetsBackupSection: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => setEditingConfig((v) => !v)}
-                className="border-slate-800 bg-slate-950 text-amber-300 hover:bg-slate-800"
+                className="border-[#E2E8F0] bg-[#F8FAFC] text-amber-800 hover:bg-slate-100"
               >
                 <Settings className="w-3.5 h-3.5 mr-1.5" />
                 {editingConfig ? "Close Configuration" : "Configure Integration"}
@@ -343,12 +343,12 @@ export const GoogleSheetsBackupSection: React.FC = () => {
                     ? "Disabled while Google Sheets integration is inactive"
                     : "Verify Google Sheet access"
                 }
-                className="border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800 disabled:opacity-50"
+                className="border-[#E2E8F0] bg-[#F8FAFC] text-slate-700 hover:bg-slate-100 disabled:opacity-50"
               >
                 {verifyingAccess ? (
                   <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
                 ) : (
-                  <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-emerald-400" />
+                  <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-emerald-700" />
                 )}
                 Verify Connection
               </Button>
@@ -364,7 +364,7 @@ export const GoogleSheetsBackupSection: React.FC = () => {
                     ? "Disabled while Google Sheets integration is inactive"
                     : "Retry failed sheet records"
                 }
-                className="border-slate-800 bg-slate-950 text-rose-300 hover:bg-slate-800 disabled:opacity-50"
+                className="border-[#E2E8F0] bg-[#F8FAFC] text-red-700 hover:bg-slate-100 disabled:opacity-50"
               >
                 <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
                 Retry Failed
@@ -401,13 +401,13 @@ export const GoogleSheetsBackupSection: React.FC = () => {
 
       {/* Dormant Preparation Notice */}
       {!isIntegrationActive && (
-        <div className="p-4 rounded-xl bg-slate-950/80 border border-amber-500/30 flex items-start gap-3 text-xs">
-          <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-xl bg-[#F8FAFC] border border-amber-200 flex items-start gap-3 text-xs">
+          <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <div className="font-semibold text-amber-300">
+            <div className="font-semibold text-amber-800">
               Google Sheets integration is prepared but not connected.
             </div>
-            <p className="text-slate-300">
+            <p className="text-slate-700">
               Your CRM data remains safely stored in Naani.in. Google Sheets backup can be activated whenever you are ready.
             </p>
           </div>
@@ -415,61 +415,61 @@ export const GoogleSheetsBackupSection: React.FC = () => {
       )}
 
       {!isAdmin && (
-        <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400 flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
+        <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#64748B] flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0" />
           Only active CRM administrators can configure, activate, or run manual Google Sheets backups.
         </div>
       )}
 
       {/* Connection Status, Destination & Last Push Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-        <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1">
-          <div className="text-slate-500 uppercase font-semibold text-[10px]">Status</div>
-          <div className="flex items-center gap-1.5 font-semibold text-slate-100 text-sm">
+        <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+          <div className="text-[#64748B] uppercase font-semibold text-[10px]">Status</div>
+          <div className="flex items-center gap-1.5 font-semibold text-[#172033] text-sm">
             {isIntegrationActive ? (
               <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                 Connected ({state.config?.provider || "google_sheets_api"})
               </>
             ) : (
               <>
-                <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+                <Lock className="w-4 h-4 text-amber-700 shrink-0" />
                 Status: Prepared — Not Connected
               </>
             )}
           </div>
-          <div className="text-[11px] text-slate-400">
+          <div className="text-[11px] text-[#64748B]">
             Config: {isEnabled ? "enabled" : "inactive"} · Credentials stay server-side in Supabase Edge secrets.
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1">
-          <div className="text-slate-500 uppercase font-semibold text-[10px]">Destination</div>
-          <div className="font-semibold text-slate-200 text-sm truncate">
+        <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+          <div className="text-[#64748B] uppercase font-semibold text-[10px]">Destination</div>
+          <div className="font-semibold text-[#172033] text-sm truncate">
             {state.config?.spreadsheet_name || DEFAULT_SPREADSHEET_NAME}
           </div>
-          <div className="text-[11px] text-slate-400 font-mono truncate" title={activeSheetId}>
+          <div className="text-[11px] text-[#64748B] font-mono truncate" title={activeSheetId}>
             ID: {activeSheetId}
           </div>
           <a
             href={activeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] text-amber-400 hover:underline pt-0.5"
+            className="inline-flex items-center gap-1 text-[11px] text-amber-700 hover:underline pt-0.5"
           >
             Open Sheet URL <ExternalLink className="w-3 h-3" />
           </a>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1">
-          <div className="text-slate-500 uppercase font-semibold text-[10px]">Last Successful Push</div>
-          <div className="font-semibold text-emerald-300 text-sm flex items-center gap-1.5">
+        <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+          <div className="text-[#64748B] uppercase font-semibold text-[10px]">Last Successful Push</div>
+          <div className="font-semibold text-emerald-700 text-sm flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 shrink-0" />
             {lastSuccessfulRun?.completed_at
               ? formatDisplayDateTime(lastSuccessfulRun.completed_at)
               : "No pushes executed"}
           </div>
-          <div className="text-[11px] text-slate-400">
+          <div className="text-[11px] text-[#64748B]">
             {lastSuccessfulRun
               ? `Processed ${lastSuccessfulRun.total_records} records (${lastSuccessfulRun.inserted_count} new, ${lastSuccessfulRun.updated_count} updated, ${lastSuccessfulRun.unchanged_count} unchanged)`
               : "No Google API requests have been made."}
@@ -478,17 +478,17 @@ export const GoogleSheetsBackupSection: React.FC = () => {
       </div>
 
       {/* Prepared Tab Mappings Summary */}
-      <div className="p-3.5 rounded-xl bg-slate-950/50 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-        <div className="text-slate-400">
-          <span className="font-semibold text-slate-200">Prepared Spreadsheet Tabs (CRM → Sheet):</span>{" "}
+      <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div className="text-[#64748B]">
+          <span className="font-semibold text-[#172033]">Prepared Spreadsheet Tabs (CRM → Sheet):</span>{" "}
           {configuredTabs.map((t, idx) => (
             <React.Fragment key={t}>
-              <code className="text-emerald-300 font-mono">{t}</code>
+              <code className="text-emerald-700 font-mono">{t}</code>
               {idx < configuredTabs.length - 1 ? ", " : ""}
             </React.Fragment>
           ))}
         </div>
-        <span className="text-[11px] text-slate-500 shrink-0">
+        <span className="text-[11px] text-[#64748B] shrink-0">
           Stable UUID key · Zero Sheet → CRM import
         </span>
       </div>
@@ -498,10 +498,10 @@ export const GoogleSheetsBackupSection: React.FC = () => {
         <div
           className={`p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
             latestRun.status === "completed"
-              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-200"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
               : latestRun.status === "running"
-                ? "bg-blue-500/10 border-blue-500/30 text-blue-200"
-                : "bg-rose-500/10 border-rose-500/30 text-rose-200"
+                ? "bg-blue-50 border-blue-200 text-blue-800"
+                : "bg-red-50 border-red-200 text-red-800"
           }`}
         >
           <div>
@@ -521,13 +521,13 @@ export const GoogleSheetsBackupSection: React.FC = () => {
 
       {/* Admin Activation Control & Destination Configuration */}
       {isAdmin && (
-        <div className="border border-slate-800/80 rounded-xl p-4 bg-slate-950/40 space-y-3">
+        <div className="border border-[#E2E8F0] rounded-xl p-4 bg-[#F8FAFC] space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-700">
                 Integration Activation &amp; Destination Settings
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-[11px] text-[#64748B] mt-0.5">
                 {canActivate
                   ? "Server credentials and connection checks verified. Admin may toggle activation."
                   : "Activation is locked until server Edge Function secrets (GOOGLE_SERVICE_ACCOUNT_JSON, GOOGLE_SHEETS_SPREADSHEET_ID) and connection verification are completed."}
@@ -540,87 +540,87 @@ export const GoogleSheetsBackupSection: React.FC = () => {
                 variant="outline"
                 disabled={!canActivate || savingConfig}
                 onClick={() => void handleActivationToggle()}
-                className="h-8 text-xs border-slate-700 bg-slate-900 text-slate-200 disabled:opacity-50"
+                className="h-8 text-xs border-[#E2E8F0] bg-white text-[#172033] disabled:opacity-50"
               >
-                <Power className="w-3.5 h-3.5 mr-1.5 text-amber-400" />
+                <Power className="w-3.5 h-3.5 mr-1.5 text-amber-700" />
                 {isEnabled ? "Deactivate Integration" : "Activate Integration"}
               </Button>
             </div>
           </div>
 
           {editingConfig && (
-            <form onSubmit={handleSaveConfig} className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-800/70">
+            <form onSubmit={handleSaveConfig} className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#E2E8F0]">
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Provider</label>
+                <label className="text-[11px] text-[#64748B] block mb-1">Provider</label>
                 <select
                   aria-label="Sync Provider"
                   value={provider}
                   onChange={(e) =>
                     setProvider(e.target.value as "google_sheets_api" | "staging_mirror")
                   }
-                  className="w-full h-8 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+                  className="w-full h-8 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
                 >
                   <option value="google_sheets_api">google_sheets_api (Dormant / Live API)</option>
                   <option value="staging_mirror">staging_mirror (Staging Mirror Test)</option>
                 </select>
               </div>
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Destination Name</label>
+                <label className="text-[11px] text-[#64748B] block mb-1">Destination Name</label>
                 <Input
                   value={spreadsheetName}
                   onChange={(e) => setSpreadsheetName(e.target.value)}
                   placeholder={DEFAULT_SPREADSHEET_NAME}
-                  className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Google Spreadsheet ID</label>
+                <label className="text-[11px] text-[#64748B] block mb-1">Google Spreadsheet ID</label>
                 <Input
                   value={spreadsheetId}
                   onChange={(e) => setSpreadsheetId(e.target.value)}
                   placeholder={DEFAULT_SPREADSHEET_ID}
-                  className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100 font-mono"
+                  className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] font-mono"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Google Spreadsheet URL</label>
+                <label className="text-[11px] text-[#64748B] block mb-1">Google Spreadsheet URL</label>
                 <Input
                   value={spreadsheetUrl}
                   onChange={(e) => setSpreadsheetUrl(e.target.value)}
                   placeholder={DEFAULT_SPREADSHEET_URL}
-                  className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100 font-mono"
+                  className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] font-mono"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Leads Tab</label>
+                <label className="text-[11px] text-[#64748B] block mb-1">Leads Tab</label>
                 <Input
                   value={leadsTab}
                   onChange={(e) => setLeadsTab(e.target.value)}
-                  className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Follow-Ups Tab</label>
+                <label className="text-[11px] text-[#64748B] block mb-1">Follow-Ups Tab</label>
                 <Input
                   value={followUpsTab}
                   onChange={(e) => setFollowUpsTab(e.target.value)}
-                  className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Site Visits Tab</label>
+                <label className="text-[11px] text-[#64748B] block mb-1">Site Visits Tab</label>
                 <Input
                   value={visitsTab}
                   onChange={(e) => setVisitsTab(e.target.value)}
-                  className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Activity History Tab</label>
+                <label className="text-[11px] text-[#64748B] block mb-1">Activity History Tab</label>
                 <Input
                   value={activitiesTab}
                   onChange={(e) => setActivitiesTab(e.target.value)}
-                  className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                 />
               </div>
               <div className="sm:col-span-2 flex justify-end">
@@ -642,22 +642,22 @@ export const GoogleSheetsBackupSection: React.FC = () => {
       {/* Sync History Log */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <History className="w-3.5 h-3.5 text-amber-400" />
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
+            <History className="w-3.5 h-3.5 text-amber-700" />
             Manual Synchronization History
           </h3>
-          <span className="text-[11px] text-slate-500">Latest {state.runs.length} runs</span>
+          <span className="text-[11px] text-[#64748B]">Latest {state.runs.length} runs</span>
         </div>
 
         {state.runs.length === 0 ? (
-          <div className="text-xs text-slate-500 py-6 text-center bg-slate-950/50 rounded-xl border border-slate-800">
+          <div className="text-xs text-[#64748B] py-6 text-center bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
             No manual backup runs recorded. Synchronization remains inactive until Google Sheets credentials are activated.
           </div>
         ) : (
-          <div className="overflow-x-auto border border-slate-800 rounded-xl">
+          <div className="overflow-x-auto border border-[#E2E8F0] rounded-xl">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-950/80 border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[10px] uppercase tracking-wider text-[#64748B]">
                   <th className="py-2.5 px-3">Started</th>
                   <th className="py-2.5 px-3">Mode</th>
                   <th className="py-2.5 px-3">Initiator</th>
@@ -666,24 +666,24 @@ export const GoogleSheetsBackupSection: React.FC = () => {
                   <th className="py-2.5 px-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-slate-100">
                 {state.runs.map((run) => (
-                  <tr key={run.id} className="hover:bg-slate-800/30">
-                    <td className="py-2.5 px-3 text-slate-300">
+                  <tr key={run.id} className="hover:bg-slate-100">
+                    <td className="py-2.5 px-3 text-slate-700">
                       <div>{formatDisplayDateTime(run.started_at)}</div>
                       {run.completed_at && (
-                        <div className="text-[10px] text-slate-500">
+                        <div className="text-[10px] text-[#64748B]">
                           Done: {formatDisplayDateTime(run.completed_at)}
                         </div>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 capitalize text-slate-300">
+                    <td className="py-2.5 px-3 capitalize text-slate-700">
                       {run.run_mode.replace(/_/g, " ")}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-400">{run.initiated_by_email || "—"}</td>
-                    <td className="py-2.5 px-3 font-mono text-slate-200">
+                    <td className="py-2.5 px-3 text-[#64748B]">{run.initiated_by_email || "—"}</td>
+                    <td className="py-2.5 px-3 font-mono text-[#172033]">
                       {run.total_records} ({run.inserted_count} / {run.updated_count} / {run.unchanged_count} /{" "}
-                      <span className={run.failed_count > 0 ? "text-rose-400 font-bold" : ""}>
+                      <span className={run.failed_count > 0 ? "text-red-600 font-bold" : ""}>
                         {run.failed_count}
                       </span>
                       )
@@ -692,10 +692,10 @@ export const GoogleSheetsBackupSection: React.FC = () => {
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-semibold border uppercase ${
                           run.status === "completed"
-                            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : run.status === "running"
-                              ? "bg-blue-500/15 text-blue-300 border-blue-500/30"
-                              : "bg-rose-500/15 text-rose-300 border-rose-500/30"
+                              ? "bg-blue-50 text-blue-700 border-blue-200"
+                              : "bg-red-50 text-red-700 border-red-200"
                         }`}
                       >
                         {run.status.replace(/_/g, " ")}
@@ -709,7 +709,7 @@ export const GoogleSheetsBackupSection: React.FC = () => {
                           variant="outline"
                           disabled={pushing || hasRunning}
                           onClick={() => void handleRetryFailed(run.id)}
-                          className="h-6 px-2 text-[10px] border-rose-500/40 text-rose-300 bg-rose-500/10"
+                          className="h-6 px-2 text-[10px] border-red-200 text-red-700 bg-red-50"
                         >
                           Retry
                         </Button>

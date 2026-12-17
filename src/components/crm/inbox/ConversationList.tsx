@@ -63,25 +63,25 @@ export const ConversationList: React.FC<ConversationListProps> = ({
   const openTotal = conversations.filter((c) => c.status === "open").length;
 
   return (
-    <div className="flex flex-col h-full bg-slate-900 border-r border-slate-800">
+    <div className="flex flex-col h-full bg-white border-r border-[#E2E8F0]">
       {/* Header */}
-      <div className="p-4 border-b border-slate-800 bg-slate-900/90 backdrop-blur shrink-0">
+      <div className="p-4 border-b border-[#E2E8F0] bg-white backdrop-blur shrink-0">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center">
               <MessageSquare className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
+              <h2 className="text-base font-bold text-[#172033] flex items-center gap-2">
                 WhatsApp Inbox
                 {isRealtimeConnected && (
-                  <span className="flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-full font-mono font-normal">
+                  <span className="flex items-center gap-1 text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full font-mono font-normal">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     Live
                   </span>
                 )}
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#64748B]">
                 {conversations.length} {conversations.length === 1 ? "thread" : "threads"} &bull; {unreadTotal} unread
               </p>
             </div>
@@ -90,25 +90,25 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             onClick={onRefresh}
             disabled={isLoading}
             title="Refresh conversations"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors disabled:opacity-50"
+            className="p-1.5 rounded-lg text-[#64748B] hover:text-[#172033] hover:bg-slate-100 transition-colors disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-amber-400" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-amber-700" : ""}`} />
           </button>
         </div>
 
         {/* Search Bar */}
         <div className="relative mb-3">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] pointer-events-none" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name, phone or message..."
-            className="pl-9 pr-8 bg-slate-950/70 border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 rounded-lg h-9 focus-visible:ring-1 focus-visible:ring-emerald-500"
+            className="pl-9 pr-8 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033] placeholder:text-[#64748B] rounded-lg h-9 focus-visible:ring-1 focus-visible:ring-emerald-500"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-slate-700"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -121,8 +121,8 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             onClick={() => setStatusFilter("all")}
             className={`px-2.5 py-1 rounded-md font-medium transition-all ${
               statusFilter === "all"
-                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold"
+                : "text-[#64748B] hover:text-[#172033] hover:bg-slate-100"
             }`}
           >
             All ({conversations.length})
@@ -131,8 +131,8 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             onClick={() => setStatusFilter("unread")}
             className={`px-2.5 py-1 rounded-md font-medium transition-all flex items-center gap-1.5 ${
               statusFilter === "unread"
-                ? "bg-amber-500/20 text-amber-400 border border-amber-500/30 font-semibold"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+                ? "bg-amber-50 text-amber-700 border border-amber-200 font-semibold"
+                : "text-[#64748B] hover:text-[#172033] hover:bg-slate-100"
             }`}
           >
             Unread
@@ -146,8 +146,8 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             onClick={() => setStatusFilter("open")}
             className={`px-2.5 py-1 rounded-md font-medium transition-all ${
               statusFilter === "open"
-                ? "bg-blue-500/20 text-blue-400 border border-blue-500/30 font-semibold"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+                ? "bg-blue-50 text-blue-700 border border-blue-200 font-semibold"
+                : "text-[#64748B] hover:text-[#172033] hover:bg-slate-100"
             }`}
           >
             Open ({openTotal})
@@ -156,8 +156,8 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             onClick={() => setStatusFilter("closed")}
             className={`px-2.5 py-1 rounded-md font-medium transition-all ${
               statusFilter === "closed"
-                ? "bg-slate-800 text-slate-200 border border-slate-700 font-semibold"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+                ? "bg-slate-100 text-[#172033] border border-[#E2E8F0] font-semibold"
+                : "text-[#64748B] hover:text-[#172033] hover:bg-slate-100"
             }`}
           >
             Closed ({conversations.length - openTotal})
@@ -166,28 +166,28 @@ export const ConversationList: React.FC<ConversationListProps> = ({
       </div>
 
       {/* Conversation Thread List */}
-      <div className="flex-1 overflow-y-auto divide-y divide-slate-800/60">
+      <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
         {isLoading && conversations.length === 0 ? (
-          <div className="p-8 text-center text-slate-500 text-xs">
+          <div className="p-8 text-center text-[#64748B] text-xs">
             <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-emerald-500" />
             Loading conversations...
           </div>
         ) : filteredConversations.length === 0 ? (
           <div className="p-8 text-center">
             {conversations.length === 0 ? (
-              <div className="max-w-[260px] mx-auto text-slate-400">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mx-auto mb-3">
+              <div className="max-w-[260px] mx-auto text-[#64748B]">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center mx-auto mb-3">
                   <MessageSquare className="w-6 h-6" />
                 </div>
-                <h3 className="text-sm font-semibold text-slate-200 mb-1">
+                <h3 className="text-sm font-semibold text-[#172033] mb-1">
                   No WhatsApp Conversations Yet
                 </h3>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs text-[#64748B] leading-relaxed">
                   Inbound customer messages will appear here automatically when WhatsApp webhook events arrive.
                 </p>
               </div>
             ) : (
-              <div className="text-slate-500 text-xs">
+              <div className="text-[#64748B] text-xs">
                 No conversations match &ldquo;{searchQuery}&rdquo; in this view.
               </div>
             )}
@@ -209,8 +209,8 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                 onClick={() => onSelect(conv)}
                 className={`w-full text-left p-3.5 transition-colors flex items-start gap-3 relative ${
                   isSelected
-                    ? "bg-slate-800/90 border-l-4 border-emerald-500"
-                    : "hover:bg-slate-800/40"
+                    ? "bg-slate-100 border-l-4 border-emerald-500"
+                    : "hover:bg-slate-100"
                 }`}
               >
                 {/* Avatar */}
@@ -218,7 +218,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                   className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 font-bold text-xs ${
                     hasUnread
                       ? "bg-gradient-to-tr from-emerald-600 to-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20"
-                      : "bg-slate-800 text-slate-300 border border-slate-700"
+                      : "bg-slate-100 text-slate-700 border border-[#E2E8F0]"
                   }`}
                 >
                   {initials || <User className="w-4 h-4" />}
@@ -230,22 +230,22 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                     <span
                       className={`text-xs truncate ${
                         hasUnread
-                          ? "font-bold text-slate-100"
-                          : "font-medium text-slate-200"
+                          ? "font-bold text-[#172033]"
+                          : "font-medium text-[#172033]"
                       }`}
                     >
                       {conv.customer_name || formatPhone(conv.wa_id)}
                     </span>
-                    <span className="text-[10px] text-slate-500 shrink-0 font-mono">
+                    <span className="text-[10px] text-[#64748B] shrink-0 font-mono">
                       {formatConversationDate(conv.last_message_at)}
                     </span>
                   </div>
 
                   {/* Phone & Status Badge */}
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-1">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] mb-1">
                     <span className="font-mono text-[10px]">{formatPhone(conv.wa_id)}</span>
                     {conv.status !== "open" && (
-                      <span className="text-[9px] uppercase px-1 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                      <span className="text-[9px] uppercase px-1 py-0.2 rounded bg-slate-100 text-[#64748B] border border-[#E2E8F0]">
                         {conv.status}
                       </span>
                     )}
@@ -256,12 +256,12 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                     <p
                       className={`text-xs truncate ${
                         hasUnread
-                          ? "text-slate-200 font-medium"
-                          : "text-slate-400"
+                          ? "text-[#172033] font-medium"
+                          : "text-[#64748B]"
                       }`}
                     >
                       {conv.last_message_text || (
-                        <span className="italic text-slate-500">No message content</span>
+                        <span className="italic text-[#64748B]">No message content</span>
                       )}
                     </p>
 

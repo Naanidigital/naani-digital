@@ -88,18 +88,18 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({ onFileSelected, isLo
           onClick={() => fileInputRef.current?.click()}
           className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
             isDragOver
-              ? 'border-amber-400 bg-amber-500/10'
-              : 'border-slate-800 hover:border-slate-700 bg-slate-900/50 hover:bg-slate-900'
+              ? 'border-amber-400 bg-amber-50'
+              : 'border-[#E2E8F0] hover:border-[#E2E8F0] bg-white hover:bg-white'
           }`}
         >
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mb-4">
             <UploadCloud className="w-7 h-7" />
           </div>
-          <h3 className="text-base font-semibold text-slate-100 mb-1">
+          <h3 className="text-base font-semibold text-[#172033] mb-1">
             Drag & drop your CSV or Excel file here
           </h3>
-          <p className="text-xs text-slate-400 max-w-sm mx-auto mb-4">
-            Supports CSV and Excel (<code className="text-amber-400 font-mono">.xlsx</code>). Handles files up to 10,000 rows with automatic column detection and E.164 normalization.
+          <p className="text-xs text-[#64748B] max-w-sm mx-auto mb-4">
+            Supports CSV and Excel (<code className="text-amber-700 font-mono">.xlsx</code>). Handles files up to 10,000 rows with automatic column detection and E.164 normalization.
           </p>
           <div className="flex items-center justify-center gap-2">
             <Button
@@ -107,31 +107,31 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({ onFileSelected, isLo
               variant="outline"
               size="sm"
               disabled={isLoading}
-              className="border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white text-xs"
+              className="border-[#E2E8F0] bg-slate-100 text-[#172033] hover:bg-slate-200 hover:text-[#172033] text-xs"
             >
               Browse Computer
             </Button>
           </div>
         </div>
       ) : (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-100 flex items-center gap-2">
+              <p className="text-sm font-medium text-[#172033] flex items-center gap-2">
                 {selectedFile.name}
-                <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded font-mono">
+                <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-mono">
                   {(selectedFile.size / 1024).toFixed(1)} KB
                 </span>
               </p>
-              <p className="text-xs text-slate-400">Ready for column mapping and validation</p>
+              <p className="text-xs text-[#64748B]">Ready for column mapping and validation</p>
             </div>
           </div>
           <button
             onClick={clearFile}
-            className="p-1.5 text-slate-400 hover:text-slate-200 rounded-lg hover:bg-slate-800"
+            className="p-1.5 text-[#64748B] hover:text-[#172033] rounded-lg hover:bg-slate-100"
             title="Remove file"
           >
             <X className="w-4 h-4" />
@@ -140,7 +140,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({ onFileSelected, isLo
       )}
 
       {error && (
-        <div className="mt-3 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+        <div className="mt-3 p-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>

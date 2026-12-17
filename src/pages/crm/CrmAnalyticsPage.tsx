@@ -193,19 +193,19 @@ export const CrmAnalyticsPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-5">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl md:text-3xl font-extrabold text-slate-100 tracking-tight flex items-center gap-2.5">
-              <BarChart3 className="w-7 h-7 text-amber-400" />
+            <h1 className="text-2xl md:text-3xl font-extrabold text-[#172033] tracking-tight flex items-center gap-2.5">
+              <BarChart3 className="w-7 h-7 text-amber-700" />
               Sales Analytics Command Centre
             </h1>
-            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 inline-flex items-center gap-1">
-              <Shield className="w-3 h-3 text-amber-400" />
+            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-[#E2E8F0] inline-flex items-center gap-1">
+              <Shield className="w-3 h-3 text-amber-700" />
               {role === "agent" ? "Assigned Pipeline Scope (RLS)" : "Team-Wide Scope"}
             </span>
           </div>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-[#64748B] mt-1">
             Live CRM performance, funnel conversion, revenue tracking, and weighted forecasting (zero sample data).
           </p>
         </div>
@@ -217,7 +217,7 @@ export const CrmAnalyticsPage: React.FC = () => {
             size="sm"
             onClick={() => void loadAnalytics()}
             disabled={loading}
-            className="border-slate-800 bg-slate-900 text-slate-200 hover:bg-slate-800"
+            className="border-[#E2E8F0] bg-white text-[#172033] hover:bg-slate-100"
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh Live Data
@@ -226,14 +226,14 @@ export const CrmAnalyticsPage: React.FC = () => {
       </div>
 
       {/* Analytics Mode Switcher */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-3">
         <button
           type="button"
           onClick={() => setAnalyticsView("sales")}
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
             analyticsView === "sales"
               ? "bg-amber-500 text-slate-950 border-amber-400 font-bold"
-              : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700"
+              : "bg-white text-slate-700 border-[#E2E8F0] hover:border-[#E2E8F0]"
           }`}
         >
           Sales Performance Command Centre
@@ -244,7 +244,7 @@ export const CrmAnalyticsPage: React.FC = () => {
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
             analyticsView === "whatsapp_attribution"
               ? "bg-amber-500 text-slate-950 border-amber-400 font-bold"
-              : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700"
+              : "bg-white text-slate-700 border-[#E2E8F0] hover:border-[#E2E8F0]"
           }`}
         >
           WhatsApp Delivery Analytics &amp; Attribution
@@ -256,9 +256,9 @@ export const CrmAnalyticsPage: React.FC = () => {
       ) : (
         <>
       {/* Filters Bar */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-1">
+          <label className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] flex items-center gap-1 mb-1">
             <Filter className="w-3 h-3" /> Period Window
           </label>
           <select
@@ -267,7 +267,7 @@ export const CrmAnalyticsPage: React.FC = () => {
             onChange={(e) =>
               setFilters((f) => ({ ...f, datePreset: e.target.value as AnalyticsDatePreset }))
             }
-            className="w-full h-9 rounded-lg border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+            className="w-full h-9 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
           >
             <option value="current_month">Selected Month</option>
             <option value="last_30_days">Last 30 Days</option>
@@ -277,7 +277,7 @@ export const CrmAnalyticsPage: React.FC = () => {
         </div>
 
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">
+          <label className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block mb-1">
             Target Month (IST)
           </label>
           <Input
@@ -287,19 +287,19 @@ export const CrmAnalyticsPage: React.FC = () => {
             onChange={(e) =>
               setFilters((f) => ({ ...f, targetMonth: e.target.value || defaultMonth }))
             }
-            className="h-9 bg-slate-950 border-slate-800 text-slate-100 text-xs"
+            className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-xs"
           />
         </div>
 
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">
+          <label className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block mb-1">
             Staff Owner
           </label>
           <select
             aria-label="Staff Owner"
             value={filters.ownerId}
             onChange={(e) => setFilters((f) => ({ ...f, ownerId: e.target.value }))}
-            className="w-full h-9 rounded-lg border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+            className="w-full h-9 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
           >
             <option value="all">All Accessible Owners</option>
             {dataset.staffProfiles.map((sp) => (
@@ -311,7 +311,7 @@ export const CrmAnalyticsPage: React.FC = () => {
         </div>
 
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">
+          <label className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block mb-1">
             Acquisition Channel
           </label>
           <select
@@ -320,7 +320,7 @@ export const CrmAnalyticsPage: React.FC = () => {
             onChange={(e) =>
               setFilters((f) => ({ ...f, channel: e.target.value as AnalyticsChannelKey | "all" }))
             }
-            className="w-full h-9 rounded-lg border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+            className="w-full h-9 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
           >
             <option value="all">All Channels</option>
             {ANALYTICS_CHANNELS.map((ch) => (
@@ -332,14 +332,14 @@ export const CrmAnalyticsPage: React.FC = () => {
         </div>
 
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">
+          <label className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block mb-1">
             Project
           </label>
           <select
             aria-label="Project Filter"
             value={filters.projectKey}
             onChange={(e) => setFilters((f) => ({ ...f, projectKey: e.target.value }))}
-            className="w-full h-9 rounded-lg border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+            className="w-full h-9 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
           >
             <option value="all">All Projects</option>
             {projectFilterOptions.map((opt) => (
@@ -352,19 +352,19 @@ export const CrmAnalyticsPage: React.FC = () => {
       </div>
 
       {loadError && (
-        <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-500/30 flex items-center gap-3 text-rose-200 text-xs">
-          <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 flex items-center gap-3 text-red-800 text-xs">
+          <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
           <span>Failed loading analytics: {loadError}</span>
         </div>
       )}
 
       {!loading && report.catalogueProjectsCount === 0 && (
-        <div className="p-3.5 rounded-xl bg-slate-900 border border-amber-500/30 flex items-start gap-3 text-xs text-amber-200">
-          <Building2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-xl bg-white border border-amber-200 flex items-start gap-3 text-xs text-amber-900">
+          <Building2 className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold">Catalogue Notice (0 Projects Seeded):</span>{" "}
-            <span className="text-slate-300">
-              Your backend currently has 0 catalogue rows in <code className="text-amber-300">projects</code>. Project analytics below reflect only real lead-level associations or lead project names without fabricating sample properties.
+            <span className="text-slate-700">
+              Your backend currently has 0 catalogue rows in <code className="text-amber-800">projects</code>. Project analytics below reflect only real lead-level associations or lead project names without fabricating sample properties.
             </span>
           </div>
         </div>
@@ -373,20 +373,20 @@ export const CrmAnalyticsPage: React.FC = () => {
       {/* Row 1: Monthly Target (Actual vs 5-Closure Target) + Distinct Forecast Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Monthly Targets (ACTUALS) */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                 <Target className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
+                <h2 className="text-base font-bold text-[#172033] flex items-center gap-2">
                   Monthly Target Progress · {report.monthlyTarget.monthLabel}
-                  <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                     Actual Results
                   </span>
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#64748B]">
                   {report.monthlyTarget.isDefaultTarget
                     ? "Default business goal: 5 closures per month"
                     : "Configured monthly CRM closure goal"}
@@ -399,7 +399,7 @@ export const CrmAnalyticsPage: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => setEditingTarget((v) => !v)}
-                className="h-7 text-xs border-slate-700 bg-slate-950 text-amber-300"
+                className="h-7 text-xs border-[#E2E8F0] bg-[#F8FAFC] text-amber-800"
               >
                 {editingTarget ? "Close" : "Set Target"}
               </Button>
@@ -408,49 +408,49 @@ export const CrmAnalyticsPage: React.FC = () => {
 
           <div className="space-y-2">
             <div className="flex items-baseline justify-between">
-              <div className="text-3xl font-black text-slate-100">
+              <div className="text-3xl font-black text-[#172033]">
                 {report.monthlyTarget.actualClosures}{" "}
-                <span className="text-base font-semibold text-slate-400">
+                <span className="text-base font-semibold text-[#64748B]">
                   / {report.monthlyTarget.targetClosures} closures
                 </span>
               </div>
-              <div className="text-sm font-bold text-emerald-400">
+              <div className="text-sm font-bold text-emerald-700">
                 {report.monthlyTarget.closuresPct}% achieved
               </div>
             </div>
 
-            <div className="h-3 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+            <div className="h-3 w-full rounded-full bg-[#F8FAFC] border border-[#E2E8F0] overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-300"
                 style={{ width: `${progressBarPct}%` }}
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-1">
+            <div className="flex flex-wrap items-center justify-between text-xs text-[#64748B] pt-1">
               <span>
                 Remaining needed:{" "}
-                <strong className="text-slate-200">{report.monthlyTarget.remainingClosures}</strong>
+                <strong className="text-[#172033]">{report.monthlyTarget.remainingClosures}</strong>
               </span>
               <span>
                 Days left in month:{" "}
-                <strong className="text-slate-200">{report.monthlyTarget.daysRemainingInMonth}</strong>
+                <strong className="text-[#172033]">{report.monthlyTarget.daysRemainingInMonth}</strong>
               </span>
             </div>
           </div>
 
           {(report.monthlyTarget.targetBookingValueInr > 0 ||
             report.monthlyTarget.targetRevenueInr > 0) && (
-            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/80 text-xs">
+            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E2E8F0] text-xs">
               <div>
-                <div className="text-slate-400">Booking Value (Actual / Target)</div>
-                <div className="font-semibold text-slate-100 mt-0.5">
+                <div className="text-[#64748B]">Booking Value (Actual / Target)</div>
+                <div className="font-semibold text-[#172033] mt-0.5">
                   {formatInrCompact(report.monthlyTarget.actualBookingValueInr)} /{" "}
                   {formatInrCompact(report.monthlyTarget.targetBookingValueInr)}
                 </div>
               </div>
               <div>
-                <div className="text-slate-400">Revenue (Actual / Target)</div>
-                <div className="font-semibold text-slate-100 mt-0.5">
+                <div className="text-[#64748B]">Revenue (Actual / Target)</div>
+                <div className="font-semibold text-[#172033] mt-0.5">
                   {formatInrCompact(report.monthlyTarget.actualRevenueInr)} /{" "}
                   {formatInrCompact(report.monthlyTarget.targetRevenueInr)}
                 </div>
@@ -461,36 +461,36 @@ export const CrmAnalyticsPage: React.FC = () => {
           {isAdmin && editingTarget && (
             <form
               onSubmit={handleSaveTarget}
-              className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-slate-800"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-[#E2E8F0]"
             >
               <div>
-                <label className="text-[10px] text-slate-400 block mb-1">Closure Target</label>
+                <label className="text-[10px] text-[#64748B] block mb-1">Closure Target</label>
                 <Input
                   type="number"
                   min={0}
                   value={targetClosuresInput}
                   onChange={(e) => setTargetClosuresInput(e.target.value)}
-                  className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-400 block mb-1">Booking Target (INR)</label>
+                <label className="text-[10px] text-[#64748B] block mb-1">Booking Target (INR)</label>
                 <Input
                   type="number"
                   min={0}
                   value={targetBookingInput}
                   onChange={(e) => setTargetBookingInput(e.target.value)}
-                  className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-400 block mb-1">Revenue Target (INR)</label>
+                <label className="text-[10px] text-[#64748B] block mb-1">Revenue Target (INR)</label>
                 <Input
                   type="number"
                   min={0}
                   value={targetRevenueInput}
                   onChange={(e) => setTargetRevenueInput(e.target.value)}
-                  className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                 />
               </div>
               <div className="sm:col-span-3 flex justify-end">
@@ -509,20 +509,20 @@ export const CrmAnalyticsPage: React.FC = () => {
         </div>
 
         {/* Weighted Pipeline Forecasting (DISTINCT FROM ACTUALS) */}
-        <div className="bg-slate-900 border border-dashed border-amber-500/40 rounded-2xl p-5 space-y-4">
+        <div className="bg-white border border-dashed border-amber-200 rounded-2xl p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-slate-100 flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-bold text-[#172033] flex flex-wrap items-center gap-2">
                   Weighted Pipeline Forecast
-                  <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                     Forecast Estimate · Non-Actual
                   </span>
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#64748B]">
                   Projected from {report.forecast.activePipelineCount} open active lead(s) using transparent stage weights.
                 </p>
               </div>
@@ -530,24 +530,24 @@ export const CrmAnalyticsPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-3 gap-3 text-xs">
-            <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-              <div className="text-slate-400">Expected Additional</div>
-              <div className="text-xl font-black text-amber-300 mt-0.5">
+            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+              <div className="text-[#64748B]">Expected Additional</div>
+              <div className="text-xl font-black text-amber-800 mt-0.5">
                 +{report.forecast.expectedAdditionalClosures}
               </div>
-              <div className="text-[10px] text-slate-500">Weighted open closures</div>
+              <div className="text-[10px] text-[#64748B]">Weighted open closures</div>
             </div>
-            <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-              <div className="text-slate-400">Projected Month Total</div>
-              <div className="text-xl font-black text-slate-100 mt-0.5">
+            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+              <div className="text-[#64748B]">Projected Month Total</div>
+              <div className="text-xl font-black text-[#172033] mt-0.5">
                 {report.forecast.projectedMonthClosures}{" "}
-                <span className="text-xs font-normal text-slate-400">
+                <span className="text-xs font-normal text-[#64748B]">
                   / {report.forecast.targetClosures}
                 </span>
               </div>
               <div
                 className={`text-[10px] font-semibold ${
-                  report.forecast.projectedTargetGap >= 0 ? "text-emerald-400" : "text-amber-400"
+                  report.forecast.projectedTargetGap >= 0 ? "text-emerald-700" : "text-amber-700"
                 }`}
               >
                 {report.forecast.projectedTargetGap >= 0
@@ -555,12 +555,12 @@ export const CrmAnalyticsPage: React.FC = () => {
                   : `${report.forecast.projectedTargetGap} vs target`}
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-              <div className="text-slate-400">Weighted Pipeline Value</div>
-              <div className="text-lg font-black text-amber-300 mt-0.5">
+            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+              <div className="text-[#64748B]">Weighted Pipeline Value</div>
+              <div className="text-lg font-black text-amber-800 mt-0.5">
                 {formatInrCompact(report.forecast.weightedPipelineValueInr)}
               </div>
-              <div className="text-[10px] text-slate-500">
+              <div className="text-[10px] text-[#64748B]">
                 {report.forecast.valuedActiveLeadCount}/{report.forecast.activePipelineCount} valued
               </div>
             </div>
@@ -570,15 +570,15 @@ export const CrmAnalyticsPage: React.FC = () => {
             {report.forecast.stageBreakdown.map((st) => (
               <div
                 key={st.stage}
-                className="p-2 rounded-lg bg-slate-950/60 border border-slate-800/80"
+                className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]"
               >
-                <div className="text-slate-400 truncate" title={st.label}>
+                <div className="text-[#64748B] truncate" title={st.label}>
                   {st.label}
                 </div>
-                <div className="font-bold text-slate-100 mt-0.5">
-                  {st.leadCount} <span className="text-[10px] text-slate-500">({st.weightPct}%)</span>
+                <div className="font-bold text-[#172033] mt-0.5">
+                  {st.leadCount} <span className="text-[10px] text-[#64748B]">({st.weightPct}%)</span>
                 </div>
-                <div className="text-[10px] text-amber-300 font-mono">
+                <div className="text-[10px] text-amber-800 font-mono">
                   {st.weightedClosures} est.
                 </div>
               </div>
@@ -589,58 +589,58 @@ export const CrmAnalyticsPage: React.FC = () => {
 
       {/* Row 2: Sales Performance KPIs + Revenue Dashboard */}
       <div className="space-y-3">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-amber-400" />
+        <h2 className="text-sm font-bold uppercase tracking-wider text-[#64748B] flex items-center gap-2">
+          <TrendingUp className="w-4 h-4 text-amber-700" />
           1. Sales Performance (Actual Pipeline)
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <div className="text-[11px] uppercase text-slate-400 font-semibold">Total Leads</div>
-            <div className="text-2xl font-black text-slate-100 mt-1">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div className="text-[11px] uppercase text-[#64748B] font-semibold">Total Leads</div>
+            <div className="text-2xl font-black text-[#172033] mt-1">
               {report.salesPerformance.totalLeads}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
+            <div className="text-[11px] text-[#64748B] mt-0.5">
               {report.salesPerformance.contactedPlus} contacted+
             </div>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <div className="text-[11px] uppercase text-amber-400 font-semibold">Qualified+</div>
-            <div className="text-2xl font-black text-amber-400 mt-1">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div className="text-[11px] uppercase text-amber-700 font-semibold">Qualified+</div>
+            <div className="text-2xl font-black text-amber-700 mt-1">
               {report.salesPerformance.qualifiedLeads}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">Verified stage or beyond</div>
+            <div className="text-[11px] text-[#64748B] mt-0.5">Verified stage or beyond</div>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <div className="text-[11px] uppercase text-purple-400 font-semibold">Site Visits</div>
-            <div className="text-2xl font-black text-purple-400 mt-1">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div className="text-[11px] uppercase text-purple-700 font-semibold">Site Visits</div>
+            <div className="text-2xl font-black text-purple-700 mt-1">
               {report.salesPerformance.siteVisitsScheduledOrCompleted}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
+            <div className="text-[11px] text-[#64748B] mt-0.5">
               {report.salesPerformance.siteVisitsCompleted} completed visits
             </div>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <div className="text-[11px] uppercase text-sky-400 font-semibold">Negotiations</div>
-            <div className="text-2xl font-black text-sky-400 mt-1">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div className="text-[11px] uppercase text-sky-700 font-semibold">Negotiations</div>
+            <div className="text-2xl font-black text-sky-700 mt-1">
               {report.salesPerformance.negotiations}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">Active closing stage</div>
+            <div className="text-[11px] text-[#64748B] mt-0.5">Active closing stage</div>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <div className="text-[11px] uppercase text-emerald-400 font-semibold">Closed Won</div>
-            <div className="text-2xl font-black text-emerald-400 mt-1">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div className="text-[11px] uppercase text-emerald-700 font-semibold">Closed Won</div>
+            <div className="text-2xl font-black text-emerald-700 mt-1">
               {report.salesPerformance.closuresWon}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
+            <div className="text-[11px] text-[#64748B] mt-0.5">
               {report.salesPerformance.closedLost} closed lost
             </div>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <div className="text-[11px] uppercase text-slate-400 font-semibold">Win Rate / Cycle</div>
-            <div className="text-2xl font-black text-slate-100 mt-1">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div className="text-[11px] uppercase text-[#64748B] font-semibold">Win Rate / Cycle</div>
+            <div className="text-2xl font-black text-[#172033] mt-1">
               {report.salesPerformance.winRatePct}%
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
+            <div className="text-[11px] text-[#64748B] mt-0.5">
               {report.salesPerformance.avgDaysToClose != null
                 ? `Avg ${report.salesPerformance.avgDaysToClose} days to close`
                 : "No closed cycle yet"}
@@ -651,45 +651,45 @@ export const CrmAnalyticsPage: React.FC = () => {
 
       {/* Row 3: Revenue Dashboard */}
       <div className="space-y-3">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-          <IndianRupee className="w-4 h-4 text-emerald-400" />
+        <h2 className="text-sm font-bold uppercase tracking-wider text-[#64748B] flex items-center gap-2">
+          <IndianRupee className="w-4 h-4 text-emerald-700" />
           2. Revenue Dashboard (Recorded CRM Financials)
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <div className="text-xs text-slate-400 font-semibold">Realized Booking Value</div>
-            <div className="text-2xl font-black text-emerald-400 mt-1">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div className="text-xs text-[#64748B] font-semibold">Realized Booking Value</div>
+            <div className="text-2xl font-black text-emerald-700 mt-1">
               {formatInrCompact(report.revenue.realizedBookingValueInr)}
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">
+            <div className="text-[11px] text-[#64748B] mt-1">
               {report.revenue.closedWonTotalCount > 0
                 ? `${report.revenue.closedWonWithBookingValueCount} of ${report.revenue.closedWonTotalCount} closures valued`
                 : "No closed bookings yet"}
             </div>
           </div>
 
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <div className="text-xs text-slate-400 font-semibold">Realized Revenue</div>
-            <div className="text-2xl font-black text-emerald-300 mt-1">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div className="text-xs text-[#64748B] font-semibold">Realized Revenue</div>
+            <div className="text-2xl font-black text-emerald-700 mt-1">
               {formatInrCompact(report.revenue.realizedRevenueInr)}
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">Collected brokerage / revenue</div>
+            <div className="text-[11px] text-[#64748B] mt-1">Collected brokerage / revenue</div>
           </div>
 
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <div className="text-xs text-slate-400 font-semibold">Expected Revenue (Recorded)</div>
-            <div className="text-2xl font-black text-amber-400 mt-1">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div className="text-xs text-[#64748B] font-semibold">Expected Revenue (Recorded)</div>
+            <div className="text-2xl font-black text-amber-700 mt-1">
               {formatInrCompact(report.revenue.recordedExpectedRevenueInr)}
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">Sum of lead expected revenue</div>
+            <div className="text-[11px] text-[#64748B] mt-1">Sum of lead expected revenue</div>
           </div>
 
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <div className="text-xs text-slate-400 font-semibold">Active Pipeline Value</div>
-            <div className="text-2xl font-black text-slate-100 mt-1">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+            <div className="text-xs text-[#64748B] font-semibold">Active Pipeline Value</div>
+            <div className="text-2xl font-black text-[#172033] mt-1">
               {formatInrCompact(report.revenue.explicitActivePipelineValueInr)}
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">
+            <div className="text-[11px] text-[#64748B] mt-1">
               Customer budget est.: {formatInrCompact(report.revenue.customerBudgetEstimateInr)}
             </div>
           </div>
@@ -699,30 +699,30 @@ export const CrmAnalyticsPage: React.FC = () => {
       {/* Row 4: Conversion Funnel + Source Performance Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Conversion Funnel */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-100">Lead-to-Booking Conversion Funnel</h2>
-            <span className="text-xs text-slate-400">{report.salesPerformance.totalLeads} base</span>
+            <h2 className="text-base font-bold text-[#172033]">Lead-to-Booking Conversion Funnel</h2>
+            <span className="text-xs text-[#64748B]">{report.salesPerformance.totalLeads} base</span>
           </div>
 
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={funnelChartData} margin={{ top: 8, right: 8, left: -20, bottom: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: "#94a3b8", fontSize: 10 }}
+                  tick={{ fill: "#64748b", fontSize: 10 }}
                   interval={0}
                   angle={-15}
                   textAnchor="end"
                   height={48}
                 />
-                <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} allowDecimals={false} />
+                <YAxis tick={{ fill: "#64748b", fontSize: 11 }} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0f172a",
-                    borderColor: "#334155",
-                    color: "#f1f5f9",
+                    backgroundColor: "#ffffff",
+                    borderColor: "#e2e8f0",
+                    color: "#172033",
                     fontSize: "12px",
                   }}
                 />
@@ -735,23 +735,23 @@ export const CrmAnalyticsPage: React.FC = () => {
             </ResponsiveContainer>
           </div>
 
-          <div className="overflow-x-auto border border-slate-800 rounded-xl">
+          <div className="overflow-x-auto border border-[#E2E8F0] rounded-xl">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-950/80 border-b border-slate-800 text-[10px] uppercase text-slate-400">
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[10px] uppercase text-[#64748B]">
                   <th className="py-2 px-3">Stage</th>
                   <th className="py-2 px-3 text-right">Leads</th>
                   <th className="py-2 px-3 text-right">% of Total</th>
                   <th className="py-2 px-3 text-right">Step Conv.</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-slate-100">
                 {report.funnel.map((st) => (
                   <tr key={st.key}>
-                    <td className="py-2 px-3 text-slate-200 font-medium">{st.label}</td>
-                    <td className="py-2 px-3 text-right font-mono text-slate-100">{st.count}</td>
-                    <td className="py-2 px-3 text-right text-slate-300">{st.pctFromTop}%</td>
-                    <td className="py-2 px-3 text-right text-amber-300">{st.pctFromPrevious}%</td>
+                    <td className="py-2 px-3 text-[#172033] font-medium">{st.label}</td>
+                    <td className="py-2 px-3 text-right font-mono text-[#172033]">{st.count}</td>
+                    <td className="py-2 px-3 text-right text-slate-700">{st.pctFromTop}%</td>
+                    <td className="py-2 px-3 text-right text-amber-800">{st.pctFromPrevious}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -760,30 +760,30 @@ export const CrmAnalyticsPage: React.FC = () => {
         </div>
 
         {/* Source Performance */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-100">Source &amp; Attribution Performance</h2>
-            <span className="text-xs text-slate-400">Website · Ads · WhatsApp · Referrals</span>
+            <h2 className="text-base font-bold text-[#172033]">Source &amp; Attribution Performance</h2>
+            <span className="text-xs text-[#64748B]">Website · Ads · WhatsApp · Referrals</span>
           </div>
 
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={sourceChartData} margin={{ top: 8, right: 8, left: -20, bottom: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: "#94a3b8", fontSize: 10 }}
+                  tick={{ fill: "#64748b", fontSize: 10 }}
                   interval={0}
                   angle={-15}
                   textAnchor="end"
                   height={48}
                 />
-                <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} allowDecimals={false} />
+                <YAxis tick={{ fill: "#64748b", fontSize: 11 }} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0f172a",
-                    borderColor: "#334155",
-                    color: "#f1f5f9",
+                    backgroundColor: "#ffffff",
+                    borderColor: "#e2e8f0",
+                    color: "#172033",
                     fontSize: "12px",
                   }}
                 />
@@ -793,10 +793,10 @@ export const CrmAnalyticsPage: React.FC = () => {
             </ResponsiveContainer>
           </div>
 
-          <div className="overflow-x-auto border border-slate-800 rounded-xl">
+          <div className="overflow-x-auto border border-[#E2E8F0] rounded-xl">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-950/80 border-b border-slate-800 text-[10px] uppercase text-slate-400">
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[10px] uppercase text-[#64748B]">
                   <th className="py-2 px-3">Channel</th>
                   <th className="py-2 px-3 text-right">Leads</th>
                   <th className="py-2 px-3 text-right">Qual+</th>
@@ -806,16 +806,16 @@ export const CrmAnalyticsPage: React.FC = () => {
                   <th className="py-2 px-3 text-right">Booking Val</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-slate-100">
                 {report.sourcePerformance.map((src) => (
                   <tr key={src.channel}>
-                    <td className="py-2 px-3 font-medium text-slate-200">{src.channel}</td>
-                    <td className="py-2 px-3 text-right font-mono text-slate-100">{src.enquiries}</td>
-                    <td className="py-2 px-3 text-right text-slate-300">{src.qualifiedPlus}</td>
-                    <td className="py-2 px-3 text-right text-slate-300">{src.siteVisits}</td>
-                    <td className="py-2 px-3 text-right font-semibold text-emerald-400">{src.closures}</td>
-                    <td className="py-2 px-3 text-right text-slate-300">{src.conversionPct}%</td>
-                    <td className="py-2 px-3 text-right font-mono text-slate-200">
+                    <td className="py-2 px-3 font-medium text-[#172033]">{src.channel}</td>
+                    <td className="py-2 px-3 text-right font-mono text-[#172033]">{src.enquiries}</td>
+                    <td className="py-2 px-3 text-right text-slate-700">{src.qualifiedPlus}</td>
+                    <td className="py-2 px-3 text-right text-slate-700">{src.siteVisits}</td>
+                    <td className="py-2 px-3 text-right font-semibold text-emerald-700">{src.closures}</td>
+                    <td className="py-2 px-3 text-right text-slate-700">{src.conversionPct}%</td>
+                    <td className="py-2 px-3 text-right font-mono text-[#172033]">
                       {formatInrCompact(src.bookingValueInr)}
                     </td>
                   </tr>
@@ -827,31 +827,31 @@ export const CrmAnalyticsPage: React.FC = () => {
       </div>
 
       {/* Row 5: Project Performance */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-amber-400" />
+            <h2 className="text-base font-bold text-[#172033] flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-amber-700" />
               Project Performance
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#64748B]">
               Enquiries, site visits, and closed bookings grouped by real CRM project links.
             </p>
           </div>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[#64748B]">
             Catalogue: {report.catalogueProjectsCount} project(s)
           </span>
         </div>
 
         {report.projectPerformance.length === 0 ? (
-          <div className="text-xs text-slate-400 py-8 text-center bg-slate-950/50 rounded-xl border border-slate-800">
+          <div className="text-xs text-[#64748B] py-8 text-center bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
             No project-linked enquiries or bookings recorded yet for the selected filters.
           </div>
         ) : (
-          <div className="overflow-x-auto border border-slate-800 rounded-xl">
+          <div className="overflow-x-auto border border-[#E2E8F0] rounded-xl">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-950/80 border-b border-slate-800 text-[10px] uppercase text-slate-400">
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[10px] uppercase text-[#64748B]">
                   <th className="py-2.5 px-3">Project Name</th>
                   <th className="py-2.5 px-3">Source Record</th>
                   <th className="py-2.5 px-3 text-right">Enquiries</th>
@@ -862,27 +862,27 @@ export const CrmAnalyticsPage: React.FC = () => {
                   <th className="py-2.5 px-3 text-right">Booking Value</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-slate-100">
                 {report.projectPerformance.map((p) => (
-                  <tr key={p.projectKey} className="hover:bg-slate-800/30">
-                    <td className="py-2.5 px-3 font-medium text-slate-100">{p.projectName}</td>
+                  <tr key={p.projectKey} className="hover:bg-slate-100">
+                    <td className="py-2.5 px-3 font-medium text-[#172033]">{p.projectName}</td>
                     <td className="py-2.5 px-3">
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] border ${
                           p.inCatalogue
-                            ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
-                            : "bg-slate-800 text-slate-300 border-slate-700"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-slate-100 text-slate-700 border-[#E2E8F0]"
                         }`}
                       >
                         {p.inCatalogue ? "Catalogue" : "Lead Project Field"}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-100">{p.enquiries}</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{p.siteVisits}</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{p.negotiations}</td>
-                    <td className="py-2.5 px-3 text-right font-semibold text-emerald-400">{p.closures}</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{p.conversionPct}%</td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-200">
+                    <td className="py-2.5 px-3 text-right font-mono text-[#172033]">{p.enquiries}</td>
+                    <td className="py-2.5 px-3 text-right text-slate-700">{p.siteVisits}</td>
+                    <td className="py-2.5 px-3 text-right text-slate-700">{p.negotiations}</td>
+                    <td className="py-2.5 px-3 text-right font-semibold text-emerald-700">{p.closures}</td>
+                    <td className="py-2.5 px-3 text-right text-slate-700">{p.conversionPct}%</td>
+                    <td className="py-2.5 px-3 text-right font-mono text-[#172033]">
                       {formatInrCompact(p.bookingValueInr)}
                     </td>
                   </tr>
@@ -894,74 +894,74 @@ export const CrmAnalyticsPage: React.FC = () => {
       </div>
 
       {/* Row 6: Follow-Up Performance & Staff Productivity */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
-              <CalendarCheck className="w-4 h-4 text-amber-400" />
+            <h2 className="text-base font-bold text-[#172033] flex items-center gap-2">
+              <CalendarCheck className="w-4 h-4 text-amber-700" />
               Follow-Up Execution &amp; Staff Productivity
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#64748B]">
               Pending follow-ups, overdue SLA count, site visit execution, and closures by owner.
             </p>
           </div>
           <Link
             to="/crm/follow-ups"
-            className="text-xs font-semibold text-amber-400 hover:text-amber-300"
+            className="text-xs font-semibold text-amber-700 hover:text-amber-800"
           >
             Open Follow-Ups Queue →
           </Link>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div className="text-slate-400 flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-amber-400" /> Pending
+          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div className="text-[#64748B] flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5 text-amber-700" /> Pending
             </div>
-            <div className="text-xl font-black text-slate-100 mt-1">
+            <div className="text-xl font-black text-[#172033] mt-1">
               {report.followUpPerformance.pendingCount}
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div className="text-rose-400 flex items-center gap-1">
+          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div className="text-red-600 flex items-center gap-1">
               <AlertTriangle className="w-3.5 h-3.5" /> Overdue Actions
             </div>
-            <div className="text-xl font-black text-rose-400 mt-1">
+            <div className="text-xl font-black text-red-600 mt-1">
               {report.followUpPerformance.overdueCount}
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div className="text-slate-400">Overdue Leads</div>
-            <div className="text-xl font-black text-rose-300 mt-1">
+          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div className="text-[#64748B]">Overdue Leads</div>
+            <div className="text-xl font-black text-red-700 mt-1">
               {report.followUpPerformance.overdueLeadsCount}
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div className="text-amber-300">Due Today</div>
-            <div className="text-xl font-black text-amber-300 mt-1">
+          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div className="text-amber-800">Due Today</div>
+            <div className="text-xl font-black text-amber-800 mt-1">
               {report.followUpPerformance.dueTodayCount}
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div className="text-emerald-400 flex items-center gap-1">
+          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div className="text-emerald-700 flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" /> Completed
             </div>
-            <div className="text-xl font-black text-emerald-400 mt-1">
+            <div className="text-xl font-black text-emerald-700 mt-1">
               {report.followUpPerformance.completedCount}
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div className="text-slate-400">On-Time Rate</div>
-            <div className="text-xl font-black text-slate-100 mt-1">
+          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div className="text-[#64748B]">On-Time Rate</div>
+            <div className="text-xl font-black text-[#172033] mt-1">
               {report.followUpPerformance.completionRatePct}%
             </div>
           </div>
         </div>
 
-        <div className="overflow-x-auto border border-slate-800 rounded-xl">
+        <div className="overflow-x-auto border border-[#E2E8F0] rounded-xl">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-950/80 border-b border-slate-800 text-[10px] uppercase text-slate-400">
+              <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[10px] uppercase text-[#64748B]">
                 <th className="py-2.5 px-3">Staff Member</th>
                 <th className="py-2.5 px-3">Role</th>
                 <th className="py-2.5 px-3 text-right">Leads</th>
@@ -974,40 +974,40 @@ export const CrmAnalyticsPage: React.FC = () => {
                 <th className="py-2.5 px-3 text-right">Booking Val</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-slate-100">
               {report.staffProductivity.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-6 text-center text-slate-500">
+                  <td colSpan={10} className="py-6 text-center text-[#64748B]">
                     No active staff activity recorded for the selected filters.
                   </td>
                 </tr>
               ) : (
                 report.staffProductivity.map((s) => (
-                  <tr key={s.userId} className="hover:bg-slate-800/30">
+                  <tr key={s.userId} className="hover:bg-slate-100">
                     <td className="py-2.5 px-3">
-                      <div className="font-medium text-slate-100 flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-amber-400" />
+                      <div className="font-medium text-[#172033] flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-amber-700" />
                         {s.fullName}
                       </div>
-                      <div className="text-[10px] text-slate-500">{s.email}</div>
+                      <div className="text-[10px] text-[#64748B]">{s.email}</div>
                     </td>
-                    <td className="py-2.5 px-3 uppercase font-mono text-[10px] text-slate-300">
+                    <td className="py-2.5 px-3 uppercase font-mono text-[10px] text-slate-700">
                       {s.role}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-100">{s.assignedLeads}</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{s.activePipeline}</td>
-                    <td className="py-2.5 px-3 text-right text-amber-300">{s.pendingFollowUps}</td>
-                    <td className="py-2.5 px-3 text-right font-semibold text-rose-400">
+                    <td className="py-2.5 px-3 text-right font-mono text-[#172033]">{s.assignedLeads}</td>
+                    <td className="py-2.5 px-3 text-right text-slate-700">{s.activePipeline}</td>
+                    <td className="py-2.5 px-3 text-right text-amber-800">{s.pendingFollowUps}</td>
+                    <td className="py-2.5 px-3 text-right font-semibold text-red-600">
                       {s.overdueFollowUps}
                     </td>
-                    <td className="py-2.5 px-3 text-right text-emerald-300">{s.completedFollowUps}</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{s.siteVisitsHandled}</td>
-                    <td className="py-2.5 px-3 text-right font-bold text-emerald-400">
+                    <td className="py-2.5 px-3 text-right text-emerald-700">{s.completedFollowUps}</td>
+                    <td className="py-2.5 px-3 text-right text-slate-700">{s.siteVisitsHandled}</td>
+                    <td className="py-2.5 px-3 text-right font-bold text-emerald-700">
                       <span className="inline-flex items-center gap-1">
                         <Award className="w-3 h-3" /> {s.closures}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-200">
+                    <td className="py-2.5 px-3 text-right font-mono text-[#172033]">
                       {formatInrCompact(s.bookingValueInr)}
                     </td>
                   </tr>

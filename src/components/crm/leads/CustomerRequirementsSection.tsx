@@ -195,25 +195,25 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
   };
 
   return (
-    <div className="bg-slate-900/70 border border-slate-800 rounded-xl overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-3 bg-slate-900/90">
+    <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-3 bg-white">
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
           className="flex items-center gap-2 text-left flex-1 min-w-0"
         >
-          <SlidersHorizontal className="w-4 h-4 text-amber-400 shrink-0" />
+          <SlidersHorizontal className="w-4 h-4 text-amber-700 shrink-0" />
           <div className="min-w-0">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-700 flex items-center gap-2">
               Customer Requirements
               {requirement && (
-                <span className="text-[10px] font-normal normal-case px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                <span className="text-[10px] font-normal normal-case px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                   Configured
                 </span>
               )}
             </div>
             {requirement && (
-              <div className="text-[11px] text-slate-400 truncate mt-0.5">
+              <div className="text-[11px] text-[#64748B] truncate mt-0.5">
                 {[
                   requirement.requirement_type?.toUpperCase(),
                   requirement.property_type?.replace(/_/g, " "),
@@ -228,9 +228,9 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
             )}
           </div>
           {expanded ? (
-            <ChevronUp className="w-4 h-4 text-slate-500 ml-auto shrink-0" />
+            <ChevronUp className="w-4 h-4 text-[#64748B] ml-auto shrink-0" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-500 ml-auto shrink-0" />
+            <ChevronDown className="w-4 h-4 text-[#64748B] ml-auto shrink-0" />
           )}
         </button>
 
@@ -243,7 +243,7 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
               setExpanded(true);
               setEditing(true);
             }}
-            className="ml-2 h-7 px-2.5 text-xs border-slate-700 bg-slate-950 text-slate-200 hover:bg-slate-800"
+            className="ml-2 h-7 px-2.5 text-xs border-[#E2E8F0] bg-[#F8FAFC] text-[#172033] hover:bg-slate-100"
           >
             <Edit3 className="w-3 h-3 mr-1" />
             {requirement ? "Edit" : "Add"}
@@ -252,28 +252,28 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
       </div>
 
       {expanded && (
-        <div className="p-4 border-t border-slate-800/80 space-y-3">
+        <div className="p-4 border-t border-[#E2E8F0] space-y-3">
           {loading ? (
-            <div className="flex items-center gap-2 text-xs text-slate-400 py-3">
-              <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+            <div className="flex items-center gap-2 text-xs text-[#64748B] py-3">
+              <Loader2 className="w-4 h-4 animate-spin text-amber-700" />
               Loading requirement profile...
             </div>
           ) : editing ? (
             <form onSubmit={handleSave} className="space-y-3">
               {errorMsg && (
-                <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+                <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
                   {errorMsg}
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">Requirement Type</label>
+                  <label className="text-[11px] text-[#64748B] block mb-1">Requirement Type</label>
                   <select
                     aria-label="Requirement Type"
                     value={requirementType}
                     onChange={(e) => setRequirementType(e.target.value)}
-                    className="w-full h-8 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100 outline-none focus:border-amber-500"
+                    className="w-full h-8 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033] outline-none focus:border-amber-500"
                   >
                     <option value="">Not specified</option>
                     {REQUIREMENT_TYPE_OPTIONS.map((o) => (
@@ -285,12 +285,12 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">Property Type</label>
+                  <label className="text-[11px] text-[#64748B] block mb-1">Property Type</label>
                   <select
                     aria-label="Property Type"
                     value={propertyType}
                     onChange={(e) => setPropertyType(e.target.value)}
-                    className="w-full h-8 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100 outline-none focus:border-amber-500"
+                    className="w-full h-8 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033] outline-none focus:border-amber-500"
                   >
                     <option value="">Not specified</option>
                     {PROPERTY_TYPE_OPTIONS.map((o) => (
@@ -302,7 +302,7 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">
+                  <label className="text-[11px] text-[#64748B] block mb-1">
                     Min Budget (₹ Lakhs)
                   </label>
                   <Input
@@ -313,12 +313,12 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                     value={budgetMinLakhs}
                     onChange={(e) => setBudgetMinLakhs(e.target.value)}
                     placeholder="e.g. 120 (= 1.2 Cr)"
-                    className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                    className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">
+                  <label className="text-[11px] text-[#64748B] block mb-1">
                     Max Budget (₹ Lakhs)
                   </label>
                   <Input
@@ -329,17 +329,17 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                     value={budgetMaxLakhs}
                     onChange={(e) => setBudgetMaxLakhs(e.target.value)}
                     placeholder="e.g. 250 (= 2.5 Cr)"
-                    className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                    className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">Buying Timeline</label>
+                  <label className="text-[11px] text-[#64748B] block mb-1">Buying Timeline</label>
                   <select
                     aria-label="Buying Timeline"
                     value={buyingTimeline}
                     onChange={(e) => setBuyingTimeline(e.target.value)}
-                    className="w-full h-8 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100 outline-none focus:border-amber-500"
+                    className="w-full h-8 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033] outline-none focus:border-amber-500"
                   >
                     <option value="">Not specified</option>
                     {BUYING_TIMELINE_OPTIONS.map((o) => (
@@ -351,12 +351,12 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">Funding Preference</label>
+                  <label className="text-[11px] text-[#64748B] block mb-1">Funding Preference</label>
                   <select
                     aria-label="Funding Preference"
                     value={fundingPreference}
                     onChange={(e) => setFundingPreference(e.target.value)}
-                    className="w-full h-8 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100 outline-none focus:border-amber-500"
+                    className="w-full h-8 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033] outline-none focus:border-amber-500"
                   >
                     <option value="">Not specified</option>
                     {FUNDING_PREFERENCE_OPTIONS.map((o) => (
@@ -368,14 +368,14 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">
+                  <label className="text-[11px] text-[#64748B] block mb-1">
                     Possession Requirement
                   </label>
                   <select
                     aria-label="Possession Requirement"
                     value={possessionRequirement}
                     onChange={(e) => setPossessionRequirement(e.target.value)}
-                    className="w-full h-8 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100 outline-none focus:border-amber-500"
+                    className="w-full h-8 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033] outline-none focus:border-amber-500"
                   >
                     <option value="">Not specified</option>
                     {POSSESSION_REQUIREMENT_OPTIONS.map((o) => (
@@ -387,7 +387,7 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">
+                  <label className="text-[11px] text-[#64748B] block mb-1">
                     Preferred Project (Optional)
                   </label>
                   <select
@@ -399,7 +399,7 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                       const proj = projectsCatalog.find((p) => p.id === id);
                       if (proj) setPreferredProjectName(proj.name);
                     }}
-                    className="w-full h-8 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100 outline-none focus:border-amber-500"
+                    className="w-full h-8 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033] outline-none focus:border-amber-500"
                   >
                     <option value="">None / Any Project</option>
                     {projectsCatalog.map((p) => (
@@ -411,7 +411,7 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">Min Size (sq.ft)</label>
+                  <label className="text-[11px] text-[#64748B] block mb-1">Min Size (sq.ft)</label>
                   <Input
                     aria-label="Min Size Sqft"
                     type="number"
@@ -419,12 +419,12 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                     value={sizeMinSqft}
                     onChange={(e) => setSizeMinSqft(e.target.value)}
                     placeholder="e.g. 1600"
-                    className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                    className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">Max Size (sq.ft)</label>
+                  <label className="text-[11px] text-[#64748B] block mb-1">Max Size (sq.ft)</label>
                   <Input
                     aria-label="Max Size Sqft"
                     type="number"
@@ -432,14 +432,14 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                     value={sizeMaxSqft}
                     onChange={(e) => setSizeMaxSqft(e.target.value)}
                     placeholder="e.g. 2400"
-                    className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                    className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                   />
                 </div>
               </div>
 
               {/* BHK Multi-select */}
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1.5">
+                <label className="text-[11px] text-[#64748B] block mb-1.5">
                   BHK Configuration
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -453,7 +453,7 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                         className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
                           active
                             ? "bg-amber-500 text-slate-950 border-amber-500 font-semibold"
-                            : "bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800"
+                            : "bg-[#F8FAFC] text-slate-700 border-[#E2E8F0] hover:bg-slate-100"
                         }`}
                       >
                         {bhk === 5 ? "5+ BHK" : `${bhk} BHK`}
@@ -465,7 +465,7 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
 
               {/* Multiple Preferred Locations */}
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">
+                <label className="text-[11px] text-[#64748B] block mb-1">
                   Preferred Locations (multiple)
                 </label>
                 <div className="flex gap-1.5">
@@ -480,14 +480,14 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                       }
                     }}
                     placeholder="e.g. Kokapet, Neopolis, Kondapur"
-                    className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                    className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                   />
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
                     onClick={addLocationTag}
-                    className="h-8 px-2.5 border-slate-700 bg-slate-950 text-slate-200"
+                    className="h-8 px-2.5 border-[#E2E8F0] bg-[#F8FAFC] text-[#172033]"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </Button>
@@ -497,14 +497,14 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                     {locations.map((loc) => (
                       <span
                         key={loc}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 text-[11px] border border-slate-700"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-[#172033] text-[11px] border border-[#E2E8F0]"
                       >
-                        <MapPin className="w-3 h-3 text-amber-400" />
+                        <MapPin className="w-3 h-3 text-amber-700" />
                         {loc}
                         <button
                           type="button"
                           onClick={() => setLocations((prev) => prev.filter((l) => l !== loc))}
-                          className="text-slate-400 hover:text-white"
+                          className="text-[#64748B] hover:text-[#172033]"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -516,7 +516,7 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
 
               {/* Preferred Builders */}
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">
+                <label className="text-[11px] text-[#64748B] block mb-1">
                   Preferred Builders (optional)
                 </label>
                 <div className="flex gap-1.5">
@@ -531,14 +531,14 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                       }
                     }}
                     placeholder="e.g. My Home, Aparna, Vasavi"
-                    className="h-8 text-xs bg-slate-950 border-slate-800 text-slate-100"
+                    className="h-8 text-xs bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                   />
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
                     onClick={addBuilderTag}
-                    className="h-8 px-2.5 border-slate-700 bg-slate-950 text-slate-200"
+                    className="h-8 px-2.5 border-[#E2E8F0] bg-[#F8FAFC] text-[#172033]"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </Button>
@@ -548,13 +548,13 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                     {builders.map((b) => (
                       <span
                         key={b}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 text-[11px] border border-slate-700"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-[#172033] text-[11px] border border-[#E2E8F0]"
                       >
                         {b}
                         <button
                           type="button"
                           onClick={() => setBuilders((prev) => prev.filter((x) => x !== b))}
-                          className="text-slate-400 hover:text-white"
+                          className="text-[#64748B] hover:text-[#172033]"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -565,7 +565,7 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">
+                <label className="text-[11px] text-[#64748B] block mb-1">
                   Additional Customer Requirements
                 </label>
                 <Textarea
@@ -573,7 +573,7 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                   value={additionalReq}
                   onChange={(e) => setAdditionalReq(e.target.value)}
                   placeholder="Vastu east-facing, corner unit, high floor preference..."
-                  className="bg-slate-950 border-slate-800 text-xs text-slate-100"
+                  className="bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
                 />
               </div>
 
@@ -588,7 +588,7 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
                     setErrorMsg(null);
                     setEditing(false);
                   }}
-                  className="h-8 border-slate-700 text-slate-300 hover:bg-slate-800 text-xs"
+                  className="h-8 border-[#E2E8F0] text-slate-700 hover:bg-slate-100 text-xs"
                 >
                   Cancel
                 </Button>
@@ -608,27 +608,27 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
               {/* Requirement Summary Badges */}
               <div className="flex flex-wrap gap-1.5">
                 {requirement.requirement_type && (
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30 capitalize">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200 capitalize">
                     {requirement.requirement_type}
                   </span>
                 )}
                 {requirement.property_type && (
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 capitalize">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 capitalize">
                     {requirement.property_type.replace(/_/g, " ")}
                   </span>
                 )}
                 {requirement.bhk_configs?.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-purple-500/15 text-purple-200 border border-purple-500/30">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-purple-50 text-purple-800 border border-purple-200">
                     {requirement.bhk_configs.map((b) => (b === 5 ? "5+" : b)).join(", ")} BHK
                   </span>
                 )}
                 {(requirement.budget_min_inr != null || requirement.budget_max_inr != null) && (
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                     {formatBudgetRange(requirement.budget_min_inr, requirement.budget_max_inr)}
                   </span>
                 )}
                 {requirement.funding_preference && (
-                  <span className="px-2 py-0.5 rounded-md text-[11px] bg-slate-800 text-slate-200 border border-slate-700 capitalize">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 text-[#172033] border border-[#E2E8F0] capitalize">
                     {requirement.funding_preference.replace(/_/g, " ")}
                   </span>
                 )}
@@ -636,43 +636,43 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
 
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                 <div>
-                  <dt className="text-slate-500">Preferred Locations</dt>
-                  <dd className="text-slate-200 mt-0.5">
+                  <dt className="text-[#64748B]">Preferred Locations</dt>
+                  <dd className="text-[#172033] mt-0.5">
                     {requirement.preferred_locations?.length > 0
                       ? requirement.preferred_locations.join(", ")
                       : "—"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Buying Timeline</dt>
-                  <dd className="text-slate-200 mt-0.5 capitalize">
+                  <dt className="text-[#64748B]">Buying Timeline</dt>
+                  <dd className="text-[#172033] mt-0.5 capitalize">
                     {requirement.buying_timeline?.replace(/_/g, " ") || "—"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Possession</dt>
-                  <dd className="text-slate-200 mt-0.5 capitalize">
+                  <dt className="text-[#64748B]">Possession</dt>
+                  <dd className="text-[#172033] mt-0.5 capitalize">
                     {requirement.possession_requirement?.replace(/_/g, " ") || "—"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Size Range</dt>
-                  <dd className="text-slate-200 mt-0.5">
+                  <dt className="text-[#64748B]">Size Range</dt>
+                  <dd className="text-[#172033] mt-0.5">
                     {formatSizeRange(requirement.size_min_sqft, requirement.size_max_sqft)}
                   </dd>
                 </div>
                 {requirement.preferred_builders?.length > 0 && (
                   <div>
-                    <dt className="text-slate-500">Preferred Builders</dt>
-                    <dd className="text-slate-200 mt-0.5">
+                    <dt className="text-[#64748B]">Preferred Builders</dt>
+                    <dd className="text-[#172033] mt-0.5">
                       {requirement.preferred_builders.join(", ")}
                     </dd>
                   </div>
                 )}
                 {requirement.preferred_project_name && (
                   <div>
-                    <dt className="text-slate-500">Preferred Project</dt>
-                    <dd className="text-slate-200 mt-0.5">
+                    <dt className="text-[#64748B]">Preferred Project</dt>
+                    <dd className="text-[#172033] mt-0.5">
                       {requirement.preferred_project_name}
                     </dd>
                   </div>
@@ -680,18 +680,18 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
               </dl>
 
               {requirement.additional_requirements && (
-                <div className="text-xs text-slate-300 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">
+                <div className="text-xs text-slate-700 bg-[#F8FAFC] p-2.5 rounded-lg border border-[#E2E8F0]">
                   {requirement.additional_requirements}
                 </div>
               )}
 
-              <div className="text-[11px] text-slate-500">
+              <div className="text-[11px] text-[#64748B]">
                 Requirements updated: {formatDisplayDateTime(requirement.updated_at)}
               </div>
             </div>
           ) : (
-            <div className="text-xs text-slate-400 py-2">
-              No structured requirement profile captured yet. Click <span className="text-amber-400 font-medium">Add</span> to record budget, BHK, locations, timeline, and funding preferences.
+            <div className="text-xs text-[#64748B] py-2">
+              No structured requirement profile captured yet. Click <span className="text-amber-700 font-medium">Add</span> to record budget, BHK, locations, timeline, and funding preferences.
             </div>
           )}
         </div>

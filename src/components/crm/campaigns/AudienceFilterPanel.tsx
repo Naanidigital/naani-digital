@@ -37,29 +37,29 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+    <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search by name, phone, location, project..."
             value={criteria.searchQuery || ''}
             onChange={(e) => onChange({ ...criteria, searchQuery: e.target.value })}
-            className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+            className="w-full pl-9 pr-3 py-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-xs text-[#172033] placeholder:text-[#64748B] focus:outline-none focus:border-amber-500"
           />
         </div>
 
         <div className="flex items-center gap-2">
           {/* Source Toggle */}
-          <div className="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800 text-xs">
+          <div className="inline-flex rounded-lg bg-[#F8FAFC] p-1 border border-[#E2E8F0] text-xs">
             <button
               type="button"
               onClick={() => onChange({ ...criteria, sourceType: 'all' })}
               className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                 (criteria.sourceType || 'all') === 'all'
                   ? 'bg-amber-500 text-slate-950 font-bold'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-[#64748B] hover:text-[#172033]'
               }`}
             >
               All Sources
@@ -70,7 +70,7 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
               className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                 criteria.sourceType === 'crm_leads'
                   ? 'bg-amber-500 text-slate-950 font-bold'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-[#64748B] hover:text-[#172033]'
               }`}
             >
               CRM Leads
@@ -81,7 +81,7 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
               className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                 criteria.sourceType === 'imported_files'
                   ? 'bg-amber-500 text-slate-950 font-bold'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-[#64748B] hover:text-[#172033]'
               }`}
             >
               Spreadsheet
@@ -92,7 +92,7 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
             variant="ghost"
             size="sm"
             onClick={onReset}
-            className="text-slate-400 hover:text-slate-200 text-xs h-8"
+            className="text-[#64748B] hover:text-[#172033] text-xs h-8"
           >
             <RotateCcw className="w-3.5 h-3.5 mr-1" />
             Reset
@@ -104,7 +104,7 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         {/* Location Dropdown */}
         <div>
-          <label className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
+          <label className="block text-[11px] font-mono uppercase text-[#64748B] mb-1">
             Location ({criteria.locations?.length || 0})
           </label>
           <select
@@ -112,11 +112,11 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
             onChange={(e) => {
               if (e.target.value) toggleArrayItem('locations', e.target.value);
             }}
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-amber-500"
+            className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[#172033] focus:outline-none focus:border-amber-500"
           >
             <option value="">Select Location...</option>
             {availableLocations.map((loc) => (
-              <option key={loc} value={loc} className="bg-slate-900 text-slate-200">
+              <option key={loc} value={loc} className="bg-white text-[#172033]">
                 {loc} {criteria.locations?.includes(loc) ? '✓' : ''}
               </option>
             ))}
@@ -127,7 +127,7 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
                 <span
                   key={loc}
                   onClick={() => toggleArrayItem('locations', loc)}
-                  className="bg-amber-500/10 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded text-[10px] cursor-pointer hover:bg-amber-500/20"
+                  className="bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded text-[10px] cursor-pointer hover:bg-amber-50"
                 >
                   {loc} ×
                 </span>
@@ -138,7 +138,7 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
 
         {/* BHK Configuration */}
         <div>
-          <label className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
+          <label className="block text-[11px] font-mono uppercase text-[#64748B] mb-1">
             BHK Type ({criteria.bhkTypes?.length || 0})
           </label>
           <select
@@ -146,11 +146,11 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
             onChange={(e) => {
               if (e.target.value) toggleArrayItem('bhkTypes', e.target.value);
             }}
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-amber-500"
+            className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[#172033] focus:outline-none focus:border-amber-500"
           >
             <option value="">Select BHK...</option>
             {availableBhkTypes.map((bhk) => (
-              <option key={bhk} value={bhk} className="bg-slate-900 text-slate-200">
+              <option key={bhk} value={bhk} className="bg-white text-[#172033]">
                 {bhk} {criteria.bhkTypes?.includes(bhk) ? '✓' : ''}
               </option>
             ))}
@@ -161,7 +161,7 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
                 <span
                   key={bhk}
                   onClick={() => toggleArrayItem('bhkTypes', bhk)}
-                  className="bg-amber-500/10 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded text-[10px] cursor-pointer hover:bg-amber-500/20"
+                  className="bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded text-[10px] cursor-pointer hover:bg-amber-50"
                 >
                   {bhk} ×
                 </span>
@@ -172,7 +172,7 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
 
         {/* Budget Range */}
         <div>
-          <label className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
+          <label className="block text-[11px] font-mono uppercase text-[#64748B] mb-1">
             Budget ({criteria.budgets?.length || 0})
           </label>
           <select
@@ -180,11 +180,11 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
             onChange={(e) => {
               if (e.target.value) toggleArrayItem('budgets', e.target.value);
             }}
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-amber-500"
+            className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[#172033] focus:outline-none focus:border-amber-500"
           >
             <option value="">Select Budget...</option>
             {availableBudgets.map((bud) => (
-              <option key={bud} value={bud} className="bg-slate-900 text-slate-200">
+              <option key={bud} value={bud} className="bg-white text-[#172033]">
                 {bud} {criteria.budgets?.includes(bud) ? '✓' : ''}
               </option>
             ))}
@@ -195,7 +195,7 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
                 <span
                   key={bud}
                   onClick={() => toggleArrayItem('budgets', bud)}
-                  className="bg-amber-500/10 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded text-[10px] cursor-pointer hover:bg-amber-500/20"
+                  className="bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded text-[10px] cursor-pointer hover:bg-amber-50"
                 >
                   {bud} ×
                 </span>
@@ -206,7 +206,7 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
 
         {/* Consent Status Filter */}
         <div>
-          <label className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
+          <label className="block text-[11px] font-mono uppercase text-[#64748B] mb-1">
             Consent Status
           </label>
           <div className="flex gap-1.5">
@@ -215,8 +215,8 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
               onClick={() => toggleArrayItem('consentStatuses', 'opted_in')}
               className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border flex items-center justify-center gap-1 transition-colors ${
                 criteria.consentStatuses?.includes('opted_in')
-                  ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                  : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:text-[#172033]'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -227,8 +227,8 @@ export const AudienceFilterPanel: React.FC<AudienceFilterPanelProps> = ({
               onClick={() => toggleArrayItem('consentStatuses', 'unverified')}
               className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border flex items-center justify-center gap-1 transition-colors ${
                 criteria.consentStatuses?.includes('unverified')
-                  ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-amber-50 border-amber-200 text-amber-800'
+                  : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:text-[#172033]'
               }`}
             >
               <ShieldAlert className="w-3.5 h-3.5" />

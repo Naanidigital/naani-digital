@@ -574,11 +574,11 @@ export const CrmFollowUpsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#172033] flex items-center gap-2.5">
             <CalendarCheck className="w-6 h-6 text-amber-500" />
             Follow-Up Intelligence & Site Visits
           </h1>
-          <p className="text-sm text-slate-400 mt-0.5">
+          <p className="text-sm text-[#64748B] mt-0.5">
             Track scheduled callbacks, overdue queues, site visit feedback, and rule-based action reminders.
           </p>
         </div>
@@ -588,7 +588,7 @@ export const CrmFollowUpsPage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => void loadDataset()}
-            className="border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800"
+            className="border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-100"
           >
             <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -597,9 +597,9 @@ export const CrmFollowUpsPage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => setCreateVisitOpen(true)}
-            className="border-slate-700 bg-slate-900 text-slate-100 hover:bg-slate-800"
+            className="border-[#E2E8F0] bg-white text-[#172033] hover:bg-slate-100"
           >
-            <MapPin className="w-4 h-4 mr-1.5 text-amber-400" />
+            <MapPin className="w-4 h-4 mr-1.5 text-amber-700" />
             Schedule Site Visit
           </Button>
           <Button
@@ -617,22 +617,22 @@ export const CrmFollowUpsPage: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         {(
           [
-            { id: "today", label: "Today", count: kpiCounts.today, tone: "text-amber-400 border-amber-500/30" },
+            { id: "today", label: "Today", count: kpiCounts.today, tone: "text-amber-700 border-amber-200" },
             {
               id: "overdue",
               label: "Overdue",
               count: kpiCounts.overdue,
-              tone: kpiCounts.overdue > 0 ? "text-rose-400 border-rose-500/40 bg-rose-950/20" : "text-slate-300 border-slate-800",
+              tone: kpiCounts.overdue > 0 ? "text-red-600 border-red-200 bg-red-50" : "text-slate-700 border-[#E2E8F0]",
             },
-            { id: "upcoming", label: "Upcoming", count: kpiCounts.upcoming, tone: "text-blue-400 border-slate-800" },
-            { id: "completed", label: "Completed", count: kpiCounts.completed, tone: "text-emerald-400 border-slate-800" },
-            { id: "rescheduled", label: "Rescheduled", count: kpiCounts.rescheduled, tone: "text-purple-400 border-slate-800" },
-            { id: "visits", label: "Site Visits", count: kpiCounts.visits, tone: "text-cyan-400 border-slate-800" },
+            { id: "upcoming", label: "Upcoming", count: kpiCounts.upcoming, tone: "text-blue-700 border-[#E2E8F0]" },
+            { id: "completed", label: "Completed", count: kpiCounts.completed, tone: "text-emerald-700 border-[#E2E8F0]" },
+            { id: "rescheduled", label: "Rescheduled", count: kpiCounts.rescheduled, tone: "text-purple-700 border-[#E2E8F0]" },
+            { id: "visits", label: "Site Visits", count: kpiCounts.visits, tone: "text-cyan-700 border-[#E2E8F0]" },
             {
               id: "alerts",
               label: "Active Alerts",
               count: kpiCounts.alerts,
-              tone: kpiCounts.alerts > 0 ? "text-amber-300 border-amber-500/40 bg-amber-950/20" : "text-slate-300 border-slate-800",
+              tone: kpiCounts.alerts > 0 ? "text-amber-800 border-amber-200 bg-amber-50" : "text-slate-700 border-[#E2E8F0]",
             },
           ] as const
         ).map((kpi) => {
@@ -645,11 +645,11 @@ export const CrmFollowUpsPage: React.FC = () => {
                 setActiveTab(kpi.id);
                 setStatusFilter("all");
               }}
-              className={`text-left p-3.5 rounded-xl border transition-all bg-slate-900/80 hover:bg-slate-800/70 ${kpi.tone} ${
+              className={`text-left p-3.5 rounded-xl border transition-all bg-white hover:bg-slate-100 ${kpi.tone} ${
                 isSelected ? "ring-2 ring-amber-500/60" : ""
               }`}
             >
-              <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+              <div className="text-[11px] uppercase tracking-wider text-[#64748B] font-semibold">
                 {kpi.label}
               </div>
               <div className="text-2xl font-bold mt-1">{kpi.count}</div>
@@ -660,9 +660,9 @@ export const CrmFollowUpsPage: React.FC = () => {
 
       {/* Owner-Wise Follow-Up Workload */}
       {ownerWorkload.length > 0 && (
-        <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
-            <UserCheck className="w-3.5 h-3.5 text-amber-400" />
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-2.5 flex items-center gap-1.5">
+            <UserCheck className="w-3.5 h-3.5 text-amber-700" />
             Owner-Wise Open Workload (Click to filter)
           </div>
           <div className="flex flex-wrap gap-2">
@@ -675,13 +675,13 @@ export const CrmFollowUpsPage: React.FC = () => {
                   onClick={() => setOwnerFilter(isActive ? "all" : w.userId)}
                   className={`px-3 py-1.5 rounded-lg border text-xs flex items-center gap-2 transition-colors ${
                     isActive
-                      ? "bg-amber-500/15 border-amber-500/50 text-amber-200"
-                      : "bg-slate-950/70 border-slate-800 text-slate-300 hover:bg-slate-800"
+                      ? "bg-amber-50 border-amber-200 text-amber-900"
+                      : "bg-[#F8FAFC] border-[#E2E8F0] text-slate-700 hover:bg-slate-100"
                   }`}
                 >
                   <span className="font-medium">{w.name}</span>
-                  <span className="text-[11px] text-slate-400">
-                    {w.overdue > 0 && <span className="text-rose-400 font-semibold">{w.overdue} overdue · </span>}
+                  <span className="text-[11px] text-[#64748B]">
+                    {w.overdue > 0 && <span className="text-red-600 font-semibold">{w.overdue} overdue · </span>}
                     {w.today} today · {w.upcoming} upcoming · {w.visits} visits
                   </span>
                 </button>
@@ -692,8 +692,8 @@ export const CrmFollowUpsPage: React.FC = () => {
       )}
 
       {/* Search, Section Tabs & Filters */}
-      <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3">
-        <div className="flex flex-wrap gap-1.5 pb-2 border-b border-slate-800/80">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-3">
+        <div className="flex flex-wrap gap-1.5 pb-2 border-b border-[#E2E8F0]">
           {(
             [
               { id: "today", label: `Today (${kpiCounts.today})` },
@@ -716,7 +716,7 @@ export const CrmFollowUpsPage: React.FC = () => {
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 activeTab === t.id
                   ? "bg-amber-500 text-slate-950 font-semibold"
-                  : "bg-slate-950 border border-slate-800 text-slate-300 hover:bg-slate-800"
+                  : "bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700 hover:bg-slate-100"
               }`}
             >
               {t.label}
@@ -726,13 +726,13 @@ export const CrmFollowUpsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
           <div className="relative lg:col-span-2">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search lead, phone, purpose, project..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-9 bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 text-xs text-slate-100 placeholder:text-slate-500 outline-none focus:border-amber-500"
+              className="w-full h-9 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg pl-9 pr-3 text-xs text-[#172033] placeholder:text-[#64748B] outline-none focus:border-amber-500"
             />
           </div>
 
@@ -741,7 +741,7 @@ export const CrmFollowUpsPage: React.FC = () => {
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="h-9 bg-slate-950 border border-slate-800 rounded-lg px-2.5 text-xs text-slate-200 outline-none focus:border-amber-500"
+            className="h-9 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 text-xs text-[#172033] outline-none focus:border-amber-500"
           />
 
           <input
@@ -749,7 +749,7 @@ export const CrmFollowUpsPage: React.FC = () => {
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
-            className="h-9 bg-slate-950 border border-slate-800 rounded-lg px-2.5 text-xs text-slate-200 outline-none focus:border-amber-500"
+            className="h-9 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 text-xs text-[#172033] outline-none focus:border-amber-500"
           />
 
           {activeTab !== "visits" && activeTab !== "alerts" ? (
@@ -757,7 +757,7 @@ export const CrmFollowUpsPage: React.FC = () => {
               aria-label="Filter by Priority"
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value as FollowUpPriority | "all")}
-              className="h-9 bg-slate-950 border border-slate-800 rounded-lg px-2.5 text-xs text-slate-200 outline-none focus:border-amber-500"
+              className="h-9 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 text-xs text-[#172033] outline-none focus:border-amber-500"
             >
               <option value="all">All Priorities</option>
               {FOLLOW_UP_PRIORITY_OPTIONS.map((p) => (
@@ -771,7 +771,7 @@ export const CrmFollowUpsPage: React.FC = () => {
               aria-label="Filter by Owner"
               value={ownerFilter}
               onChange={(e) => setOwnerFilter(e.target.value)}
-              className="h-9 bg-slate-950 border border-slate-800 rounded-lg px-2.5 text-xs text-slate-200 outline-none focus:border-amber-500"
+              className="h-9 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 text-xs text-[#172033] outline-none focus:border-amber-500"
             >
               <option value="all">All Owners</option>
               {staffDirectory.map((s) => (
@@ -788,7 +788,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                 aria-label="Filter by Status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="flex-1 h-9 bg-slate-950 border border-slate-800 rounded-lg px-2.5 text-xs text-slate-200 outline-none focus:border-amber-500"
+                className="flex-1 h-9 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 text-xs text-[#172033] outline-none focus:border-amber-500"
               >
                 <option value="all">All Statuses</option>
                 {(activeTab === "visits" ? SITE_VISIT_STATUS_OPTIONS : FOLLOW_UP_STATUS_OPTIONS).map(
@@ -806,7 +806,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={resetFilters}
-                className="h-9 px-2.5 border-slate-800 bg-slate-950 text-slate-300"
+                className="h-9 px-2.5 border-[#E2E8F0] bg-[#F8FAFC] text-slate-700"
               >
                 <X className="w-3.5 h-3.5" />
               </Button>
@@ -835,15 +835,15 @@ export const CrmFollowUpsPage: React.FC = () => {
 
       {/* Main Content Area */}
       {loading ? (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl py-16 text-center text-slate-400 text-sm">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl py-16 text-center text-[#64748B] text-sm">
           <Loader2 className="w-6 h-6 animate-spin text-amber-500 mx-auto mb-2" />
           Loading follow-up intelligence...
         </div>
       ) : activeTab === "alerts" ? (
         <div className="space-y-3">
           {filteredAlerts.length === 0 ? (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-12 text-center text-slate-400 text-sm">
-              <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-12 text-center text-[#64748B] text-sm">
+              <CheckCircle2 className="w-8 h-8 text-emerald-700 mx-auto mb-2" />
               No active intelligence alerts. All follow-ups and site visits are on track.
             </div>
           ) : (
@@ -852,26 +852,26 @@ export const CrmFollowUpsPage: React.FC = () => {
               return (
                 <div
                   key={alert.alertKey}
-                  className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${
                           alert.severity === "high"
-                            ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
-                            : "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                            ? "bg-red-50 text-red-700 border-red-200"
+                            : "bg-amber-50 text-amber-800 border-amber-200"
                         }`}
                       >
                         <AlertTriangle className="w-3 h-3 inline mr-1" />
                         {alert.severity}
                       </span>
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="text-[11px] font-mono text-[#64748B]">
                         {alert.ruleType.replace(/_/g, " ")}
                       </span>
                     </div>
-                    <div className="text-sm font-semibold text-slate-100">{alert.title}</div>
-                    <p className="text-xs text-slate-400">{alert.description}</p>
+                    <div className="text-sm font-semibold text-[#172033]">{alert.title}</div>
+                    <p className="text-xs text-[#64748B]">{alert.description}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -880,7 +880,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                         size="sm"
                         variant="outline"
                         onClick={() => openLeadDrawer(lead.id)}
-                        className="h-8 text-xs border-slate-700 bg-slate-950 text-slate-200"
+                        className="h-8 text-xs border-[#E2E8F0] bg-[#F8FAFC] text-[#172033]"
                       >
                         <Eye className="w-3.5 h-3.5 mr-1" />
                         Open Lead
@@ -925,7 +925,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                           setBusyId(null);
                         }
                       }}
-                      className="h-8 text-xs text-slate-400 hover:text-slate-200"
+                      className="h-8 text-xs text-[#64748B] hover:text-[#172033]"
                     >
                       Dismiss
                     </Button>
@@ -936,11 +936,11 @@ export const CrmFollowUpsPage: React.FC = () => {
           )}
         </div>
       ) : activeTab === "visits" ? (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-950/70 border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   <th className="py-3 px-4">Lead</th>
                   <th className="py-3 px-4">Project & Meeting Point</th>
                   <th className="py-3 px-4">Visit Schedule</th>
@@ -949,10 +949,10 @@ export const CrmFollowUpsPage: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80 text-sm">
+              <tbody className="divide-y divide-slate-100 text-sm">
                 {filteredVisits.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-14 text-center text-slate-400">
+                    <td colSpan={6} className="py-14 text-center text-[#64748B]">
                       No site visits match the current filters.
                     </td>
                   </tr>
@@ -964,35 +964,35 @@ export const CrmFollowUpsPage: React.FC = () => {
                     const isOpen = sv.status === "scheduled" || sv.status === "confirmed";
 
                     return (
-                      <tr key={sv.id} className="hover:bg-slate-800/35">
+                      <tr key={sv.id} className="hover:bg-slate-100">
                         <td className="py-3 px-4">
                           <button
                             type="button"
                             onClick={() => openLeadDrawer(sv.lead_id)}
-                            className="font-semibold text-slate-100 hover:text-amber-400 text-left"
+                            className="font-semibold text-[#172033] hover:text-amber-700 text-left"
                           >
                             {lead?.full_name || "Lead"}
                           </button>
-                          <div className="text-xs text-slate-400 font-mono">{lead?.phone}</div>
+                          <div className="text-xs text-[#64748B] font-mono">{lead?.phone}</div>
                         </td>
 
                         <td className="py-3 px-4">
-                          <div className="text-xs font-medium text-amber-300">
+                          <div className="text-xs font-medium text-amber-800">
                             {sv.project_name || "Project"}
                           </div>
                           {sv.meeting_point && (
-                            <div className="text-[11px] text-slate-400 mt-0.5">
+                            <div className="text-[11px] text-[#64748B] mt-0.5">
                               {sv.meeting_point}
                             </div>
                           )}
                         </td>
 
-                        <td className="py-3 px-4 text-xs text-slate-200">
+                        <td className="py-3 px-4 text-xs text-[#172033]">
                           <div>{sv.visit_date}</div>
-                          <div className="text-slate-400">{sv.visit_time.slice(0, 5)} IST</div>
+                          <div className="text-[#64748B]">{sv.visit_time.slice(0, 5)} IST</div>
                         </td>
 
-                        <td className="py-3 px-4 text-xs text-slate-300">
+                        <td className="py-3 px-4 text-xs text-slate-700">
                           {staff?.full_name || "Staff"}
                         </td>
 
@@ -1003,7 +1003,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                             {statusMeta?.label ?? sv.status}
                           </span>
                           {sv.customer_feedback && (
-                            <div className="text-[11px] text-emerald-300 mt-1 max-w-xs truncate">
+                            <div className="text-[11px] text-emerald-700 mt-1 max-w-xs truncate">
                               {sv.customer_feedback}
                             </div>
                           )}
@@ -1025,7 +1025,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                     setBusyId(null);
                                   }
                                 }}
-                                className="h-7 px-2 text-[11px] border-emerald-500/40 text-emerald-300 bg-emerald-500/10"
+                                className="h-7 px-2 text-[11px] border-emerald-200 text-emerald-700 bg-emerald-50"
                               >
                                 Confirm
                               </Button>
@@ -1040,7 +1040,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                     setSvFeedback(sv.customer_feedback ?? "");
                                     setSvNextAction(sv.next_action ?? "");
                                   }}
-                                  className="p-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300"
+                                  className="p-1.5 rounded bg-emerald-50 hover:bg-emerald-50 text-emerald-700"
                                 >
                                   <Check className="w-3.5 h-3.5" />
                                 </button>
@@ -1056,7 +1056,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                       setBusyId(null);
                                     }
                                   }}
-                                  className="p-1.5 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300"
+                                  className="p-1.5 rounded bg-red-50 hover:bg-red-50 text-red-700"
                                 >
                                   <UserX className="w-3.5 h-3.5" />
                                 </button>
@@ -1068,7 +1068,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                     setReschedVisitDate(sv.visit_date);
                                     setReschedVisitTime(sv.visit_time.slice(0, 5));
                                   }}
-                                  className="p-1.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300"
+                                  className="p-1.5 rounded bg-amber-50 hover:bg-amber-50 text-amber-800"
                                 >
                                   <RefreshCw className="w-3.5 h-3.5" />
                                 </button>
@@ -1084,7 +1084,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                       setBusyId(null);
                                     }
                                   }}
-                                  className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                                  className="p-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
                                 >
                                   <X className="w-3.5 h-3.5" />
                                 </button>
@@ -1096,7 +1096,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                   href={formatTelHref(lead.phone)}
                                   data-lead-gate-skip="true"
                                   title="Call Lead"
-                                  className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-400"
+                                  className="p-1.5 rounded bg-slate-100 hover:bg-slate-200 text-amber-700"
                                 >
                                   <Phone className="w-3.5 h-3.5" />
                                 </a>
@@ -1111,7 +1111,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                     )
                                   }
                                   title="WhatsApp Lead"
-                                  className="p-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400"
+                                  className="p-1.5 rounded bg-emerald-50 hover:bg-emerald-50 text-emerald-700"
                                 >
                                   <MessageSquare className="w-3.5 h-3.5" />
                                 </a>
@@ -1121,7 +1121,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                               type="button"
                               title="Open Lead Profile"
                               onClick={() => openLeadDrawer(sv.lead_id)}
-                              className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200"
+                              className="p-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[#172033]"
                             >
                               <Eye className="w-3.5 h-3.5" />
                             </button>
@@ -1136,11 +1136,11 @@ export const CrmFollowUpsPage: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-950/70 border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   <th className="py-3 px-4">Lead</th>
                   <th className="py-3 px-4">Follow-Up Purpose & Type</th>
                   <th className="py-3 px-4">Scheduled Time</th>
@@ -1149,10 +1149,10 @@ export const CrmFollowUpsPage: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80 text-sm">
+              <tbody className="divide-y divide-slate-100 text-sm">
                 {filteredFollowUps.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-14 text-center text-slate-400">
+                    <td colSpan={6} className="py-14 text-center text-[#64748B]">
                       No follow-ups in this view match the current filters.
                     </td>
                   </tr>
@@ -1164,35 +1164,35 @@ export const CrmFollowUpsPage: React.FC = () => {
                     const prioMeta = FOLLOW_UP_PRIORITY_OPTIONS.find((p) => p.value === fu.priority);
 
                     return (
-                      <tr key={fu.id} className="hover:bg-slate-800/35">
+                      <tr key={fu.id} className="hover:bg-slate-100">
                         <td className="py-3 px-4">
                           <button
                             type="button"
                             onClick={() => openLeadDrawer(fu.lead_id)}
-                            className="font-semibold text-slate-100 hover:text-amber-400 text-left"
+                            className="font-semibold text-[#172033] hover:text-amber-700 text-left"
                           >
                             {lead?.full_name || "Lead"}
                           </button>
-                          <div className="text-xs text-slate-400 font-mono">{lead?.phone}</div>
+                          <div className="text-xs text-[#64748B] font-mono">{lead?.phone}</div>
                         </td>
 
                         <td className="py-3 px-4 max-w-xs">
-                          <div className="text-xs font-medium text-slate-100">{fu.purpose}</div>
+                          <div className="text-xs font-medium text-[#172033]">{fu.purpose}</div>
                           <div className="flex items-center gap-1.5 mt-1">
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 uppercase">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 uppercase">
                               {fu.follow_up_type}
                             </span>
                             {fu.notes && (
-                              <span className="text-[11px] text-slate-400 truncate max-w-[180px]">
+                              <span className="text-[11px] text-[#64748B] truncate max-w-[180px]">
                                 {fu.notes}
                               </span>
                             )}
                           </div>
                         </td>
 
-                        <td className="py-3 px-4 text-xs text-slate-300">
+                        <td className="py-3 px-4 text-xs text-slate-700">
                           <div className="flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-slate-500" />
+                            <Clock className="w-3.5 h-3.5 text-[#64748B]" />
                             {formatDisplayDateTime(fu.scheduled_at)}
                           </div>
                         </td>
@@ -1209,14 +1209,14 @@ export const CrmFollowUpsPage: React.FC = () => {
                             <span
                               className={`text-[10px] px-1.5 py-0.5 rounded border capitalize ${
                                 bucket === "overdue"
-                                  ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
+                                  ? "bg-red-50 text-red-700 border-red-200"
                                   : fu.status === "completed"
-                                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                     : fu.status === "rescheduled"
-                                      ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                                      ? "bg-amber-50 text-amber-800 border-amber-200"
                                       : fu.status === "cancelled"
-                                        ? "bg-slate-800 text-slate-400 border-slate-700"
-                                        : "bg-purple-500/15 text-purple-200 border-purple-500/30"
+                                        ? "bg-slate-100 text-[#64748B] border-[#E2E8F0]"
+                                        : "bg-purple-50 text-purple-800 border-purple-200"
                               }`}
                             >
                               {bucket === "overdue" ? "Overdue" : fu.status}
@@ -1224,7 +1224,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                           </div>
                         </td>
 
-                        <td className="py-3 px-4 text-xs text-slate-300">
+                        <td className="py-3 px-4 text-xs text-slate-700">
                           {staff?.full_name || "Staff"}
                         </td>
 
@@ -1246,7 +1246,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                       setBusyId(null);
                                     }
                                   }}
-                                  className="p-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300"
+                                  className="p-1.5 rounded bg-emerald-50 hover:bg-emerald-50 text-emerald-700"
                                 >
                                   <Check className="w-3.5 h-3.5" />
                                 </button>
@@ -1258,7 +1258,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                     setReschedFuDateTime("");
                                     setReschedFuNotes("");
                                   }}
-                                  className="p-1.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300"
+                                  className="p-1.5 rounded bg-amber-50 hover:bg-amber-50 text-amber-800"
                                 >
                                   <RefreshCw className="w-3.5 h-3.5" />
                                 </button>
@@ -1274,7 +1274,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                       setBusyId(null);
                                     }
                                   }}
-                                  className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                                  className="p-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
                                 >
                                   <X className="w-3.5 h-3.5" />
                                 </button>
@@ -1286,7 +1286,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                   href={formatTelHref(lead.phone)}
                                   data-lead-gate-skip="true"
                                   title="Call Lead"
-                                  className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-400"
+                                  className="p-1.5 rounded bg-slate-100 hover:bg-slate-200 text-amber-700"
                                 >
                                   <Phone className="w-3.5 h-3.5" />
                                 </a>
@@ -1301,7 +1301,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                     )
                                   }
                                   title="WhatsApp Lead"
-                                  className="p-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400"
+                                  className="p-1.5 rounded bg-emerald-50 hover:bg-emerald-50 text-emerald-700"
                                 >
                                   <MessageSquare className="w-3.5 h-3.5" />
                                 </a>
@@ -1309,7 +1309,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                                   type="button"
                                   title="Open Lead Profile"
                                   onClick={() => openLeadDrawer(lead.id)}
-                                  className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200"
+                                  className="p-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[#172033]"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                 </button>
@@ -1329,22 +1329,22 @@ export const CrmFollowUpsPage: React.FC = () => {
 
       {/* Create Follow-Up Modal */}
       <Dialog open={createFuOpen} onOpenChange={setCreateFuOpen}>
-        <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-lg">
+        <DialogContent className="bg-white border-[#E2E8F0] text-[#172033] max-w-lg">
           <DialogHeader>
             <DialogTitle>Schedule Follow-Up</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-[#64748B]">
               Add a structured follow-up reminder. Previous follow-up history is always preserved.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreateFollowUpSubmit} className="space-y-3">
             <div className="space-y-1">
-              <Label className="text-xs text-slate-300">Lead *</Label>
+              <Label className="text-xs text-slate-700">Lead *</Label>
               <select
                 required
                 aria-label="Follow-up Lead"
                 value={fuLeadId}
                 onChange={(e) => setFuLeadId(e.target.value)}
-                className="w-full h-9 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+                className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
               >
                 <option value="">Select lead...</option>
                 {leads.map((l) => (
@@ -1356,12 +1356,12 @@ export const CrmFollowUpsPage: React.FC = () => {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Type</Label>
+                <Label className="text-xs text-slate-700">Type</Label>
                 <select
                   aria-label="Follow-up Modal Type"
                   value={fuType}
                   onChange={(e) => setFuType(e.target.value as FollowUpType)}
-                  className="w-full h-9 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+                  className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
                 >
                   {FOLLOW_UP_TYPE_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -1371,12 +1371,12 @@ export const CrmFollowUpsPage: React.FC = () => {
                 </select>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Priority</Label>
+                <Label className="text-xs text-slate-700">Priority</Label>
                 <select
                   aria-label="Follow-up Modal Priority"
                   value={fuPriority}
                   onChange={(e) => setFuPriority(e.target.value as FollowUpPriority)}
-                  className="w-full h-9 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+                  className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
                 >
                   {FOLLOW_UP_PRIORITY_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -1386,22 +1386,22 @@ export const CrmFollowUpsPage: React.FC = () => {
                 </select>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Date & Time *</Label>
+                <Label className="text-xs text-slate-700">Date & Time *</Label>
                 <Input
                   required
                   type="datetime-local"
                   value={fuDateTime}
                   onChange={(e) => setFuDateTime(e.target.value)}
-                  className="h-9 bg-slate-950 border-slate-800 text-xs text-slate-100"
+                  className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Assigned Staff</Label>
+                <Label className="text-xs text-slate-700">Assigned Staff</Label>
                 <select
                   aria-label="Follow-up Modal Staff"
                   value={fuAssignee}
                   onChange={(e) => setFuAssignee(e.target.value)}
-                  className="w-full h-9 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+                  className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
                 >
                   <option value="">Lead Owner</option>
                   {activeStaff.map((s) => (
@@ -1413,26 +1413,26 @@ export const CrmFollowUpsPage: React.FC = () => {
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-slate-300">Purpose *</Label>
+              <Label className="text-xs text-slate-700">Purpose *</Label>
               <Input
                 required
                 value={fuPurpose}
                 onChange={(e) => setFuPurpose(e.target.value)}
                 placeholder="e.g. Confirm budget & share brochure"
-                className="h-9 bg-slate-950 border-slate-800 text-xs text-slate-100"
+                className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-slate-300">Notes</Label>
+              <Label className="text-xs text-slate-700">Notes</Label>
               <Textarea
                 rows={2}
                 value={fuNotes}
                 onChange={(e) => setFuNotes(e.target.value)}
-                className="bg-slate-950 border-slate-800 text-xs text-slate-100"
+                className="bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setCreateFuOpen(false)} className="border-slate-700 text-slate-300">
+              <Button type="button" variant="outline" onClick={() => setCreateFuOpen(false)} className="border-[#E2E8F0] text-slate-700">
                 Cancel
               </Button>
               <Button type="submit" disabled={busyId === "create-fu-modal"} className="bg-amber-500 text-slate-950 font-semibold">
@@ -1445,35 +1445,35 @@ export const CrmFollowUpsPage: React.FC = () => {
 
       {/* Reschedule Follow-Up Modal */}
       <Dialog open={Boolean(reschedFuTarget)} onOpenChange={(v) => !v && setReschedFuTarget(null)}>
-        <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-md">
+        <DialogContent className="bg-white border-[#E2E8F0] text-[#172033] max-w-md">
           <DialogHeader>
             <DialogTitle>Reschedule Follow-Up</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-[#64748B]">
               Marks the previous slot as Rescheduled and creates a new pending follow-up.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleRescheduleFuSubmit} className="space-y-3">
             <div className="space-y-1">
-              <Label className="text-xs text-slate-300">New Date & Time *</Label>
+              <Label className="text-xs text-slate-700">New Date & Time *</Label>
               <Input
                 required
                 type="datetime-local"
                 value={reschedFuDateTime}
                 onChange={(e) => setReschedFuDateTime(e.target.value)}
-                className="h-9 bg-slate-950 border-slate-800 text-xs text-slate-100"
+                className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-slate-300">Reason / Notes</Label>
+              <Label className="text-xs text-slate-700">Reason / Notes</Label>
               <Textarea
                 rows={2}
                 value={reschedFuNotes}
                 onChange={(e) => setReschedFuNotes(e.target.value)}
-                className="bg-slate-950 border-slate-800 text-xs text-slate-100"
+                className="bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setReschedFuTarget(null)} className="border-slate-700 text-slate-300">
+              <Button type="button" variant="outline" onClick={() => setReschedFuTarget(null)} className="border-[#E2E8F0] text-slate-700">
                 Cancel
               </Button>
               <Button type="submit" className="bg-amber-500 text-slate-950 font-semibold">
@@ -1486,22 +1486,22 @@ export const CrmFollowUpsPage: React.FC = () => {
 
       {/* Schedule Site Visit Modal */}
       <Dialog open={createVisitOpen} onOpenChange={setCreateVisitOpen}>
-        <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-lg">
+        <DialogContent className="bg-white border-[#E2E8F0] text-[#172033] max-w-lg">
           <DialogHeader>
             <DialogTitle>Schedule Site Visit</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-[#64748B]">
               Book an escorted property visit and log it to the customer timeline.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreateVisitSubmit} className="space-y-3">
             <div className="space-y-1">
-              <Label className="text-xs text-slate-300">Lead *</Label>
+              <Label className="text-xs text-slate-700">Lead *</Label>
               <select
                 required
                 aria-label="Site Visit Lead"
                 value={svLeadId}
                 onChange={(e) => setSvLeadId(e.target.value)}
-                className="w-full h-9 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+                className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
               >
                 <option value="">Select lead...</option>
                 {leads.map((l) => (
@@ -1513,7 +1513,7 @@ export const CrmFollowUpsPage: React.FC = () => {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Project</Label>
+                <Label className="text-xs text-slate-700">Project</Label>
                 <select
                   aria-label="Site Visit Modal Project"
                   value={svProjectId}
@@ -1523,7 +1523,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                     const p = projectsCatalog.find((x) => x.id === id);
                     if (p) setSvProjectName(p.name);
                   }}
-                  className="w-full h-9 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+                  className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
                 >
                   <option value="">Select Project...</option>
                   {projectsCatalog.map((p) => (
@@ -1534,50 +1534,50 @@ export const CrmFollowUpsPage: React.FC = () => {
                 </select>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Project Display Name</Label>
+                <Label className="text-xs text-slate-700">Project Display Name</Label>
                 <Input
                   value={svProjectName}
                   onChange={(e) => setSvProjectName(e.target.value)}
                   placeholder="Project name"
-                  className="h-9 bg-slate-950 border-slate-800 text-xs text-slate-100"
+                  className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Visit Date *</Label>
+                <Label className="text-xs text-slate-700">Visit Date *</Label>
                 <Input
                   required
                   type="date"
                   value={svDate}
                   onChange={(e) => setSvDate(e.target.value)}
-                  className="h-9 bg-slate-950 border-slate-800 text-xs text-slate-100"
+                  className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Visit Time *</Label>
+                <Label className="text-xs text-slate-700">Visit Time *</Label>
                 <Input
                   required
                   type="time"
                   value={svTime}
                   onChange={(e) => setSvTime(e.target.value)}
-                  className="h-9 bg-slate-950 border-slate-800 text-xs text-slate-100"
+                  className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Meeting Point</Label>
+                <Label className="text-xs text-slate-700">Meeting Point</Label>
                 <Input
                   value={svMeetingPoint}
                   onChange={(e) => setSvMeetingPoint(e.target.value)}
                   placeholder="e.g. Experience Lounge"
-                  className="h-9 bg-slate-950 border-slate-800 text-xs text-slate-100"
+                  className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Assigned Staff</Label>
+                <Label className="text-xs text-slate-700">Assigned Staff</Label>
                 <select
                   aria-label="Site Visit Modal Staff"
                   value={svAssignee}
                   onChange={(e) => setSvAssignee(e.target.value)}
-                  className="w-full h-9 rounded-md border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-100"
+                  className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
                 >
                   <option value="">Lead Owner</option>
                   {activeStaff.map((s) => (
@@ -1589,16 +1589,16 @@ export const CrmFollowUpsPage: React.FC = () => {
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-slate-300">Notes</Label>
+              <Label className="text-xs text-slate-700">Notes</Label>
               <Textarea
                 rows={2}
                 value={svNotes}
                 onChange={(e) => setSvNotes(e.target.value)}
-                className="bg-slate-950 border-slate-800 text-xs text-slate-100"
+                className="bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setCreateVisitOpen(false)} className="border-slate-700 text-slate-300">
+              <Button type="button" variant="outline" onClick={() => setCreateVisitOpen(false)} className="border-[#E2E8F0] text-slate-700">
                 Cancel
               </Button>
               <Button type="submit" disabled={busyId === "create-visit-modal"} className="bg-amber-500 text-slate-950 font-semibold">
@@ -1611,33 +1611,33 @@ export const CrmFollowUpsPage: React.FC = () => {
 
       {/* Complete Site Visit Modal */}
       <Dialog open={Boolean(completeVisitTarget)} onOpenChange={(v) => !v && setCompleteVisitTarget(null)}>
-        <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-md">
+        <DialogContent className="bg-white border-[#E2E8F0] text-[#172033] max-w-md">
           <DialogHeader>
             <DialogTitle>Complete Site Visit & Feedback</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-[#64748B]">
               Record feedback, post-visit interest, and optional next follow-up.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCompleteVisitSubmit} className="space-y-3">
             <div className="space-y-1">
-              <Label className="text-xs text-slate-300">Customer Feedback *</Label>
+              <Label className="text-xs text-slate-700">Customer Feedback *</Label>
               <Textarea
                 required
                 rows={3}
                 value={svFeedback}
                 onChange={(e) => setSvFeedback(e.target.value)}
                 placeholder="Customer liked East-facing 3BHK layout..."
-                className="bg-slate-950 border-slate-800 text-xs text-slate-100"
+                className="bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Interest Level</Label>
+                <Label className="text-xs text-slate-700">Interest Level</Label>
                 <select
                   aria-label="Modal Post Visit Interest"
                   value={svInterestAfter}
                   onChange={(e) => setSvInterestAfter(e.target.value as InterestLevelAfterVisit)}
-                  className="w-full h-9 rounded-md border border-slate-800 bg-slate-950 px-2 text-xs text-slate-100"
+                  className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 text-xs text-[#172033]"
                 >
                   {INTEREST_AFTER_VISIT_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -1647,28 +1647,28 @@ export const CrmFollowUpsPage: React.FC = () => {
                 </select>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">Next Action</Label>
+                <Label className="text-xs text-slate-700">Next Action</Label>
                 <Input
                   value={svNextAction}
                   onChange={(e) => setSvNextAction(e.target.value)}
                   placeholder="Send cost sheet"
-                  className="h-9 bg-slate-950 border-slate-800 text-xs text-slate-100"
+                  className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
                 />
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-slate-300">
+              <Label className="text-xs text-slate-700">
                 Schedule Next Follow-Up (Optional)
               </Label>
               <Input
                 type="datetime-local"
                 value={svNextFollowUp}
                 onChange={(e) => setSvNextFollowUp(e.target.value)}
-                className="h-9 bg-slate-950 border-slate-800 text-xs text-slate-100"
+                className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setCompleteVisitTarget(null)} className="border-slate-700 text-slate-300">
+              <Button type="button" variant="outline" onClick={() => setCompleteVisitTarget(null)} className="border-[#E2E8F0] text-slate-700">
                 Cancel
               </Button>
               <Button type="submit" className="bg-emerald-500 text-slate-950 font-semibold">
@@ -1681,44 +1681,44 @@ export const CrmFollowUpsPage: React.FC = () => {
 
       {/* Reschedule Site Visit Modal */}
       <Dialog open={Boolean(reschedVisitTarget)} onOpenChange={(v) => !v && setReschedVisitTarget(null)}>
-        <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-md">
+        <DialogContent className="bg-white border-[#E2E8F0] text-[#172033] max-w-md">
           <DialogHeader>
             <DialogTitle>Reschedule Site Visit</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleRescheduleVisitSubmit} className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">New Date *</Label>
+                <Label className="text-xs text-slate-700">New Date *</Label>
                 <Input
                   required
                   type="date"
                   value={reschedVisitDate}
                   onChange={(e) => setReschedVisitDate(e.target.value)}
-                  className="h-9 bg-slate-950 border-slate-800 text-xs text-slate-100"
+                  className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-slate-300">New Time *</Label>
+                <Label className="text-xs text-slate-700">New Time *</Label>
                 <Input
                   required
                   type="time"
                   value={reschedVisitTime}
                   onChange={(e) => setReschedVisitTime(e.target.value)}
-                  className="h-9 bg-slate-950 border-slate-800 text-xs text-slate-100"
+                  className="h-9 bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
                 />
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-slate-300">Notes</Label>
+              <Label className="text-xs text-slate-700">Notes</Label>
               <Textarea
                 rows={2}
                 value={reschedVisitNotes}
                 onChange={(e) => setReschedVisitNotes(e.target.value)}
-                className="bg-slate-950 border-slate-800 text-xs text-slate-100"
+                className="bg-[#F8FAFC] border-[#E2E8F0] text-xs text-[#172033]"
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setReschedVisitTarget(null)} className="border-slate-700 text-slate-300">
+              <Button type="button" variant="outline" onClick={() => setReschedVisitTarget(null)} className="border-[#E2E8F0] text-slate-700">
                 Cancel
               </Button>
               <Button type="submit" className="bg-amber-500 text-slate-950 font-semibold">

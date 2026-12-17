@@ -64,21 +64,21 @@ function maskPhoneNumber(phone: string | null | undefined): string {
 function getStatusBadgeClass(status: string): string {
   switch (status) {
     case 'completed':
-      return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
     case 'running':
-      return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+      return 'bg-sky-50 text-sky-700 border-sky-200';
     case 'scheduled':
     case 'queued':
-      return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+      return 'bg-indigo-50 text-indigo-700 border-indigo-200';
     case 'paused':
-      return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      return 'bg-amber-50 text-amber-800 border-amber-200';
     case 'partially_completed':
       return 'bg-orange-500/15 text-orange-300 border-orange-500/30';
     case 'failed':
     case 'cancelled':
-      return 'bg-red-500/15 text-red-300 border-red-500/30';
+      return 'bg-red-50 text-red-700 border-red-200';
     default:
-      return 'bg-slate-800 text-slate-300 border-slate-700';
+      return 'bg-slate-100 text-slate-700 border-[#E2E8F0]';
   }
 }
 
@@ -91,43 +91,43 @@ function getRecipientStatusMeta(status: string): {
     case 'queued':
       return {
         label: 'Queued',
-        badgeClass: 'bg-slate-800 text-slate-300 border-slate-700',
+        badgeClass: 'bg-slate-100 text-slate-700 border-[#E2E8F0]',
         icon: <Clock className="w-3 h-3" />,
       };
     case 'sending':
       return {
         label: 'Sending',
-        badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
         icon: <Loader2 className="w-3 h-3 animate-spin" />,
       };
     case 'sending_unknown':
       return {
         label: 'Unknown / Ambiguous',
-        badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
+        badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
         icon: <AlertOctagon className="w-3 h-3" />,
       };
     case 'sent':
       return {
         label: 'Sent (API Accepted)',
-        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
         icon: <Send className="w-3 h-3" />,
       };
     case 'delivered':
       return {
         label: 'Delivered (Webhook)',
-        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         icon: <CheckCheck className="w-3 h-3" />,
       };
     case 'read':
       return {
         label: 'Read (Webhook)',
-        badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+        badgeClass: 'bg-teal-50 text-teal-300 border-teal-500/30',
         icon: <Eye className="w-3 h-3" />,
       };
     case 'failed':
       return {
         label: 'Failed',
-        badgeClass: 'bg-red-500/15 text-red-300 border-red-500/30',
+        badgeClass: 'bg-red-50 text-red-700 border-red-200',
         icon: <XCircle className="w-3 h-3" />,
       };
     case 'suppressed':
@@ -141,13 +141,13 @@ function getRecipientStatusMeta(status: string): {
     case 'cancelled':
       return {
         label: 'Cancelled',
-        badgeClass: 'bg-slate-800 text-slate-400 border-slate-700',
+        badgeClass: 'bg-slate-100 text-[#64748B] border-[#E2E8F0]',
         icon: <XCircle className="w-3 h-3" />,
       };
     default:
       return {
         label: status,
-        badgeClass: 'bg-slate-800 text-slate-300 border-slate-700',
+        badgeClass: 'bg-slate-100 text-slate-700 border-[#E2E8F0]',
         icon: <Activity className="w-3 h-3" />,
       };
   }
@@ -485,20 +485,20 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
   return (
     <div className="space-y-5">
       {/* Header Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <Button
             variant="outline"
             size="sm"
             onClick={onBack}
-            className="border-slate-700 text-slate-300 hover:bg-slate-800 text-xs flex-shrink-0"
+            className="border-[#E2E8F0] text-slate-700 hover:bg-slate-100 text-xs flex-shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5 mr-1" />
             Back
           </Button>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-slate-100 truncate">
+              <h2 className="text-base sm:text-lg font-bold text-[#172033] truncate">
                 {campaign?.name || draft.name}
               </h2>
               <span
@@ -509,21 +509,21 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
                 {currentStatus.replace(/_/g, ' ')}
               </span>
               {isDryRunCampaign && (
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full border bg-amber-500/15 text-amber-300 border-amber-500/40">
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full border bg-amber-50 text-amber-800 border-amber-200">
                   Dry-Run Simulation (Not Sent to Meta)
                 </span>
               )}
               {isLiveCampaign && (
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-300 border-emerald-500/40">
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200">
                   Live Meta Dispatch
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 mt-1 font-mono">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#64748B] mt-1 font-mono">
               <span>Template: {campaign?.template_name || draft.templateName}</span>
               <span>Lang: {campaign?.template_language || draft.languageCode}</span>
               {campaign?.scheduled_at && (
-                <span className="text-sky-300 flex items-center gap-1">
+                <span className="text-sky-700 flex items-center gap-1">
                   <Calendar className="w-3 h-3" />
                   Scheduled: {formatUtcInIst(campaign.scheduled_at)}
                 </span>
@@ -539,7 +539,7 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
             size="sm"
             onClick={fetchCampaignProgress}
             disabled={loading}
-            className="border-slate-700 text-slate-300 hover:bg-slate-800 text-xs"
+            className="border-[#E2E8F0] text-slate-700 hover:bg-slate-100 text-xs"
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -551,7 +551,7 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
               size="sm"
               onClick={() => handleControl('pause_campaign')}
               disabled={actionLoading !== null}
-              className="border-amber-500/40 text-amber-300 hover:bg-amber-500/10 text-xs"
+              className="border-amber-200 text-amber-800 hover:bg-amber-50 text-xs"
             >
               <Pause className="w-3.5 h-3.5 mr-1" />
               Pause
@@ -576,7 +576,7 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
               size="sm"
               onClick={() => handleControl('cancel_campaign')}
               disabled={actionLoading !== null}
-              className="border-red-500/40 text-red-300 hover:bg-red-500/10 text-xs"
+              className="border-red-200 text-red-700 hover:bg-red-50 text-xs"
             >
               <XCircle className="w-3.5 h-3.5 mr-1" />
               Cancel Campaign
@@ -621,7 +621,7 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
               size="sm"
               onClick={handleRecoverStaleLeases}
               disabled={actionLoading !== null}
-              className="border-purple-500/40 text-purple-300 hover:bg-purple-500/10 text-xs"
+              className="border-purple-200 text-purple-700 hover:bg-purple-50 text-xs"
             >
               <RotateCcw className="w-3.5 h-3.5 mr-1" />
               Recover Leases
@@ -635,22 +635,22 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
         <div
           className={`rounded-xl p-3 text-xs flex items-center gap-2 border ${
             statusFeedback.type === 'ok'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-              : 'bg-red-500/10 border-red-500/30 text-red-200'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-red-50 border-red-200 text-red-800'
           }`}
         >
           {statusFeedback.type === 'ok' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 flex-shrink-0" />
           ) : (
-            <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0" />
           )}
           <span>{statusFeedback.text}</span>
         </div>
       )}
 
       {!isUuid && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-xs text-amber-200 flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
           <span>
             This draft only exists in local browser state (ID: <code className="font-mono">{campaignId}</code>) and has not been queued into the backend campaign database yet.
           </span>
@@ -658,9 +658,9 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
       )}
 
       {isDryRunCampaign && (
-        <div className="bg-amber-500/10 border border-amber-500/40 rounded-xl p-3.5 text-xs text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
             <span>
               <strong>Dry-Run Simulation Only:</strong> All WAMIDs in this run are synthetic test IDs — <strong>0 real WhatsApp messages were sent to Meta</strong> (which is why Delivered &amp; Read stay 0). Click <strong>Send This Campaign Live</strong> to send real messages to your {recipients.filter((r) => r.consent_status === 'opted_in').length} opted-in contact(s).
             </span>
@@ -669,32 +669,32 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
       )}
 
       {/* Delivery Webhook Clarification */}
-      <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 flex items-center gap-2.5">
-        <ShieldCheck className="w-4 h-4 text-amber-400 flex-shrink-0" />
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-3 text-xs text-slate-700 flex items-center gap-2.5">
+        <ShieldCheck className="w-4 h-4 text-amber-700 flex-shrink-0" />
         <span>
-          <strong>Delivery Accuracy Notice:</strong> <span className="text-amber-300 font-semibold">Sent (API Accepted)</span> indicates acceptance by the dispatch layer/API and does <strong>not</strong> mean delivered. <span className="text-emerald-300 font-semibold">Delivered</span> and <span className="text-teal-300 font-semibold">Read</span> reflect verified Meta webhook callbacks.
+          <strong>Delivery Accuracy Notice:</strong> <span className="text-amber-800 font-semibold">Sent (API Accepted)</span> indicates acceptance by the dispatch layer/API and does <strong>not</strong> mean delivered. <span className="text-emerald-700 font-semibold">Delivered</span> and <span className="text-teal-300 font-semibold">Read</span> reflect verified Meta webhook callbacks.
         </span>
       </div>
 
       {/* Visual Progress Indicator & 9 Lifecycle Counters */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
               Dispatch Progress &amp; Delivery Breakdown
             </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-[#64748B] mt-0.5">
               Processed {metrics.sent + metrics.delivered + metrics.read + metrics.failed + metrics.unknown} of{' '}
               {metrics.eligible.toLocaleString()} eligible recipient(s)
             </p>
           </div>
-          <span className="text-lg font-extrabold font-mono text-emerald-400">
+          <span className="text-lg font-extrabold font-mono text-emerald-700">
             {metrics.progressPct}%
           </span>
         </div>
 
         {/* Multi-segment / progress bar */}
-        <div className="w-full h-3 bg-slate-950 border border-slate-800 rounded-full overflow-hidden flex">
+        <div className="w-full h-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-full overflow-hidden flex">
           {metrics.eligible > 0 && (
             <>
               <div
@@ -728,39 +728,39 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
 
         {/* 9 Metric Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2.5 text-center">
-          <div className="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
-            <span className="text-[10px] text-slate-400 block">Total</span>
-            <span className="text-base font-extrabold text-slate-100 font-mono">{metrics.total}</span>
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
+            <span className="text-[10px] text-[#64748B] block">Total</span>
+            <span className="text-base font-extrabold text-[#172033] font-mono">{metrics.total}</span>
           </div>
-          <div className="bg-slate-950 border border-emerald-500/30 rounded-xl p-2.5">
-            <span className="text-[10px] text-emerald-300 block">Eligible</span>
-            <span className="text-base font-extrabold text-emerald-300 font-mono">{metrics.eligible}</span>
+          <div className="bg-[#F8FAFC] border border-emerald-200 rounded-xl p-2.5">
+            <span className="text-[10px] text-emerald-700 block">Eligible</span>
+            <span className="text-base font-extrabold text-emerald-700 font-mono">{metrics.eligible}</span>
           </div>
-          <div className="bg-slate-950 border border-indigo-500/30 rounded-xl p-2.5">
-            <span className="text-[10px] text-indigo-300 block">Queued</span>
-            <span className="text-base font-extrabold text-indigo-300 font-mono">{metrics.queued}</span>
+          <div className="bg-[#F8FAFC] border border-indigo-200 rounded-xl p-2.5">
+            <span className="text-[10px] text-indigo-700 block">Queued</span>
+            <span className="text-base font-extrabold text-indigo-700 font-mono">{metrics.queued}</span>
           </div>
-          <div className="bg-slate-950 border border-amber-500/30 rounded-xl p-2.5">
-            <span className="text-[10px] text-amber-300 block">Sent (API)</span>
-            <span className="text-base font-extrabold text-amber-300 font-mono">{metrics.sent}</span>
+          <div className="bg-[#F8FAFC] border border-amber-200 rounded-xl p-2.5">
+            <span className="text-[10px] text-amber-800 block">Sent (API)</span>
+            <span className="text-base font-extrabold text-amber-800 font-mono">{metrics.sent}</span>
           </div>
-          <div className="bg-slate-950 border border-emerald-500/30 rounded-xl p-2.5">
-            <span className="text-[10px] text-emerald-400 block">Delivered</span>
-            <span className="text-base font-extrabold text-emerald-400 font-mono">{metrics.delivered}</span>
+          <div className="bg-[#F8FAFC] border border-emerald-200 rounded-xl p-2.5">
+            <span className="text-[10px] text-emerald-700 block">Delivered</span>
+            <span className="text-base font-extrabold text-emerald-700 font-mono">{metrics.delivered}</span>
           </div>
-          <div className="bg-slate-950 border border-teal-500/30 rounded-xl p-2.5">
+          <div className="bg-[#F8FAFC] border border-teal-500/30 rounded-xl p-2.5">
             <span className="text-[10px] text-teal-300 block">Read</span>
             <span className="text-base font-extrabold text-teal-300 font-mono">{metrics.read}</span>
           </div>
-          <div className="bg-slate-950 border border-red-500/30 rounded-xl p-2.5">
-            <span className="text-[10px] text-red-400 block">Failed</span>
-            <span className="text-base font-extrabold text-red-400 font-mono">{metrics.failed}</span>
+          <div className="bg-[#F8FAFC] border border-red-200 rounded-xl p-2.5">
+            <span className="text-[10px] text-red-600 block">Failed</span>
+            <span className="text-base font-extrabold text-red-600 font-mono">{metrics.failed}</span>
           </div>
-          <div className="bg-slate-950 border border-purple-500/30 rounded-xl p-2.5">
-            <span className="text-[10px] text-purple-300 block">Unknown</span>
-            <span className="text-base font-extrabold text-purple-300 font-mono">{metrics.unknown}</span>
+          <div className="bg-[#F8FAFC] border border-purple-200 rounded-xl p-2.5">
+            <span className="text-[10px] text-purple-700 block">Unknown</span>
+            <span className="text-base font-extrabold text-purple-700 font-mono">{metrics.unknown}</span>
           </div>
-          <div className="bg-slate-950 border border-orange-500/30 rounded-xl p-2.5">
+          <div className="bg-[#F8FAFC] border border-orange-500/30 rounded-xl p-2.5">
             <span className="text-[10px] text-orange-300 block">Excluded</span>
             <span className="text-base font-extrabold text-orange-300 font-mono">
               {metrics.excluded + metrics.optedOut}
@@ -779,7 +779,7 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
             className={
               activeSubView === 'recipients'
                 ? 'bg-amber-500 text-slate-950 font-bold text-xs'
-                : 'border-slate-700 text-slate-300 text-xs'
+                : 'border-[#E2E8F0] text-slate-700 text-xs'
             }
           >
             Recipients ({recipients.length})
@@ -791,7 +791,7 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
             className={
               activeSubView === 'events'
                 ? 'bg-amber-500 text-slate-950 font-bold text-xs'
-                : 'border-slate-700 text-slate-300 text-xs'
+                : 'border-[#E2E8F0] text-slate-700 text-xs'
             }
           >
             Audit Timeline ({events.length})
@@ -801,20 +801,20 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
         {activeSubView === 'recipients' && (
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-2.5" />
               <Input
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Name or last 4 digits..."
-                className="pl-8 bg-slate-900 border-slate-800 text-slate-200 text-xs h-8 w-44"
+                className="pl-8 bg-white border-[#E2E8F0] text-[#172033] text-xs h-8 w-44"
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <Filter className="w-3.5 h-3.5 text-slate-500" />
+              <Filter className="w-3.5 h-3.5 text-[#64748B]" />
               <select
                 value={recipientFilter}
                 onChange={(e) => setRecipientFilter(e.target.value)}
-                className="bg-slate-900 border border-slate-800 rounded-lg text-xs text-slate-200 px-2.5 h-8"
+                className="bg-white border border-[#E2E8F0] rounded-lg text-xs text-[#172033] px-2.5 h-8"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="queued">Queued</option>
@@ -834,9 +834,9 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
 
       {/* Subview 1: Recipient-Level Dispatch Table */}
       {activeSubView === 'recipients' ? (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
           {filteredRecipients.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-400">
+            <div className="p-8 text-center text-xs text-[#64748B]">
               {loading
                 ? 'Loading campaign recipient status records...'
                 : 'No recipient rows match the selected filter.'}
@@ -844,7 +844,7 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950 text-[10px] font-mono uppercase text-slate-400 border-b border-slate-800">
+                <thead className="bg-[#F8FAFC] text-[10px] font-mono uppercase text-[#64748B] border-b border-[#E2E8F0]">
                   <tr>
                     <th className="py-3 px-4">Contact</th>
                     <th className="py-3 px-4">Masked Phone</th>
@@ -854,15 +854,15 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-slate-100">
                   {filteredRecipients.map((rec) => {
                     const meta = getRecipientStatusMeta(rec.status);
                     return (
-                      <tr key={rec.id} className="hover:bg-slate-950/60">
-                        <td className="py-3 px-4 font-semibold text-slate-200">
+                      <tr key={rec.id} className="hover:bg-[#F8FAFC]">
+                        <td className="py-3 px-4 font-semibold text-[#172033]">
                           {rec.customer_name || 'Valued Buyer'}
                         </td>
-                        <td className="py-3 px-4 font-mono text-slate-300 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono text-slate-700 whitespace-nowrap">
                           {maskPhoneNumber(rec.normalized_phone)}
                         </td>
                         <td className="py-3 px-4">
@@ -875,19 +875,19 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
                         </td>
                         <td className="py-3 px-4 text-[11px] max-w-xs">
                           {rec.last_error_message ? (
-                            <span className="text-red-300">
+                            <span className="text-red-700">
                               {rec.last_error_code ? `[${rec.last_error_code}] ` : ''}
                               {rec.last_error_message}
                             </span>
                           ) : rec.meta_message_id ? (
-                            <span className="font-mono text-slate-400 truncate block max-w-[200px]">
+                            <span className="font-mono text-[#64748B] truncate block max-w-[200px]">
                               {rec.meta_message_id}
                             </span>
                           ) : (
                             <span className="text-slate-600">—</span>
                           )}
                         </td>
-                        <td className="py-3 px-4 font-mono text-[11px] text-slate-400 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono text-[11px] text-[#64748B] whitespace-nowrap">
                           {formatUtcInIst(rec.updated_at)}
                         </td>
                         <td className="py-3 px-4 text-right">
@@ -901,7 +901,7 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
                                 setReconcileNotes('');
                                 setReconcileWamid('');
                               }}
-                              className="border-purple-500/40 text-purple-300 hover:bg-purple-500/10 text-[11px] h-7 px-2.5"
+                              className="border-purple-200 text-purple-700 hover:bg-purple-50 text-[11px] h-7 px-2.5"
                             >
                               <ShieldAlert className="w-3 h-3 mr-1" />
                               Reconcile
@@ -920,27 +920,27 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
         </div>
       ) : (
         /* Subview 2: Audit Event Log */
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-2.5">
           {events.length === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-400">
+            <div className="p-6 text-center text-xs text-[#64748B]">
               No execution events recorded yet.
             </div>
           ) : (
             events.map((evt) => (
               <div
                 key={evt.id}
-                className="bg-slate-950 border border-slate-800/80 rounded-xl p-3 text-xs space-y-1.5"
+                className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 text-xs space-y-1.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-bold uppercase text-[11px] text-amber-400">
+                  <span className="font-mono font-bold uppercase text-[11px] text-amber-700">
                     {evt.event_type}
                   </span>
-                  <span className="font-mono text-[10px] text-slate-500">
+                  <span className="font-mono text-[10px] text-[#64748B]">
                     {formatUtcInIst(evt.created_at)}
                   </span>
                 </div>
                 {evt.event_data && (
-                  <pre className="text-[10px] text-slate-400 bg-slate-900/70 p-2 rounded overflow-x-auto font-mono">
+                  <pre className="text-[10px] text-[#64748B] bg-white p-2 rounded overflow-x-auto font-mono">
                     {JSON.stringify(evt.event_data, null, 2)}
                   </pre>
                 )}
@@ -952,21 +952,21 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
 
       {/* Ambiguous Recipient Reconciliation Modal */}
       {reconcilingRecipient && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4">
-          <div className="bg-slate-900 border border-purple-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-2 text-purple-300 font-bold text-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F8FAFC] p-4">
+          <div className="bg-white border border-purple-200 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-2 text-purple-700 font-bold text-sm">
               <AlertOctagon className="w-4 h-4" />
               Manual Ambiguous Dispatch Reconciliation
             </div>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-slate-700">
               Recipient <strong className="font-mono">{maskPhoneNumber(reconcilingRecipient.normalized_phone)}</strong> timed out before Meta confirmed receipt. Never auto-retry without verification.
             </p>
             <div className="space-y-2 text-xs">
-              <label className="text-slate-400 font-semibold block">Resolution Action</label>
+              <label className="text-[#64748B] font-semibold block">Resolution Action</label>
               <select
                 value={reconcileAction}
                 onChange={(e) => setReconcileAction(e.target.value as any)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-200"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033]"
               >
                 <option value="mark_failed">Mark Failed (Confirmed non-delivery)</option>
                 <option value="confirm_sent">Confirm Sent (Provide Meta wamid)</option>
@@ -975,36 +975,36 @@ export const CampaignMonitoringDashboard: React.FC<CampaignMonitoringDashboardPr
 
               {reconcileAction === 'confirm_sent' && (
                 <div>
-                  <label className="text-slate-400 font-semibold block mb-1">Meta Message ID</label>
+                  <label className="text-[#64748B] font-semibold block mb-1">Meta Message ID</label>
                   <Input
                     value={reconcileWamid}
                     onChange={(e) => setReconcileWamid(e.target.value)}
                     placeholder="wamid.HBgM..."
-                    className="bg-slate-950 border-slate-700 text-slate-200 text-xs font-mono"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-xs font-mono"
                   />
                 </div>
               )}
 
               <div>
-                <label className="text-slate-400 font-semibold block mb-1">
+                <label className="text-[#64748B] font-semibold block mb-1">
                   Audit Notes (min 10 chars)
                 </label>
                 <Input
                   value={reconcileNotes}
                   onChange={(e) => setReconcileNotes(e.target.value)}
                   placeholder="Verified in Meta delivery logs..."
-                  className="bg-slate-950 border-slate-700 text-slate-200 text-xs"
+                  className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-xs"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setReconcilingRecipient(null)}
                 disabled={reconciling}
-                className="border-slate-700 text-slate-300 text-xs"
+                className="border-[#E2E8F0] text-slate-700 text-xs"
               >
                 Cancel
               </Button>

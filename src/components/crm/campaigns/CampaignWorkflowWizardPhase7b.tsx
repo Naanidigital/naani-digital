@@ -322,8 +322,8 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
 
   if (loading) {
     return (
-      <div className="p-10 bg-slate-900 border border-slate-800 rounded-2xl text-center text-xs text-slate-400">
-        <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-amber-400" />
+      <div className="p-10 bg-white border border-[#E2E8F0] rounded-2xl text-center text-xs text-[#64748B]">
+        <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-amber-700" />
         Loading leads, requirements, templates, and suppressions...
       </div>
     );
@@ -332,14 +332,14 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
   return (
     <div className="space-y-5">
       {/* Execution Gate Banner */}
-      <div className="bg-amber-950/30 border border-amber-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-2.5 text-xs">
-          <Ban className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <Ban className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <div>
-            <span className="font-mono font-bold text-amber-300 uppercase">
+            <span className="font-mono font-bold text-amber-800 uppercase">
               STAGING — CAMPAIGN EXECUTION DISABLED
             </span>
-            <p className="text-slate-300 mt-0.5">
+            <p className="text-slate-700 mt-0.5">
               Phase 7B prepares audience snapshots, approvals, and schedule records only. Live Meta sending and scheduled worker dispatch are strictly blocked server-side.
             </p>
           </div>
@@ -350,7 +350,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
             size="sm"
             variant="outline"
             onClick={onCancel}
-            className="border-slate-700 text-slate-300 text-xs shrink-0"
+            className="border-[#E2E8F0] text-slate-700 text-xs shrink-0"
           >
             Back to Overview
           </Button>
@@ -358,7 +358,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
       </div>
 
       {/* Stepper */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 overflow-x-auto">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 overflow-x-auto">
         <div className="grid grid-cols-5 gap-2 min-w-[640px]">
           {STEPS.map((s) => {
             const active = step === s.id;
@@ -370,10 +370,10 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                 onClick={() => setStep(s.id)}
                 className={`p-2.5 rounded-xl text-left text-xs font-semibold border transition-all flex items-center gap-2 ${
                   active
-                    ? "bg-amber-500/15 border-amber-500/50 text-amber-300"
+                    ? "bg-amber-50 border-amber-200 text-amber-800"
                     : done
-                    ? "bg-emerald-950/20 border-emerald-500/30 text-emerald-300"
-                    : "bg-slate-950 border-slate-800 text-slate-400"
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                    : "bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B]"
                 }`}
               >
                 {done ? <Check className="w-3.5 h-3.5 shrink-0" /> : null}
@@ -386,27 +386,27 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
 
       {/* STEP 1: Campaign Details */}
       {step === 1 && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 text-xs">
-          <h3 className="text-base font-bold text-slate-100">Step 1 — Campaign Details</h3>
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4 text-xs">
+          <h3 className="text-base font-bold text-[#172033]">Step 1 — Campaign Details</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Campaign Name *</label>
+              <label className="block text-slate-700 font-semibold mb-1">Campaign Name *</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Kokapet Q4 Villa Showcase"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-amber-500"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-[#172033] focus:outline-none focus:border-amber-500"
               />
             </div>
 
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Campaign Category</label>
+              <label className="block text-slate-700 font-semibold mb-1">Campaign Category</label>
               <select
                 aria-label="Campaign category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-[#172033]"
               >
                 {CRM_TEMPLATE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -417,12 +417,12 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
             </div>
 
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Campaign Objective</label>
+              <label className="block text-slate-700 font-semibold mb-1">Campaign Objective</label>
               <select
                 aria-label="Campaign objective"
                 value={objective}
                 onChange={(e) => setObjective(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-[#172033]"
               >
                 {OBJECTIVES.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -433,13 +433,13 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
             </div>
 
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Internal Owner</label>
+              <label className="block text-slate-700 font-semibold mb-1">Internal Owner</label>
               <select
                 aria-label="Internal campaign owner"
                 value={ownerId}
                 disabled={isAgent}
                 onChange={(e) => setOwnerId(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100 disabled:opacity-60"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-[#172033] disabled:opacity-60"
               >
                 {staff.map((s) => (
                   <option key={s.user_id} value={s.user_id}>
@@ -451,13 +451,13 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
           </div>
 
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">Campaign Description</label>
+            <label className="block text-slate-700 font-semibold mb-1">Campaign Description</label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Internal notes describing target segment, offer, and campaign goal..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100"
+              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-[#172033]"
             />
           </div>
         </div>
@@ -465,25 +465,25 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
 
       {/* STEP 2: Audience Selection */}
       {step === 2 && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 text-xs">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4 text-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                <Filter className="w-4 h-4 text-amber-400" />
+              <h3 className="text-base font-bold text-[#172033] flex items-center gap-2">
+                <Filter className="w-4 h-4 text-amber-700" />
                 Step 2 — CRM Lead Audience Selection
               </h3>
-              <p className="text-slate-400">
+              <p className="text-[#64748B]">
                 Missing WhatsApp opt-in is never treated as consent. Suppressed numbers are always excluded.
               </p>
             </div>
             <div className="flex items-center gap-2 font-mono text-[11px]">
-              <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-200">
+              <span className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#172033]">
                 Matching: <strong>{evaluation.breakdown.total_matching}</strong>
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-emerald-300">
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">
                 Eligible: <strong>{evaluation.breakdown.eligible}</strong>
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-rose-950/30 border border-rose-500/30 text-rose-300">
+              <span className="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700">
                 Excluded: <strong>{evaluation.breakdown.excluded_total}</strong>
               </span>
             </div>
@@ -491,18 +491,18 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label className="block text-slate-400 mb-1">Search Leads</label>
+              <label className="block text-[#64748B] mb-1">Search Leads</label>
               <input
                 type="text"
                 value={filters.searchQuery || ""}
                 onChange={(e) => setFilters((p) => ({ ...p, searchQuery: e.target.value }))}
                 placeholder="Name, phone, location..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-100"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[#172033]"
               />
             </div>
 
             <div>
-              <label className="block text-slate-400 mb-1">Opt-In Status</label>
+              <label className="block text-[#64748B] mb-1">Opt-In Status</label>
               <select
                 aria-label="Filter by WhatsApp opt-in status"
                 value={filters.optInFilter || "all"}
@@ -512,7 +512,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                     optInFilter: e.target.value as "all" | "opted_in_only" | "missing_opt_in",
                   }))
                 }
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-100"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[#172033]"
               >
                 <option value="all">All Leads</option>
                 <option value="opted_in_only">Explicit Opt-In Only</option>
@@ -521,7 +521,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
             </div>
 
             <div>
-              <label className="block text-slate-400 mb-1">Location</label>
+              <label className="block text-[#64748B] mb-1">Location</label>
               <select
                 aria-label="Filter by location"
                 value={filters.locations?.[0] || ""}
@@ -531,7 +531,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                     locations: e.target.value ? [e.target.value] : [],
                   }))
                 }
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-100"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[#172033]"
               >
                 <option value="">All Locations</option>
                 {availableLocations.map((l) => (
@@ -543,7 +543,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
             </div>
 
             <div>
-              <label className="block text-slate-400 mb-1">Interested Project</label>
+              <label className="block text-[#64748B] mb-1">Interested Project</label>
               <select
                 aria-label="Filter by interested project"
                 value={filters.interestedProjectIds?.[0] || ""}
@@ -553,7 +553,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                     interestedProjectIds: e.target.value ? [e.target.value] : [],
                   }))
                 }
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-100"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[#172033]"
               >
                 <option value="">All Projects</option>
                 {projects.map((pr) => (
@@ -565,7 +565,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
             </div>
 
             <div>
-              <label className="block text-slate-400 mb-1">Property Type</label>
+              <label className="block text-[#64748B] mb-1">Property Type</label>
               <select
                 aria-label="Filter by property type"
                 value={filters.propertyTypes?.[0] || ""}
@@ -575,7 +575,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                     propertyTypes: e.target.value ? [e.target.value] : [],
                   }))
                 }
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-100"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[#172033]"
               >
                 <option value="">Any Type</option>
                 <option value="Apartment">Apartment</option>
@@ -587,7 +587,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
             </div>
 
             <div>
-              <label className="block text-slate-400 mb-1">BHK Configuration</label>
+              <label className="block text-[#64748B] mb-1">BHK Configuration</label>
               <select
                 aria-label="Filter by BHK"
                 value={filters.bhkTypes?.[0] || ""}
@@ -597,7 +597,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                     bhkTypes: e.target.value ? [e.target.value] : [],
                   }))
                 }
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-100"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[#172033]"
               >
                 <option value="">Any BHK</option>
                 <option value="2 BHK">2 BHK</option>
@@ -608,7 +608,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
             </div>
 
             <div>
-              <label className="block text-slate-400 mb-1">Min Budget (INR)</label>
+              <label className="block text-[#64748B] mb-1">Min Budget (INR)</label>
               <input
                 type="number"
                 value={filters.budgetMinInr ?? ""}
@@ -619,13 +619,13 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                   }))
                 }
                 placeholder="e.g. 15000000"
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-100"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[#172033]"
               />
             </div>
 
             {!isAgent && (
               <div>
-                <label className="block text-slate-400 mb-1">Assigned Agent</label>
+                <label className="block text-[#64748B] mb-1">Assigned Agent</label>
                 <select
                   aria-label="Filter by assigned agent"
                   value={filters.assignedAgentIds?.[0] || ""}
@@ -635,7 +635,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                       assignedAgentIds: e.target.value ? [e.target.value] : [],
                     }))
                   }
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-100"
+                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[#172033]"
                 >
                   <option value="">All Owners</option>
                   {staff.map((s) => (
@@ -650,7 +650,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
 
           {/* Lead Statuses chips */}
           <div>
-            <span className="block text-slate-400 mb-1.5">Lead Status Filter</span>
+            <span className="block text-[#64748B] mb-1.5">Lead Status Filter</span>
             <div className="flex flex-wrap gap-1.5">
               {LEAD_STATUS_OPTIONS.map((st) => {
                 const selected = filters.leadStatuses?.includes(st.value);
@@ -661,8 +661,8 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                     onClick={() => toggleMulti("leadStatuses", st.value)}
                     className={`px-2.5 py-1 rounded-lg border text-[11px] transition-colors ${
                       selected
-                        ? "bg-amber-500/20 border-amber-500/50 text-amber-300 font-semibold"
-                        : "bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"
+                        ? "bg-amber-50 border-amber-200 text-amber-800 font-semibold"
+                        : "bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:text-[#172033]"
                     }`}
                   >
                     {st.label}
@@ -676,8 +676,8 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
 
       {/* STEP 3: Template Selection & Variable Mapping */}
       {step === 3 && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 text-xs">
-          <h3 className="text-base font-bold text-slate-100">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4 text-xs">
+          <h3 className="text-base font-bold text-[#172033]">
             Step 3 — Template Selection &amp; Variable Mapping
           </h3>
 
@@ -692,32 +692,32 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                       onClick={() => setSelectedTemplateId(t.id)}
                       className={`p-3 rounded-xl border cursor-pointer space-y-1 ${
                         sel
-                          ? "bg-amber-500/10 border-amber-500 text-slate-100"
-                          : "bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700"
+                          ? "bg-amber-50 border-amber-500 text-[#172033]"
+                          : "bg-[#F8FAFC] border-[#E2E8F0] text-slate-700 hover:border-[#E2E8F0]"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1">
                         <span className="font-mono font-bold truncate">{t.template_name}</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 shrink-0">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-amber-800 shrink-0">
                           {t.meta_approval_status === "approved" ? "Approved" : "Not verified"}
                         </span>
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-[#64748B]">
                         {t.crm_category} · {t.language} · v{t.current_version}
                       </div>
-                      <p className="text-[11px] text-slate-400 line-clamp-2">{t.body_text}</p>
+                      <p className="text-[11px] text-[#64748B] line-clamp-2">{t.body_text}</p>
                     </div>
                   );
                 })}
               </div>
 
               {requiredVariables.length > 0 && (
-                <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-200">
+                    <span className="font-bold text-[#172033]">
                       Required Variable Fallback Values
                     </span>
-                    <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                    <label className="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={excludeMissingVars}
@@ -729,7 +729,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
 
                   {requiredVariables.map((tok) => (
                     <div key={tok} className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] text-amber-300 w-36 shrink-0">
+                      <span className="font-mono text-[11px] text-amber-800 w-36 shrink-0">
                         {tok}
                       </span>
                       <input
@@ -739,7 +739,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                           setStaticFallbacks((prev) => ({ ...prev, [tok]: e.target.value }))
                         }
                         placeholder="Optional fallback when CRM field empty"
-                        className="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100"
+                        className="flex-1 bg-white border border-[#E2E8F0] rounded px-2.5 py-1.5 text-[#172033]"
                       />
                     </div>
                   ))}
@@ -747,32 +747,32 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
               )}
             </div>
 
-            <div className="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-              <div className="font-bold text-slate-200 flex items-center gap-1.5">
-                <Eye className="w-4 h-4 text-emerald-400" /> Message Preview
+            <div className="lg:col-span-5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 space-y-3">
+              <div className="font-bold text-[#172033] flex items-center gap-1.5">
+                <Eye className="w-4 h-4 text-emerald-700" /> Message Preview
               </div>
               {selectedTemplate && samplePreview ? (
                 <>
-                  <div className="bg-[#1f2c34] rounded-xl p-3 space-y-1.5 text-slate-100">
+                  <div className="bg-[#1f2c34] rounded-xl p-3 space-y-1.5 text-[#172033]">
                     {selectedTemplate.header_type === "TEXT" && samplePreview.renderedHeader && (
                       <div className="font-bold">{samplePreview.renderedHeader}</div>
                     )}
                     <div className="whitespace-pre-line">{samplePreview.renderedBody}</div>
                     {samplePreview.renderedFooter && (
-                      <div className="text-[10px] text-slate-400">{samplePreview.renderedFooter}</div>
+                      <div className="text-[10px] text-[#64748B]">{samplePreview.renderedFooter}</div>
                     )}
                   </div>
                   {samplePreview.missingVariables.length > 0 && (
-                    <div className="p-2.5 rounded-lg bg-amber-950/40 border border-amber-500/30 text-[11px] text-amber-200">
+                    <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
                       Unresolved on sample lead: {samplePreview.missingVariables.join(", ")}
                     </div>
                   )}
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-[#64748B]">
                     Recipients missing variables: <strong>{evaluation.breakdown.missing_variables}</strong>
                   </div>
                 </>
               ) : (
-                <div className="text-slate-500">Select a template to preview.</div>
+                <div className="text-[#64748B]">Select a template to preview.</div>
               )}
             </div>
           </div>
@@ -781,78 +781,78 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
 
       {/* STEP 4: Campaign Review & Exclusions */}
       {step === 4 && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 text-xs">
-          <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-            <Users className="w-4 h-4 text-amber-400" />
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4 text-xs">
+          <h3 className="text-base font-bold text-[#172033] flex items-center gap-2">
+            <Users className="w-4 h-4 text-amber-700" />
             Step 4 — Campaign Review &amp; Recipient Safety Audit
           </h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono">
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <span className="text-[10px] text-slate-400 block">Total Matching</span>
-              <span className="text-lg font-bold text-slate-100">
+            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+              <span className="text-[10px] text-[#64748B] block">Total Matching</span>
+              <span className="text-lg font-bold text-[#172033]">
                 {evaluation.breakdown.total_matching}
               </span>
             </div>
-            <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-3">
-              <span className="text-[10px] text-emerald-300 block">Eligible Recipients</span>
-              <span className="text-lg font-bold text-emerald-300">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+              <span className="text-[10px] text-emerald-700 block">Eligible Recipients</span>
+              <span className="text-lg font-bold text-emerald-700">
                 {evaluation.breakdown.eligible}
               </span>
             </div>
-            <div className="bg-amber-950/30 border border-amber-500/30 rounded-xl p-3">
-              <span className="text-[10px] text-amber-300 block">Missing Opt-In</span>
-              <span className="text-lg font-bold text-amber-300">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+              <span className="text-[10px] text-amber-800 block">Missing Opt-In</span>
+              <span className="text-lg font-bold text-amber-800">
                 {evaluation.breakdown.missing_opt_in}
               </span>
             </div>
-            <div className="bg-rose-950/30 border border-rose-500/30 rounded-xl p-3">
-              <span className="text-[10px] text-rose-300 block">Suppressed / Opted Out</span>
-              <span className="text-lg font-bold text-rose-300">
+            <div className="bg-red-50 border border-red-200 rounded-xl p-3">
+              <span className="text-[10px] text-red-700 block">Suppressed / Opted Out</span>
+              <span className="text-lg font-bold text-red-700">
                 {evaluation.breakdown.suppressed + evaluation.breakdown.opted_out}
               </span>
             </div>
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <span className="text-[10px] text-slate-400 block">Duplicate Phones</span>
-              <span className="text-lg font-bold text-slate-200">
+            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+              <span className="text-[10px] text-[#64748B] block">Duplicate Phones</span>
+              <span className="text-lg font-bold text-[#172033]">
                 {evaluation.breakdown.duplicate_phone}
               </span>
             </div>
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <span className="text-[10px] text-slate-400 block">Invalid Phones</span>
-              <span className="text-lg font-bold text-slate-200">
+            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+              <span className="text-[10px] text-[#64748B] block">Invalid Phones</span>
+              <span className="text-lg font-bold text-[#172033]">
                 {evaluation.breakdown.invalid_phone}
               </span>
             </div>
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <span className="text-[10px] text-slate-400 block">Missing Variables</span>
-              <span className="text-lg font-bold text-slate-200">
+            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+              <span className="text-[10px] text-[#64748B] block">Missing Variables</span>
+              <span className="text-lg font-bold text-[#172033]">
                 {evaluation.breakdown.missing_variables}
               </span>
             </div>
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <span className="text-[10px] text-slate-400 block">Total Excluded</span>
-              <span className="text-lg font-bold text-rose-300">
+            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+              <span className="text-[10px] text-[#64748B] block">Total Excluded</span>
+              <span className="text-lg font-bold text-red-700">
                 {evaluation.breakdown.excluded_total}
               </span>
             </div>
           </div>
 
           {evaluation.excludedRecipients.length > 0 && (
-            <div className="border border-slate-800 rounded-xl overflow-hidden">
-              <div className="bg-slate-950 px-3 py-2 text-[11px] font-bold text-slate-300">
+            <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
+              <div className="bg-[#F8FAFC] px-3 py-2 text-[11px] font-bold text-slate-700">
                 Excluded Leads Breakdown (Snapshot Preview)
               </div>
-              <div className="max-h-48 overflow-y-auto divide-y divide-slate-800">
+              <div className="max-h-48 overflow-y-auto divide-y divide-slate-100">
                 {evaluation.excludedRecipients.slice(0, 20).map((ex, i) => (
                   <div key={`${ex.crm_lead_id}-${i}`} className="px-3 py-2 flex items-center justify-between gap-3">
                     <div>
-                      <span className="font-semibold text-slate-200">{ex.customer_name}</span>
-                      <span className="ml-2 font-mono text-[10px] text-slate-500">
+                      <span className="font-semibold text-[#172033]">{ex.customer_name}</span>
+                      <span className="ml-2 font-mono text-[10px] text-[#64748B]">
                         {ex.normalized_phone || "No valid phone"}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200">
                       {ex.reason}
                     </span>
                   </div>
@@ -865,18 +865,18 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
 
       {/* STEP 5: Save & Approval Workflow */}
       {step === 5 && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 text-xs">
-          <h3 className="text-base font-bold text-slate-100">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4 text-xs">
+          <h3 className="text-base font-bold text-[#172033]">
             Step 5 — Save, Approval &amp; Schedule (No Sending)
           </h3>
 
-          <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+          <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
             <div>
               <strong>Campaign:</strong> {name || "Untitled"} ({category})
             </div>
             <div>
               <strong>Template:</strong>{" "}
-              <code className="text-amber-300">{selectedTemplate?.template_name || "None"}</code> (
+              <code className="text-amber-800">{selectedTemplate?.template_name || "None"}</code> (
               {selectedTemplate?.meta_approval_status === "approved"
                 ? "Meta Approved"
                 : "Meta Approval: Not verified"}
@@ -889,15 +889,15 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
           </div>
 
           {isAdmin && (
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <label className="block font-semibold text-slate-300">
+            <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
+              <label className="block font-semibold text-slate-700">
                 Optional Schedule Timestamp (Saves schedule record ONLY — execution remains disabled)
               </label>
               <input
                 type="datetime-local"
                 value={scheduleDateTime}
                 onChange={(e) => setScheduleDateTime(e.target.value)}
-                className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100"
+                className="bg-white border border-[#E2E8F0] rounded-lg px-3 py-1.5 text-[#172033]"
               />
             </div>
           )}
@@ -908,7 +908,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
               size="sm"
               disabled={submitting || !name.trim() || !selectedTemplate}
               onClick={() => void handleSaveAction("draft")}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs"
+              className="bg-slate-100 hover:bg-slate-200 text-[#172033] text-xs"
             >
               <Save className="w-3.5 h-3.5 mr-1.5" />
               Save as Draft
@@ -956,7 +956,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
               size="sm"
               disabled
               title="STAGING — CAMPAIGN EXECUTION DISABLED"
-              className="bg-rose-950/50 text-rose-300/60 border border-rose-500/30 text-xs cursor-not-allowed"
+              className="bg-red-50 text-red-700/60 border border-red-200 text-xs cursor-not-allowed"
             >
               <Ban className="w-3.5 h-3.5 mr-1.5" />
               Send Now Disabled (Staging Gate)
@@ -968,7 +968,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
               variant="outline"
               disabled={submitting}
               onClick={() => setConfirmCancelOpen(true)}
-              className="border-slate-700 text-slate-400 hover:text-rose-300 text-xs ml-auto"
+              className="border-[#E2E8F0] text-[#64748B] hover:text-red-700 text-xs ml-auto"
             >
               Cancel Draft
             </Button>
@@ -977,14 +977,14 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
       )}
 
       {/* Footer Navigation */}
-      <div className="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <div className="flex items-center justify-between bg-white border border-[#E2E8F0] rounded-2xl p-4">
         <Button
           type="button"
           size="sm"
           variant="outline"
           disabled={step === 1}
           onClick={() => setStep((s) => Math.max(1, s - 1))}
-          className="border-slate-700 text-slate-300 text-xs"
+          className="border-[#E2E8F0] text-slate-700 text-xs"
         >
           <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Previous
         </Button>
@@ -1001,10 +1001,10 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
       </div>
 
       {confirmCancelOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-sm w-full space-y-3 text-xs">
-            <h4 className="text-sm font-bold text-slate-100">Cancel Campaign Draft?</h4>
-            <p className="text-slate-400">
+        <div className="fixed inset-0 z-50 bg-[#F8FAFC] flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 max-w-sm w-full space-y-3 text-xs">
+            <h4 className="text-sm font-bold text-[#172033]">Cancel Campaign Draft?</h4>
+            <p className="text-[#64748B]">
               {campaignId
                 ? "This marks the draft campaign as cancelled in the audit log."
                 : "Discard unsaved campaign details and return to overview?"}
@@ -1015,7 +1015,7 @@ export const CampaignWorkflowWizardPhase7b: React.FC<CampaignWorkflowWizardPhase
                 size="sm"
                 variant="outline"
                 onClick={() => setConfirmCancelOpen(false)}
-                className="border-slate-700 text-slate-300"
+                className="border-[#E2E8F0] text-slate-700"
               >
                 Keep Editing
               </Button>

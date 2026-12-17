@@ -227,7 +227,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
   };
 
   return (
-    <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3">
+    <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-1.5">
           <button
@@ -236,7 +236,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
             className={`px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors ${
               subTab === "followups"
                 ? "bg-amber-500 text-slate-950 font-semibold"
-                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
             }`}
           >
             <CalendarClock className="w-3.5 h-3.5" />
@@ -248,7 +248,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
             className={`px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors ${
               subTab === "visits"
                 ? "bg-amber-500 text-slate-950 font-semibold"
-                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
             }`}
           >
             <CalendarCheck className="w-3.5 h-3.5" />
@@ -262,7 +262,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
             size="sm"
             variant="outline"
             onClick={() => setShowAddFollowUp((v) => !v)}
-            className="h-7 px-2.5 text-xs border-slate-700 bg-slate-950 text-slate-200 hover:bg-slate-800"
+            className="h-7 px-2.5 text-xs border-[#E2E8F0] bg-[#F8FAFC] text-[#172033] hover:bg-slate-100"
           >
             <Plus className="w-3 h-3 mr-1" />
             Schedule Follow-Up
@@ -273,7 +273,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
             size="sm"
             variant="outline"
             onClick={() => setShowAddVisit((v) => !v)}
-            className="h-7 px-2.5 text-xs border-slate-700 bg-slate-950 text-slate-200 hover:bg-slate-800"
+            className="h-7 px-2.5 text-xs border-[#E2E8F0] bg-[#F8FAFC] text-[#172033] hover:bg-slate-100"
           >
             <Plus className="w-3 h-3 mr-1" />
             Schedule Visit
@@ -282,14 +282,14 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
       </div>
 
       {errorMsg && (
-        <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+        <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
           {errorMsg}
         </div>
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2 text-xs text-slate-400 py-3">
-          <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+        <div className="flex items-center gap-2 text-xs text-[#64748B] py-3">
+          <Loader2 className="w-4 h-4 animate-spin text-amber-700" />
           Loading follow-up & visit history...
         </div>
       ) : subTab === "followups" ? (
@@ -297,14 +297,14 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
           {showAddFollowUp && (
             <form
               onSubmit={handleCreateFollowUp}
-              className="p-3 rounded-lg bg-slate-950/80 border border-slate-800 space-y-2.5"
+              className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <select
                   aria-label="Follow-up Type"
                   value={fuType}
                   onChange={(e) => setFuType(e.target.value as FollowUpType)}
-                  className="h-8 rounded-md border border-slate-800 bg-slate-900 px-2 text-xs text-slate-100"
+                  className="h-8 rounded-md border border-[#E2E8F0] bg-white px-2 text-xs text-[#172033]"
                 >
                   {FOLLOW_UP_TYPE_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -316,7 +316,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                   aria-label="Follow-up Priority"
                   value={fuPriority}
                   onChange={(e) => setFuPriority(e.target.value as FollowUpPriority)}
-                  className="h-8 rounded-md border border-slate-800 bg-slate-900 px-2 text-xs text-slate-100"
+                  className="h-8 rounded-md border border-[#E2E8F0] bg-white px-2 text-xs text-[#172033]"
                 >
                   {FOLLOW_UP_PRIORITY_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -330,13 +330,13 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                   required
                   value={fuDateTime}
                   onChange={(e) => setFuDateTime(e.target.value)}
-                  className="h-8 text-xs bg-slate-900 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-white border-[#E2E8F0] text-[#172033]"
                 />
                 <select
                   aria-label="Follow-up Assignee"
                   value={fuAssignee}
                   onChange={(e) => setFuAssignee(e.target.value)}
-                  className="h-8 rounded-md border border-slate-800 bg-slate-900 px-2 text-xs text-slate-100"
+                  className="h-8 rounded-md border border-[#E2E8F0] bg-white px-2 text-xs text-[#172033]"
                 >
                   <option value="">Default Owner</option>
                   {activeStaff.map((s) => (
@@ -352,14 +352,14 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                 value={fuPurpose}
                 onChange={(e) => setFuPurpose(e.target.value)}
                 placeholder="Purpose (e.g. Share floor plan PDF & confirm budget)"
-                className="h-8 text-xs bg-slate-900 border-slate-800 text-slate-100"
+                className="h-8 text-xs bg-white border-[#E2E8F0] text-[#172033]"
               />
               <Input
                 aria-label="Follow-up Notes"
                 value={fuNotes}
                 onChange={(e) => setFuNotes(e.target.value)}
                 placeholder="Optional reminder notes..."
-                className="h-8 text-xs bg-slate-900 border-slate-800 text-slate-100"
+                className="h-8 text-xs bg-white border-[#E2E8F0] text-[#172033]"
               />
               <div className="flex justify-end gap-2">
                 <Button
@@ -367,7 +367,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                   size="sm"
                   variant="ghost"
                   onClick={() => setShowAddFollowUp(false)}
-                  className="h-7 text-xs text-slate-400"
+                  className="h-7 text-xs text-[#64748B]"
                 >
                   Cancel
                 </Button>
@@ -384,7 +384,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
           )}
 
           {followUps.length === 0 ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#64748B]">
               No structured follow-ups recorded yet. Schedule one above.
             </p>
           ) : (
@@ -395,15 +395,15 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                 return (
                   <div
                     key={fu.id}
-                    className="p-2.5 rounded-lg bg-slate-950/75 border border-slate-800 space-y-1.5"
+                    className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-xs font-semibold text-slate-100">
+                          <span className="text-xs font-semibold text-[#172033]">
                             {fu.purpose}
                           </span>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 uppercase">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 uppercase">
                             {fu.follow_up_type}
                           </span>
                           {priorityMeta && (
@@ -416,25 +416,25 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                           <span
                             className={`text-[10px] px-1.5 py-0.5 rounded border capitalize ${
                               bucket === "overdue"
-                                ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
+                                ? "bg-red-50 text-red-700 border-red-200"
                                 : fu.status === "completed"
-                                  ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                   : fu.status === "rescheduled"
-                                    ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                                    ? "bg-amber-50 text-amber-800 border-amber-200"
                                     : fu.status === "cancelled"
-                                      ? "bg-slate-800 text-slate-400 border-slate-700"
-                                      : "bg-purple-500/15 text-purple-200 border-purple-500/30"
+                                      ? "bg-slate-100 text-[#64748B] border-[#E2E8F0]"
+                                      : "bg-purple-50 text-purple-800 border-purple-200"
                             }`}
                           >
                             {bucket === "overdue" ? "Overdue" : fu.status}
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                        <div className="text-[11px] text-[#64748B] flex items-center gap-1 mt-0.5">
                           <Clock className="w-3 h-3" />
                           {formatDisplayDateTime(fu.scheduled_at)}
                         </div>
                         {fu.notes && (
-                          <div className="text-[11px] text-slate-400 mt-1">{fu.notes}</div>
+                          <div className="text-[11px] text-[#64748B] mt-1">{fu.notes}</div>
                         )}
                       </div>
 
@@ -453,7 +453,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                                 setBusyId(null);
                               }
                             }}
-                            className="p-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300"
+                            className="p-1.5 rounded bg-emerald-50 hover:bg-emerald-50 text-emerald-700"
                           >
                             <Check className="w-3.5 h-3.5" />
                           </button>
@@ -465,7 +465,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                               setReschedFuId(reschedFuId === fu.id ? null : fu.id);
                               setReschedFuDateTime("");
                             }}
-                            className="p-1.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300"
+                            className="p-1.5 rounded bg-amber-50 hover:bg-amber-50 text-amber-800"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
                           </button>
@@ -482,7 +482,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                                 setBusyId(null);
                               }
                             }}
-                            className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                            className="p-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -491,18 +491,18 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                     </div>
 
                     {reschedFuId === fu.id && (
-                      <div className="pt-2 border-t border-slate-800 flex flex-wrap gap-2 items-center">
+                      <div className="pt-2 border-t border-[#E2E8F0] flex flex-wrap gap-2 items-center">
                         <Input
                           type="datetime-local"
                           value={reschedFuDateTime}
                           onChange={(e) => setReschedFuDateTime(e.target.value)}
-                          className="h-9 sm:h-7 text-xs bg-slate-900 border-slate-800 text-slate-100 w-full sm:flex-1 sm:min-w-[170px]"
+                          className="h-9 sm:h-7 text-xs bg-white border-[#E2E8F0] text-[#172033] w-full sm:flex-1 sm:min-w-[170px]"
                         />
                         <Input
                           value={reschedFuNote}
                           onChange={(e) => setReschedFuNote(e.target.value)}
                           placeholder="Reason/note"
-                          className="h-9 sm:h-7 text-xs bg-slate-900 border-slate-800 text-slate-100 w-full sm:flex-1 sm:min-w-[120px]"
+                          className="h-9 sm:h-7 text-xs bg-white border-[#E2E8F0] text-[#172033] w-full sm:flex-1 sm:min-w-[120px]"
                         />
                         <Button
                           type="button"
@@ -526,7 +526,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
           {showAddVisit && (
             <form
               onSubmit={handleCreateVisit}
-              className="p-3 rounded-lg bg-slate-950/80 border border-slate-800 space-y-2.5"
+              className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <select
@@ -538,7 +538,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                     const p = projectsCatalog.find((x) => x.id === id);
                     if (p) setSvProjectName(p.name);
                   }}
-                  className="h-8 rounded-md border border-slate-800 bg-slate-900 px-2 text-xs text-slate-100"
+                  className="h-8 rounded-md border border-[#E2E8F0] bg-white px-2 text-xs text-[#172033]"
                 >
                   <option value="">Select Catalog Project...</option>
                   {projectsCatalog.map((p) => (
@@ -552,7 +552,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                   value={svProjectName}
                   onChange={(e) => setSvProjectName(e.target.value)}
                   placeholder="Project display name"
-                  className="h-8 text-xs bg-slate-900 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-white border-[#E2E8F0] text-[#172033]"
                 />
                 <Input
                   aria-label="Visit Date"
@@ -560,7 +560,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                   required
                   value={svDate}
                   onChange={(e) => setSvDate(e.target.value)}
-                  className="h-8 text-xs bg-slate-900 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-white border-[#E2E8F0] text-[#172033]"
                 />
                 <Input
                   aria-label="Visit Time"
@@ -568,20 +568,20 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                   required
                   value={svTime}
                   onChange={(e) => setSvTime(e.target.value)}
-                  className="h-8 text-xs bg-slate-900 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-white border-[#E2E8F0] text-[#172033]"
                 />
                 <Input
                   aria-label="Meeting Point"
                   value={svMeetingPoint}
                   onChange={(e) => setSvMeetingPoint(e.target.value)}
                   placeholder="Meeting point (e.g. Sales Lounge Gate 1)"
-                  className="h-8 text-xs bg-slate-900 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-white border-[#E2E8F0] text-[#172033]"
                 />
                 <select
                   aria-label="Visit Assigned Staff"
                   value={svAssignee}
                   onChange={(e) => setSvAssignee(e.target.value)}
-                  className="h-8 rounded-md border border-slate-800 bg-slate-900 px-2 text-xs text-slate-100"
+                  className="h-8 rounded-md border border-[#E2E8F0] bg-white px-2 text-xs text-[#172033]"
                 >
                   <option value="">Default Owner</option>
                   {activeStaff.map((s) => (
@@ -596,7 +596,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                 value={svNotes}
                 onChange={(e) => setSvNotes(e.target.value)}
                 placeholder="Visit prep notes..."
-                className="h-8 text-xs bg-slate-900 border-slate-800 text-slate-100"
+                className="h-8 text-xs bg-white border-[#E2E8F0] text-[#172033]"
               />
               <div className="flex justify-end gap-2">
                 <Button
@@ -604,7 +604,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                   size="sm"
                   variant="ghost"
                   onClick={() => setShowAddVisit(false)}
-                  className="h-7 text-xs text-slate-400"
+                  className="h-7 text-xs text-[#64748B]"
                 >
                   Cancel
                 </Button>
@@ -623,9 +623,9 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
           {completingVisit && (
             <form
               onSubmit={handleCompleteVisit}
-              className="p-3 rounded-lg bg-slate-950/90 border border-emerald-500/30 space-y-2.5"
+              className="p-3 rounded-lg bg-[#F8FAFC] border border-emerald-200 space-y-2.5"
             >
-              <div className="text-xs font-semibold text-emerald-300">
+              <div className="text-xs font-semibold text-emerald-700">
                 Complete Site Visit: {completingVisit.project_name || "Property"}
               </div>
               <Textarea
@@ -634,14 +634,14 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                 value={svFeedback}
                 onChange={(e) => setSvFeedback(e.target.value)}
                 placeholder="Customer feedback from site visit..."
-                className="bg-slate-900 border-slate-800 text-xs text-slate-100"
+                className="bg-white border-[#E2E8F0] text-xs text-[#172033]"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <select
                   aria-label="Interest Level After Visit"
                   value={svInterestAfter}
                   onChange={(e) => setSvInterestAfter(e.target.value as InterestLevelAfterVisit)}
-                  className="h-8 rounded-md border border-slate-800 bg-slate-900 px-2 text-xs text-slate-100"
+                  className="h-8 rounded-md border border-[#E2E8F0] bg-white px-2 text-xs text-[#172033]"
                 >
                   {INTEREST_AFTER_VISIT_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -653,18 +653,18 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                   value={svNextAction}
                   onChange={(e) => setSvNextAction(e.target.value)}
                   placeholder="Next action (e.g. Send cost sheet)"
-                  className="h-8 text-xs bg-slate-900 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-white border-[#E2E8F0] text-[#172033]"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">
+                <label className="text-[11px] text-[#64748B] block mb-1">
                   Optional Next Follow-Up Date/Time (creates follow-up reminder automatically)
                 </label>
                 <Input
                   type="datetime-local"
                   value={svNextFollowUp}
                   onChange={(e) => setSvNextFollowUp(e.target.value)}
-                  className="h-8 text-xs bg-slate-900 border-slate-800 text-slate-100"
+                  className="h-8 text-xs bg-white border-[#E2E8F0] text-[#172033]"
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -673,7 +673,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                   size="sm"
                   variant="ghost"
                   onClick={() => setCompletingVisit(null)}
-                  className="h-7 text-xs text-slate-400"
+                  className="h-7 text-xs text-[#64748B]"
                 >
                   Cancel
                 </Button>
@@ -690,7 +690,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
           )}
 
           {siteVisits.length === 0 ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#64748B]">
               No site visits scheduled yet for this lead.
             </p>
           ) : (
@@ -701,38 +701,38 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                 return (
                   <div
                     key={sv.id}
-                    className="p-2.5 rounded-lg bg-slate-950/75 border border-slate-800 space-y-1.5"
+                    className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-xs font-semibold text-slate-100">
+                          <span className="text-xs font-semibold text-[#172033]">
                             {sv.project_name || "Site Visit"}
                           </span>
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded border ${statusMeta?.badgeClass ?? "bg-slate-800 text-slate-300"}`}
+                            className={`text-[10px] px-1.5 py-0.5 rounded border ${statusMeta?.badgeClass ?? "bg-slate-100 text-slate-700"}`}
                           >
                             {statusMeta?.label ?? sv.status}
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
+                        <div className="text-[11px] text-[#64748B] mt-0.5 flex flex-wrap items-center gap-2">
                           <span>
                             {sv.visit_date} at {sv.visit_time.slice(0, 5)}
                           </span>
                           {sv.meeting_point && (
                             <span className="flex items-center gap-0.5">
-                              <MapPin className="w-3 h-3 text-amber-400" />
+                              <MapPin className="w-3 h-3 text-amber-700" />
                               {sv.meeting_point}
                             </span>
                           )}
                         </div>
                         {sv.customer_feedback && (
-                          <div className="text-[11px] text-emerald-300/90 mt-1">
+                          <div className="text-[11px] text-emerald-700/90 mt-1">
                             Feedback: {sv.customer_feedback}
                           </div>
                         )}
                         {sv.next_action && (
-                          <div className="text-[11px] text-slate-300 mt-0.5">
+                          <div className="text-[11px] text-slate-700 mt-0.5">
                             Next: {sv.next_action}
                           </div>
                         )}
@@ -755,7 +755,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                                   setBusyId(null);
                                 }
                               }}
-                              className="h-6 px-2 text-[10px] border-emerald-500/40 text-emerald-300 bg-emerald-500/10"
+                              className="h-6 px-2 text-[10px] border-emerald-200 text-emerald-700 bg-emerald-50"
                             >
                               Confirm
                             </Button>
@@ -769,7 +769,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                               setSvFeedback(sv.customer_feedback ?? "");
                               setSvNextAction(sv.next_action ?? "");
                             }}
-                            className="p-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300"
+                            className="p-1.5 rounded bg-emerald-50 hover:bg-emerald-50 text-emerald-700"
                           >
                             <Check className="w-3.5 h-3.5" />
                           </button>
@@ -786,7 +786,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                                 setBusyId(null);
                               }
                             }}
-                            className="p-1.5 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300"
+                            className="p-1.5 rounded bg-red-50 hover:bg-red-50 text-red-700"
                           >
                             <UserX className="w-3.5 h-3.5" />
                           </button>
@@ -799,7 +799,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                               setReschedVisitDate(sv.visit_date);
                               setReschedVisitTime(sv.visit_time.slice(0, 5));
                             }}
-                            className="p-1.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300"
+                            className="p-1.5 rounded bg-amber-50 hover:bg-amber-50 text-amber-800"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
                           </button>
@@ -816,7 +816,7 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                                 setBusyId(null);
                               }
                             }}
-                            className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                            className="p-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -825,18 +825,18 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                     </div>
 
                     {reschedVisitId === sv.id && (
-                      <div className="pt-2 border-t border-slate-800 flex flex-wrap gap-2 items-center">
+                      <div className="pt-2 border-t border-[#E2E8F0] flex flex-wrap gap-2 items-center">
                         <Input
                           type="date"
                           value={reschedVisitDate}
                           onChange={(e) => setReschedVisitDate(e.target.value)}
-                          className="h-7 text-xs bg-slate-900 border-slate-800 text-slate-100 w-36"
+                          className="h-7 text-xs bg-white border-[#E2E8F0] text-[#172033] w-36"
                         />
                         <Input
                           type="time"
                           value={reschedVisitTime}
                           onChange={(e) => setReschedVisitTime(e.target.value)}
-                          className="h-7 text-xs bg-slate-900 border-slate-800 text-slate-100 w-28"
+                          className="h-7 text-xs bg-white border-[#E2E8F0] text-[#172033] w-28"
                         />
                         <Button
                           type="button"

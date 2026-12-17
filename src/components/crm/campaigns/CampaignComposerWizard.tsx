@@ -481,15 +481,15 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
   return (
     <div className="space-y-6">
       {/* Wizard Header Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
               Stage 3 Composer
             </span>
-            <span className="text-xs text-slate-400">Step {currentStep} of {STEPS.length}</span>
+            <span className="text-xs text-[#64748B]">Step {currentStep} of {STEPS.length}</span>
           </div>
-          <h2 className="text-lg font-bold text-slate-100">
+          <h2 className="text-lg font-bold text-[#172033]">
             {initialDraft ? 'Edit Campaign Draft' : 'Create WhatsApp Campaign Draft'}
           </h2>
         </div>
@@ -499,7 +499,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
             variant="outline"
             size="sm"
             onClick={onCancel}
-            className="border-slate-700 text-slate-300 hover:bg-slate-800 text-xs"
+            className="border-[#E2E8F0] text-slate-700 hover:bg-slate-100 text-xs"
           >
             Cancel
           </Button>
@@ -516,7 +516,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
       </div>
 
       {/* Progress Step Indicator */}
-      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 overflow-x-auto">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 overflow-x-auto">
         <div className="flex items-center justify-between min-w-[620px] gap-2">
           {STEPS.map((s) => {
             const isDone = currentStep > s.id;
@@ -527,10 +527,10 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                 onClick={() => setCurrentStep(s.id)}
                 className={`flex-1 flex items-center gap-2.5 p-2 rounded-xl cursor-pointer transition-all ${
                   isCurrent
-                    ? 'bg-amber-500/15 border border-amber-500/40 text-amber-300'
+                    ? 'bg-amber-50 border border-amber-200 text-amber-800'
                     : isDone
-                    ? 'text-emerald-400 hover:bg-slate-800/40'
-                    : 'text-slate-500 hover:bg-slate-800/20'
+                    ? 'text-emerald-700 hover:bg-slate-100'
+                    : 'text-[#64748B] hover:bg-slate-100'
                 }`}
               >
                 <div
@@ -538,15 +538,15 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                     isCurrent
                       ? 'bg-amber-500 text-slate-950'
                       : isDone
-                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                      : 'bg-slate-800 text-slate-400'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-slate-100 text-[#64748B]'
                   }`}
                 >
                   {isDone ? <Check className="w-3.5 h-3.5" /> : s.id}
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-bold truncate leading-tight">{s.title}</div>
-                  <div className="text-[10px] text-slate-400 truncate">{s.desc}</div>
+                  <div className="text-[10px] text-[#64748B] truncate">{s.desc}</div>
                 </div>
               </div>
             );
@@ -558,31 +558,31 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
       <div className="min-h-[420px]">
         {/* STEP 1: Campaign Details */}
         {currentStep === 1 && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-            <div className="border-b border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-slate-100">Step 1: Campaign Name & Strategic Objective</h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-6">
+            <div className="border-b border-[#E2E8F0] pb-3">
+              <h3 className="text-base font-bold text-[#172033]">Step 1: Campaign Name & Strategic Objective</h3>
+              <p className="text-xs text-[#64748B] mt-0.5">
                 Define the promotional initiative title and internal classification for reporting.
               </p>
             </div>
 
             <div className="space-y-4 max-w-2xl">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Campaign Title <span className="text-red-400">*</span>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Campaign Title <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="text"
                   placeholder="e.g. The Cascades Neopolis — Q4 Investor Showcase"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-xs text-[#172033] placeholder-slate-500 focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">
-                  Campaign Objective <span className="text-red-400">*</span>
+                <label className="block text-xs font-semibold text-slate-700 mb-2">
+                  Campaign Objective <span className="text-red-600">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {OBJECTIVES.map((obj) => (
@@ -591,12 +591,12 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                       onClick={() => setObjective(obj.id)}
                       className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                         objective === obj.id
-                          ? 'bg-amber-500/10 border-amber-500 text-slate-100 ring-1 ring-amber-500/30'
-                          : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                          ? 'bg-amber-50 border-amber-500 text-[#172033] ring-1 ring-amber-500/30'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:border-[#E2E8F0]'
                       }`}
                     >
-                      <div className="text-xs font-bold text-slate-200">{obj.label}</div>
-                      <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">{obj.desc}</div>
+                      <div className="text-xs font-bold text-[#172033]">{obj.label}</div>
+                      <div className="text-[11px] text-[#64748B] mt-0.5 leading-snug">{obj.desc}</div>
                     </div>
                   ))}
                 </div>
@@ -607,16 +607,16 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
 
         {/* STEP 2: Template Selection */}
         {currentStep === 2 && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-            <div className="border-b border-slate-800 pb-3 flex items-center justify-between">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-6">
+            <div className="border-b border-[#E2E8F0] pb-3 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-100">Step 2: Select Meta WhatsApp Template</h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <h3 className="text-base font-bold text-[#172033]">Step 2: Select Meta WhatsApp Template</h3>
+                <p className="text-xs text-[#64748B] mt-0.5">
                   Only templates approved by Meta for marketing or utility can be attached to campaigns.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <div className="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+                <div className="text-xs font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                   {approvedTemplates.length} Approved Available
                 </div>
                 {onOpenTemplates && (
@@ -624,7 +624,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                     variant="outline"
                     size="sm"
                     onClick={onOpenTemplates}
-                    className="border-slate-700 text-slate-200 hover:bg-slate-800 text-xs h-7 px-2.5"
+                    className="border-[#E2E8F0] text-[#172033] hover:bg-slate-100 text-xs h-7 px-2.5"
                   >
                     + Create / Submit Template
                   </Button>
@@ -648,23 +648,23 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                     }}
                     className={`p-4 rounded-xl border cursor-pointer transition-all ${
                       isSelected
-                        ? 'bg-slate-950 border-amber-500 ring-1 ring-amber-500/40 shadow-lg shadow-amber-950/20'
-                        : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 hover:bg-slate-950/80'
+                        ? 'bg-[#F8FAFC] border-amber-500 ring-1 ring-amber-500/40 shadow-lg shadow-amber-950/20'
+                        : 'bg-[#F8FAFC] border-[#E2E8F0] hover:border-[#E2E8F0] hover:bg-[#F8FAFC]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="font-mono text-xs font-bold text-slate-100">{tmpl.name}</span>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                      <span className="font-mono text-xs font-bold text-[#172033]">{tmpl.name}</span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                         Approved
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-300 line-clamp-2 mb-3">
+                    <p className="text-xs text-slate-700 line-clamp-2 mb-3">
                       {defaultTrans.components.find((c) => c.type === 'BODY')?.text}
                     </p>
 
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800/80">
-                      <span className="text-purple-300 font-medium">{tmpl.category}</span>
+                    <div className="flex items-center justify-between text-[11px] text-[#64748B] pt-2 border-t border-[#E2E8F0]">
+                      <span className="text-purple-700 font-medium">{tmpl.category}</span>
                       <span>{tmpl.translations.length} Language{tmpl.translations.length > 1 ? 's' : ''}</span>
                     </div>
                   </div>
@@ -676,11 +676,11 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
 
         {/* STEP 3: Language Selection */}
         {currentStep === 3 && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-            <div className="border-b border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-slate-100">Step 3: Select Template Language</h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Choose from approved Meta language translations configured for template <span className="font-mono text-amber-400">{selectedTemplate.name}</span>.
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-6">
+            <div className="border-b border-[#E2E8F0] pb-3">
+              <h3 className="text-base font-bold text-[#172033]">Step 3: Select Template Language</h3>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                Choose from approved Meta language translations configured for template <span className="font-mono text-amber-700">{selectedTemplate.name}</span>.
               </p>
             </div>
 
@@ -693,15 +693,15 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                     onClick={() => setLanguageCode(trans.code)}
                     className={`p-4 rounded-xl border cursor-pointer transition-all ${
                       isSelected
-                        ? 'bg-amber-500/10 border-amber-500 ring-1 ring-amber-500/30'
-                        : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                        ? 'bg-amber-50 border-amber-500 ring-1 ring-amber-500/30'
+                        : 'bg-[#F8FAFC] border-[#E2E8F0] hover:border-[#E2E8F0]'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-mono text-xs font-bold text-slate-200">{trans.code}</span>
-                      <span className="text-[10px] font-medium text-emerald-400">{trans.status}</span>
+                      <span className="font-mono text-xs font-bold text-[#172033]">{trans.code}</span>
+                      <span className="text-[10px] font-medium text-emerald-700">{trans.status}</span>
                     </div>
-                    <div className="text-xs font-bold text-slate-100">{trans.languageName}</div>
+                    <div className="text-xs font-bold text-[#172033]">{trans.languageName}</div>
                   </div>
                 );
               })}
@@ -749,18 +749,18 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
           const headerImageInfo = resolveHeaderImageInfo(headerComp, headerMediaUrl || undefined);
 
           return (
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
                 <div>
-                  <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                    <Eye className="w-4 h-4 text-emerald-400" />
+                  <h3 className="text-base font-bold text-[#172033] flex items-center gap-2">
+                    <Eye className="w-4 h-4 text-emerald-700" />
                     Live Recipient Personalization Simulator
                   </h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-[#64748B] mt-0.5">
                     Inspect how each verified recipient will view this WhatsApp message with personalized data.
                   </p>
-                  <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-mono bg-slate-950 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-lg">
-                    <Info className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
+                  <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-mono bg-[#F8FAFC] text-sky-700 border border-sky-200 px-2.5 py-1 rounded-lg">
+                    <Info className="w-3.5 h-3.5 text-sky-700 flex-shrink-0" />
                     <span>
                       {isSampleFallbackRecipient
                         ? `Preview data source: Neutral Sample Preview (${previewSelection.sampleReason || 'sample data only'}).`
@@ -771,7 +771,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
 
                 {previewMatchingRecipients.length > 0 && (
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="text-slate-400">
+                    <span className="text-[#64748B]">
                       Recipient {safeRecipientIndex + 1} of {previewMatchingRecipients.length}:
                     </span>
                     <Button
@@ -779,7 +779,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                       variant="outline"
                       disabled={safeRecipientIndex === 0}
                       onClick={() => setSimulatedRecipientIndex((p) => Math.max(0, p - 1))}
-                      className="h-7 px-2 border-slate-700 text-slate-300"
+                      className="h-7 px-2 border-[#E2E8F0] text-slate-700"
                     >
                       Previous
                     </Button>
@@ -788,7 +788,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                       variant="outline"
                       disabled={safeRecipientIndex >= previewMatchingRecipients.length - 1}
                       onClick={() => setSimulatedRecipientIndex((p) => p + 1)}
-                      className="h-7 px-2 border-slate-700 text-slate-300"
+                      className="h-7 px-2 border-[#E2E8F0] text-slate-700"
                     >
                       Next
                     </Button>
@@ -801,14 +801,14 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                 <div
                   className={`rounded-xl p-3.5 text-xs flex items-start gap-2.5 border ${
                     consistency.isExplicitStaticOverride
-                      ? 'bg-sky-500/10 border-sky-500/30 text-sky-200'
-                      : 'bg-amber-500/10 border-amber-500/40 text-amber-200'
+                      ? 'bg-sky-50 border-sky-200 text-sky-800'
+                      : 'bg-amber-50 border-amber-200 text-amber-900'
                   }`}
                 >
                   {consistency.isExplicitStaticOverride ? (
-                    <Info className="w-4 h-4 text-sky-400 flex-shrink-0 mt-0.5" />
+                    <Info className="w-4 h-4 text-sky-700 flex-shrink-0 mt-0.5" />
                   ) : (
-                    <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
                   )}
                   <div className="space-y-1 flex-1">
                     <div className="font-bold">
@@ -820,11 +820,11 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                     <div className="flex flex-wrap gap-3 text-[11px] font-mono pt-0.5">
                       <span>
                         Recipient Project:{' '}
-                        <strong className="text-slate-100">{consistency.recipientProject}</strong>
+                        <strong className="text-[#172033]">{consistency.recipientProject}</strong>
                       </span>
                       <span>
                         Template / Message Content:{' '}
-                        <strong className="text-slate-100">{consistency.effectiveMessageProject}</strong>
+                        <strong className="text-[#172033]">{consistency.effectiveMessageProject}</strong>
                       </span>
                     </div>
                   </div>
@@ -834,15 +834,15 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Left Recipient Card & Variable Inspection (7 cols) */}
                 <div className="lg:col-span-7 space-y-4">
-                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                  <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 space-y-3">
                     <div className="flex items-center justify-between flex-wrap gap-2">
-                      <span className="text-xs font-bold text-slate-200">Active Simulated Recipient</span>
+                      <span className="text-xs font-bold text-[#172033]">Active Simulated Recipient</span>
                       {isSampleFallbackRecipient ? (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                           Sample Preview (Not Real Contact)
                         </span>
                       ) : (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                           Verified Opt-In
                         </span>
                       )}
@@ -850,35 +850,35 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
 
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div>
-                        <span className="text-slate-500 block text-[11px]">Name:</span>
-                        <span className="font-semibold text-slate-200">{activeRecipient.name || '—'}</span>
+                        <span className="text-[#64748B] block text-[11px]">Name:</span>
+                        <span className="font-semibold text-[#172033]">{activeRecipient.name || '—'}</span>
                       </div>
                       <div>
-                        <span className="text-slate-500 block text-[11px]">Phone:</span>
-                        <span className="font-mono text-slate-200">
+                        <span className="text-[#64748B] block text-[11px]">Phone:</span>
+                        <span className="font-mono text-[#172033]">
                           {activeRecipient.formattedPhone || activeRecipient.rawPhone || '—'}
                         </span>
                       </div>
                       <div>
-                        <span className="text-slate-500 block text-[11px]">Location:</span>
-                        <span className="text-slate-200">{activeRecipient.location || '—'}</span>
+                        <span className="text-[#64748B] block text-[11px]">Location:</span>
+                        <span className="text-[#172033]">{activeRecipient.location || '—'}</span>
                       </div>
                       <div>
-                        <span className="text-slate-500 block text-[11px]">Project:</span>
-                        <span className="text-slate-200">{activeRecipient.propertyInterest || '—'}</span>
+                        <span className="text-[#64748B] block text-[11px]">Project:</span>
+                        <span className="text-[#172033]">{activeRecipient.propertyInterest || '—'}</span>
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <div className="pt-2 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
                       <span>
                         Selected Template:{' '}
-                        <code className="text-amber-300 font-mono">{selectedTemplate?.name}</code> (
+                        <code className="text-amber-800 font-mono">{selectedTemplate?.name}</code> (
                         {activeTranslation.code})
                       </span>
                       <button
                         type="button"
                         onClick={() => setCurrentStep(2)}
-                        className="text-amber-400 hover:text-amber-300 underline"
+                        className="text-amber-700 hover:text-amber-800 underline"
                       >
                         Change Template
                       </button>
@@ -887,17 +887,17 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
 
                   {/* Image Header Status & Preview Media Override (only if template has IMAGE header) */}
                   {headerComp?.format === 'IMAGE' && (
-                    <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                    <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                          <ImageIcon className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="text-xs font-bold text-[#172033] flex items-center gap-1.5">
+                          <ImageIcon className="w-3.5 h-3.5 text-emerald-700" />
                           Header Image Source
                         </span>
                         <span
                           className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
                             headerImageInfo.status === 'url_available'
-                              ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                              : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
                           }`}
                         >
                           {headerImageInfo.status === 'url_available'
@@ -909,24 +909,24 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                       </div>
 
                       {headerImageInfo.imageUrl ? (
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-[#64748B] bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E8F0]">
                           <span className="truncate font-mono">{headerImageInfo.imageUrl}</span>
                           {headerMediaUrl && (
                             <button
                               type="button"
                               onClick={() => setHeaderMediaUrl('')}
-                              className="text-slate-400 hover:text-red-400 flex items-center gap-1 flex-shrink-0"
+                              className="text-[#64748B] hover:text-red-600 flex items-center gap-1 flex-shrink-0"
                             >
                               <X className="w-3 h-3" /> Reset
                             </button>
                           )}
                         </div>
                       ) : (
-                        <div className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 space-y-2">
+                        <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 space-y-2">
                           <p>{headerImageInfo.reason}</p>
                           <div className="flex items-center gap-2">
-                            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-amber-500 cursor-pointer text-[11px]">
-                              <Upload className="w-3 h-3 text-amber-400" />
+                            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-[#E2E8F0] text-[#172033] hover:border-amber-500 cursor-pointer text-[11px]">
+                              <Upload className="w-3 h-3 text-amber-700" />
                               Attach Local Preview Image
                               <input
                                 type="file"
@@ -947,19 +947,19 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                   )}
 
                   {/* Interpolated Values Table */}
-                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                  <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <h5 className="text-xs font-bold text-slate-200">Interpolated Values Table</h5>
+                      <h5 className="text-xs font-bold text-[#172033]">Interpolated Values Table</h5>
                       {activePlaceholders.length > 0 && (
-                        <span className="text-[10px] font-mono text-slate-400">
+                        <span className="text-[10px] font-mono text-[#64748B]">
                           {resolvedRows.length} variable{resolvedRows.length > 1 ? 's' : ''}
                         </span>
                       )}
                     </div>
 
                     {hasUnmappedOrMissing && (
-                      <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 text-[11px] text-amber-300 flex items-start gap-2">
-                        <AlertTriangle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
+                      <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-[11px] text-amber-800 flex items-start gap-2">
+                        <AlertTriangle className="w-3.5 h-3.5 text-amber-700 flex-shrink-0 mt-0.5" />
                         <span>
                           One or more template variables are unmapped or missing resolved values. Update mappings in Step 4 before dispatch.
                         </span>
@@ -967,36 +967,36 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                     )}
 
                     {resolvedRows.length === 0 ? (
-                      <div className="text-xs text-slate-400 bg-slate-900/60 border border-slate-800/80 rounded-lg p-3">
+                      <div className="text-xs text-[#64748B] bg-white border border-[#E2E8F0] rounded-lg p-3">
                         No personalization variables in this template.
                       </div>
                     ) : (
-                      <div className="overflow-x-auto border border-slate-800/80 rounded-lg">
+                      <div className="overflow-x-auto border border-[#E2E8F0] rounded-lg">
                         <table className="w-full text-left text-xs">
-                          <thead className="bg-slate-900/90 text-[10px] font-mono uppercase text-slate-400 border-b border-slate-800">
+                          <thead className="bg-white text-[10px] font-mono uppercase text-[#64748B] border-b border-[#E2E8F0]">
                             <tr>
                               <th className="py-2 px-3">Variable</th>
                               <th className="py-2 px-3">Source Field</th>
                               <th className="py-2 px-3">Resolved Value</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-800/60">
+                          <tbody className="divide-y divide-slate-100">
                             {resolvedRows.map((row) => (
                               <tr
                                 key={`${row.componentType}_${row.placeholder}`}
-                                className={!row.isMapped || row.isMissingValue ? 'bg-amber-950/20' : ''}
+                                className={!row.isMapped || row.isMissingValue ? 'bg-amber-50' : ''}
                               >
-                                <td className="py-2 px-3 font-mono text-amber-400 whitespace-nowrap">
+                                <td className="py-2 px-3 font-mono text-amber-700 whitespace-nowrap">
                                   {row.placeholder}
-                                  <span className="ml-1.5 text-[10px] text-slate-500">
+                                  <span className="ml-1.5 text-[10px] text-[#64748B]">
                                     ({row.componentType})
                                   </span>
                                 </td>
-                                <td className="py-2 px-3 text-slate-300">
+                                <td className="py-2 px-3 text-slate-700">
                                   {row.isMapped ? (
                                     <span>{row.sourceLabel}</span>
                                   ) : (
-                                    <span className="inline-flex items-center gap-1 text-amber-400 font-semibold">
+                                    <span className="inline-flex items-center gap-1 text-amber-700 font-semibold">
                                       <AlertTriangle className="w-3 h-3" />
                                       Unmapped
                                     </span>
@@ -1004,15 +1004,15 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                                 </td>
                                 <td className="py-2 px-3 font-medium">
                                   {row.isMissingValue ? (
-                                    <span className="text-red-400 flex items-center gap-1">
+                                    <span className="text-red-600 flex items-center gap-1">
                                       <AlertTriangle className="w-3 h-3 flex-shrink-0" />
                                       {row.resolvedValue}
                                     </span>
                                   ) : (
-                                    <span className="text-slate-100">
+                                    <span className="text-[#172033]">
                                       {row.resolvedValue}
                                       {row.usedFallback && (
-                                        <span className="ml-1.5 text-[10px] text-slate-400 font-normal">
+                                        <span className="ml-1.5 text-[10px] text-[#64748B] font-normal">
                                           (fallback)
                                         </span>
                                       )}
@@ -1048,18 +1048,18 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
 
         {/* STEP 7: Summary & Validation */}
         {currentStep === 7 && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-            <div className="border-b border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-slate-100">Step 7: Pre-Flight Summary & Validation</h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-6">
+            <div className="border-b border-[#E2E8F0] pb-3">
+              <h3 className="text-base font-bold text-[#172033]">Step 7: Pre-Flight Summary & Validation</h3>
+              <p className="text-xs text-[#64748B] mt-0.5">
                 Review all configuration parameters and audience eligibility diagnostics before saving draft. No messages will be dispatched.
               </p>
             </div>
 
             {/* Validation Alerts */}
             {!validation.isValid ? (
-              <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-xs text-red-300 space-y-1.5">
-                <div className="font-bold flex items-center gap-1.5 text-red-400">
+              <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-xs text-red-700 space-y-1.5">
+                <div className="font-bold flex items-center gap-1.5 text-red-600">
                   <AlertTriangle className="w-4 h-4" />
                   Configuration Validation Failed
                 </div>
@@ -1070,15 +1070,15 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                 </ul>
               </div>
             ) : (
-              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-xs text-emerald-300 flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-700 flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-700 flex-shrink-0" />
                 <span>All template variables, language translations, and configuration checks passed validation!</span>
               </div>
             )}
 
             {validation.warnings.length > 0 && (
-              <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-xs text-amber-300 space-y-1">
-                <div className="font-bold flex items-center gap-1.5 text-amber-400">
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800 space-y-1">
+                <div className="font-bold flex items-center gap-1.5 text-amber-700">
                   <Info className="w-4 h-4" />
                   Safety & Compliance Warnings
                 </div>
@@ -1092,37 +1092,37 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
 
             {/* Key Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                <span className="text-[11px] text-slate-400 block">Campaign Title</span>
-                <span className="text-xs font-bold text-slate-100 mt-0.5 block truncate">{name || '—'}</span>
+              <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
+                <span className="text-[11px] text-[#64748B] block">Campaign Title</span>
+                <span className="text-xs font-bold text-[#172033] mt-0.5 block truncate">{name || '—'}</span>
               </div>
-              <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                <span className="text-[11px] text-slate-400 block">Template Name</span>
-                <span className="text-xs font-bold font-mono text-slate-100 mt-0.5 block truncate">
+              <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
+                <span className="text-[11px] text-[#64748B] block">Template Name</span>
+                <span className="text-xs font-bold font-mono text-[#172033] mt-0.5 block truncate">
                   {selectedTemplate?.name || '—'}
                 </span>
               </div>
-              <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                <span className="text-[11px] text-slate-400 block">Language</span>
-                <span className="text-xs font-bold font-mono text-slate-100 mt-0.5 block">
+              <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
+                <span className="text-[11px] text-[#64748B] block">Language</span>
+                <span className="text-xs font-bold font-mono text-[#172033] mt-0.5 block">
                   {languageCode}
                 </span>
               </div>
               <div
-                className={`bg-slate-950 p-4 rounded-xl border ${
-                  audienceStats.eligibleAudience > 0 ? 'border-emerald-500/30' : 'border-amber-500/40'
+                className={`bg-[#F8FAFC] p-4 rounded-xl border ${
+                  audienceStats.eligibleAudience > 0 ? 'border-emerald-200' : 'border-amber-200'
                 }`}
               >
                 <span
                   className={`text-[11px] font-bold block ${
-                    audienceStats.eligibleAudience > 0 ? 'text-emerald-400' : 'text-amber-400'
+                    audienceStats.eligibleAudience > 0 ? 'text-emerald-700' : 'text-amber-700'
                   }`}
                 >
                   Final Sendable Audience
                 </span>
                 <span
                   className={`text-base font-extrabold mt-0.5 block ${
-                    audienceStats.eligibleAudience > 0 ? 'text-emerald-300' : 'text-amber-300'
+                    audienceStats.eligibleAudience > 0 ? 'text-emerald-700' : 'text-amber-800'
                   }`}
                 >
                   {audienceStats.eligibleAudience.toLocaleString()} verified contacts
@@ -1131,77 +1131,77 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
             </div>
 
             {/* Read-Only Audience Eligibility Diagnostics Breakdown */}
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2.5">
                 <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-sky-400" />
-                  <h4 className="text-xs font-bold text-slate-100">
+                  <Users className="w-4 h-4 text-sky-700" />
+                  <h4 className="text-xs font-bold text-[#172033]">
                     Audience Eligibility Breakdown (Read-Only Diagnostics)
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setCurrentStep(5)}
-                  className="text-[11px] text-amber-400 hover:text-amber-300 underline text-left sm:text-right"
+                  className="text-[11px] text-amber-700 hover:text-amber-800 underline text-left sm:text-right"
                 >
                   Review Filters in Step 5 →
                 </button>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5">
-                  <span className="text-[10px] text-slate-400 block">Total matching contacts</span>
-                  <span className="text-sm font-bold text-slate-100 font-mono">
+                <div className="bg-white border border-[#E2E8F0] rounded-lg p-2.5">
+                  <span className="text-[10px] text-[#64748B] block">Total matching contacts</span>
+                  <span className="text-sm font-bold text-[#172033] font-mono">
                     {audienceStats.totalContacts.toLocaleString()}
                   </span>
                 </div>
-                <div className="bg-slate-900/70 border border-emerald-500/20 rounded-lg p-2.5">
-                  <span className="text-[10px] text-emerald-400 block">Verified opt-in</span>
-                  <span className="text-sm font-bold text-emerald-300 font-mono">
+                <div className="bg-white border border-emerald-200 rounded-lg p-2.5">
+                  <span className="text-[10px] text-emerald-700 block">Verified opt-in</span>
+                  <span className="text-sm font-bold text-emerald-700 font-mono">
                     {audienceStats.verifiedOptInContacts.toLocaleString()}
                   </span>
                 </div>
-                <div className="bg-slate-900/70 border border-amber-500/20 rounded-lg p-2.5">
-                  <span className="text-[10px] text-amber-400 block">Unverified consent</span>
-                  <span className="text-sm font-bold text-amber-300 font-mono">
+                <div className="bg-white border border-amber-200 rounded-lg p-2.5">
+                  <span className="text-[10px] text-amber-700 block">Unverified consent</span>
+                  <span className="text-sm font-bold text-amber-800 font-mono">
                     {audienceStats.unverifiedContacts.toLocaleString()}
                   </span>
                 </div>
-                <div className="bg-slate-900/70 border border-red-500/20 rounded-lg p-2.5">
-                  <span className="text-[10px] text-red-400 block">Suppressed</span>
-                  <span className="text-sm font-bold text-red-300 font-mono">
+                <div className="bg-white border border-red-200 rounded-lg p-2.5">
+                  <span className="text-[10px] text-red-600 block">Suppressed</span>
+                  <span className="text-sm font-bold text-red-700 font-mono">
                     {audienceStats.suppressedContacts.toLocaleString()}
                   </span>
                 </div>
-                <div className="bg-slate-900/70 border border-orange-500/20 rounded-lg p-2.5">
+                <div className="bg-white border border-orange-500/20 rounded-lg p-2.5">
                   <span className="text-[10px] text-orange-400 block">Invalid phone</span>
                   <span className="text-sm font-bold text-orange-300 font-mono">
                     {(audienceStats.invalidPhoneContacts || 0).toLocaleString()}
                   </span>
                 </div>
-                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5">
-                  <span className="text-[10px] text-slate-400 block">Duplicate contacts</span>
-                  <span className="text-sm font-bold text-slate-300 font-mono">
+                <div className="bg-white border border-[#E2E8F0] rounded-lg p-2.5">
+                  <span className="text-[10px] text-[#64748B] block">Duplicate contacts</span>
+                  <span className="text-sm font-bold text-slate-700 font-mono">
                     {audienceStats.duplicateContacts.toLocaleString()}
                   </span>
                 </div>
-                <div className="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5">
-                  <span className="text-[10px] text-slate-400 block">Filter excluded</span>
-                  <span className="text-sm font-bold text-slate-300 font-mono">
+                <div className="bg-white border border-[#E2E8F0] rounded-lg p-2.5">
+                  <span className="text-[10px] text-[#64748B] block">Filter excluded</span>
+                  <span className="text-sm font-bold text-slate-700 font-mono">
                     {(audienceStats.filterExcludedContacts || 0).toLocaleString()}
                   </span>
                 </div>
-                <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-lg p-2.5">
-                  <span className="text-[10px] text-emerald-300 font-semibold block">Final eligible audience</span>
-                  <span className="text-sm font-extrabold text-emerald-300 font-mono">
+                <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">
+                  <span className="text-[10px] text-emerald-700 font-semibold block">Final eligible audience</span>
+                  <span className="text-sm font-extrabold text-emerald-700 font-mono">
                     {audienceStats.eligibleAudience.toLocaleString()}
                   </span>
                 </div>
               </div>
 
               {audienceStats.eligibleAudience === 0 && (
-                <div className="bg-amber-950/30 border border-amber-500/30 rounded-lg p-3 text-xs text-amber-200 space-y-1">
-                  <div className="font-bold text-amber-300 flex items-center gap-1.5">
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900 space-y-1">
+                  <div className="font-bold text-amber-800 flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5" />
                     Why Eligible Audience Is 0
                   </div>
@@ -1245,15 +1245,15 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
             </div>
 
             {/* Execution Safety & Lifecycle Banner */}
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-slate-400 flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 text-xs text-[#64748B] flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <div>
-                  <span className="font-semibold text-slate-200">Execution &amp; Compliance Guard:</span>{' '}
+                  <span className="font-semibold text-[#172033]">Execution &amp; Compliance Guard:</span>{' '}
                   Only Meta-approved templates and explicitly opted-in, non-suppressed contacts can be queued. Backend guards enforce human CRM inbox priority, rate pacing, and explicit confirmation before any live dispatch.
                 </div>
                 {(!canExecuteCampaign && validation.errors.length === 0) && (
-                  <p className="text-amber-300 font-medium">
+                  <p className="text-amber-800 font-medium">
                     {!isActiveTranslationApproved
                       ? 'Send Now & Schedule require a Meta-approved template. You can still save as draft.'
                       : audienceStats.eligibleAudience <= 0
@@ -1268,13 +1268,13 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
       </div>
 
       {/* Navigation Controls Footer */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-[#E2E8F0] rounded-2xl p-4">
         <Button
           variant="outline"
           size="sm"
           disabled={currentStep === 1}
           onClick={() => setCurrentStep((p) => Math.max(1, p - 1))}
-          className="border-slate-700 text-slate-300 hover:bg-slate-800 text-xs flex items-center gap-1.5"
+          className="border-[#E2E8F0] text-slate-700 hover:bg-slate-100 text-xs flex items-center gap-1.5"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Previous Step
@@ -1298,7 +1298,7 @@ export const CampaignComposerWizard: React.FC<CampaignComposerWizardProps> = ({
                 size="sm"
                 onClick={handleSaveDraft}
                 disabled={!validation.isValid || isSaving || isExecuting}
-                className="border-slate-700 text-slate-200 hover:bg-slate-800 font-semibold text-xs px-4 py-2 rounded-xl flex items-center gap-1.5"
+                className="border-[#E2E8F0] text-[#172033] hover:bg-slate-100 font-semibold text-xs px-4 py-2 rounded-xl flex items-center gap-1.5"
               >
                 <Save className="w-3.5 h-3.5" />
                 Save as Draft

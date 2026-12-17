@@ -326,7 +326,7 @@ export const FollowUpAutomationPanel: React.FC<FollowUpAutomationPanelProps> = (
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleCreateTask(rec)}
-                    className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-md bg-[#0F172A] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
                   >
                     <CalendarPlus className="h-3.5 w-3.5" />
                     Create Task

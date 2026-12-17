@@ -74,10 +74,10 @@ export const VariableMapperCard: React.FC<VariableMapperCardProps> = ({
 
   if (placeholders.length === 0) {
     return (
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-2">
-        <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-        <h4 className="text-sm font-bold text-slate-200">No Dynamic Variables Required</h4>
-        <p className="text-xs text-slate-400 max-w-md mx-auto">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 text-center space-y-2">
+        <CheckCircle2 className="w-8 h-8 text-emerald-700 mx-auto" />
+        <h4 className="text-sm font-bold text-[#172033]">No Dynamic Variables Required</h4>
+        <p className="text-xs text-[#64748B] max-w-md mx-auto">
           This template contains purely static approved text. No variable mapping is needed.
         </p>
       </div>
@@ -85,19 +85,19 @@ export const VariableMapperCard: React.FC<VariableMapperCardProps> = ({
   }
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
         <div>
-          <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-400" />
+          <h3 className="text-base font-bold text-[#172033] flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-amber-700" />
             Template Dynamic Variable Mapping
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#64748B] mt-0.5">
             Connect Meta WhatsApp template placeholders to CRM recipient fields or static project constants.
           </p>
         </div>
-        <div className="text-xs text-slate-400 flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
-          <AlertCircle className="w-4 h-4 text-amber-400" />
+        <div className="text-xs text-[#64748B] flex items-center gap-1.5 bg-[#F8FAFC] px-3 py-1.5 rounded-lg border border-[#E2E8F0]">
+          <AlertCircle className="w-4 h-4 text-amber-700" />
           <span>Fallback value required for every variable</span>
         </div>
       </div>
@@ -123,27 +123,27 @@ export const VariableMapperCard: React.FC<VariableMapperCardProps> = ({
           return (
             <div
               key={`${componentType}_${placeholder}`}
-              className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 space-y-3"
+              className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 space-y-3"
             >
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold px-2 py-0.5 bg-amber-500/15 text-amber-400 border border-amber-500/30 rounded-md">
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md">
                     {placeholder}
                   </span>
-                  <span className="text-xs font-medium text-slate-300">
+                  <span className="text-xs font-medium text-slate-700">
                     in {componentType === 'HEADER' ? 'Header Title' : 'Message Body'}
                   </span>
                 </div>
 
                 {/* Source Type Toggle */}
-                <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-xs">
+                <div className="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#E2E8F0] text-xs">
                   <button
                     type="button"
                     onClick={() => handleUpdate(placeholder, componentType, { sourceType: 'field' })}
                     className={`px-2.5 py-1 rounded-md font-medium transition-colors flex items-center gap-1 ${
                       current.sourceType === 'field'
                         ? 'bg-amber-500 text-slate-950 shadow'
-                        : 'text-slate-400 hover:text-slate-200'
+                        : 'text-[#64748B] hover:text-[#172033]'
                     }`}
                   >
                     <Database className="w-3 h-3" />
@@ -155,7 +155,7 @@ export const VariableMapperCard: React.FC<VariableMapperCardProps> = ({
                     className={`px-2.5 py-1 rounded-md font-medium transition-colors flex items-center gap-1 ${
                       current.sourceType === 'static'
                         ? 'bg-amber-500 text-slate-950 shadow'
-                        : 'text-slate-400 hover:text-slate-200'
+                        : 'text-[#64748B] hover:text-[#172033]'
                     }`}
                   >
                     <Type className="w-3 h-3" />
@@ -168,7 +168,7 @@ export const VariableMapperCard: React.FC<VariableMapperCardProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                 {current.sourceType === 'field' ? (
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                    <label className="block text-[11px] font-medium text-[#64748B] mb-1">
                       Source CRM Field
                     </label>
                     <select
@@ -178,7 +178,7 @@ export const VariableMapperCard: React.FC<VariableMapperCardProps> = ({
                           sourceField: e.target.value as VariableMapping['sourceField'],
                         })
                       }
-                      className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+                      className="w-full bg-white border border-[#E2E8F0] rounded-lg px-3 py-2 text-xs text-[#172033] focus:outline-none focus:border-amber-500"
                     >
                       {AVAILABLE_FIELDS.map((f) => (
                         <option key={f.field} value={f.field}>
@@ -189,7 +189,7 @@ export const VariableMapperCard: React.FC<VariableMapperCardProps> = ({
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                    <label className="block text-[11px] font-medium text-[#64748B] mb-1">
                       Static Text Value
                     </label>
                     <input
@@ -201,15 +201,15 @@ export const VariableMapperCard: React.FC<VariableMapperCardProps> = ({
                           staticValue: e.target.value,
                         })
                       }
-                      className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                      className="w-full bg-white border border-[#E2E8F0] rounded-lg px-3 py-2 text-xs text-[#172033] placeholder-slate-500 focus:outline-none focus:border-amber-500"
                     />
                   </div>
                 )}
 
                 {/* Fallback Value Input */}
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
-                    Fallback Value <span className="text-red-400">*</span> (Used if field is empty)
+                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                    Fallback Value <span className="text-red-600">*</span> (Used if field is empty)
                   </label>
                   <input
                     type="text"
@@ -220,17 +220,17 @@ export const VariableMapperCard: React.FC<VariableMapperCardProps> = ({
                         fallbackValue: e.target.value,
                       })
                     }
-                    className={`w-full bg-slate-900 border rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none ${
+                    className={`w-full bg-white border rounded-lg px-3 py-2 text-xs text-[#172033] placeholder-slate-500 focus:outline-none ${
                       isMissingFallback
-                        ? 'border-red-500/50 focus:border-red-500'
-                        : 'border-slate-800 focus:border-amber-500'
+                        ? 'border-red-200 focus:border-red-500'
+                        : 'border-[#E2E8F0] focus:border-amber-500'
                     }`}
                   />
                 </div>
               </div>
 
               {isMissingFallback && (
-                <div className="text-[11px] text-red-400 flex items-center gap-1.5 pt-1">
+                <div className="text-[11px] text-red-600 flex items-center gap-1.5 pt-1">
                   <AlertCircle className="w-3.5 h-3.5" />
                   <span>Meta requires a non-empty fallback value to prevent template delivery failures.</span>
                 </div>

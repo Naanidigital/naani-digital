@@ -70,13 +70,13 @@ export const CampaignDraftsList: React.FC<CampaignDraftsListProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-[#E2E8F0] rounded-2xl p-5">
         <div>
-          <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-            <FileText className="w-5 h-5 text-amber-400" />
+          <h3 className="text-lg font-bold text-[#172033] flex items-center gap-2">
+            <FileText className="w-5 h-5 text-amber-700" />
             Saved Campaign Drafts
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#64748B]">
             Campaign configurations saved in draft state. Sending and scheduling will be enabled in Stage 4.
           </p>
         </div>
@@ -94,13 +94,13 @@ export const CampaignDraftsList: React.FC<CampaignDraftsListProps> = ({
 
       {/* Search Input */}
       <div className="relative">
-        <Search className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
+        <Search className="w-4 h-4 absolute left-3 top-3 text-[#64748B]" />
         <input
           type="text"
           placeholder="Filter drafts by campaign name, template, or objective..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500"
+          className="w-full bg-white border border-[#E2E8F0] rounded-xl pl-9 pr-3 py-2 text-xs text-[#172033] placeholder-slate-500 focus:outline-none focus:border-amber-500"
         />
       </div>
 
@@ -109,19 +109,19 @@ export const CampaignDraftsList: React.FC<CampaignDraftsListProps> = ({
         {filteredDrafts.map((draft) => (
           <div
             key={draft.id}
-            className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 space-y-4 transition-all shadow-md"
+            className="bg-white border border-[#E2E8F0] hover:border-[#E2E8F0] rounded-2xl p-5 space-y-4 transition-all shadow-md"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-[#E2E8F0]">
                     {getObjectiveLabel(draft.objective)}
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
                     Draft
                   </span>
                 </div>
-                <h4 className="text-sm font-bold text-slate-100">{draft.name}</h4>
+                <h4 className="text-sm font-bold text-[#172033]">{draft.name}</h4>
               </div>
 
               <div className="flex items-center gap-1">
@@ -130,7 +130,7 @@ export const CampaignDraftsList: React.FC<CampaignDraftsListProps> = ({
                   variant="ghost"
                   onClick={() => setSelectedAuditDraft(draft)}
                   title="View Audit Trail"
-                  className="h-8 w-8 p-0 text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+                  className="h-8 w-8 p-0 text-[#64748B] hover:text-[#172033] hover:bg-slate-100"
                 >
                   <History className="w-4 h-4" />
                 </Button>
@@ -139,7 +139,7 @@ export const CampaignDraftsList: React.FC<CampaignDraftsListProps> = ({
                   variant="ghost"
                   onClick={() => onEditDraft(draft)}
                   title="Edit Draft"
-                  className="h-8 w-8 p-0 text-slate-400 hover:text-amber-400 hover:bg-slate-800"
+                  className="h-8 w-8 p-0 text-[#64748B] hover:text-amber-700 hover:bg-slate-100"
                 >
                   <Edit className="w-4 h-4" />
                 </Button>
@@ -152,7 +152,7 @@ export const CampaignDraftsList: React.FC<CampaignDraftsListProps> = ({
                     }
                   }}
                   title="Delete Draft"
-                  className="h-8 w-8 p-0 text-slate-400 hover:text-red-400 hover:bg-slate-800"
+                  className="h-8 w-8 p-0 text-[#64748B] hover:text-red-600 hover:bg-slate-100"
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>
@@ -160,27 +160,27 @@ export const CampaignDraftsList: React.FC<CampaignDraftsListProps> = ({
             </div>
 
             {/* Template & Language Tag */}
-            <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3 space-y-1 text-xs">
-              <div className="flex items-center justify-between text-slate-400">
+            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 space-y-1 text-xs">
+              <div className="flex items-center justify-between text-[#64748B]">
                 <span>Template:</span>
-                <span className="font-mono text-slate-200">{draft.templateName}</span>
+                <span className="font-mono text-[#172033]">{draft.templateName}</span>
               </div>
-              <div className="flex items-center justify-between text-slate-400">
+              <div className="flex items-center justify-between text-[#64748B]">
                 <span>Language:</span>
-                <span className="font-mono text-slate-200">{draft.languageCode}</span>
+                <span className="font-mono text-[#172033]">{draft.languageCode}</span>
               </div>
-              <div className="flex items-center justify-between text-slate-400">
+              <div className="flex items-center justify-between text-[#64748B]">
                 <span>Variables Mapped:</span>
-                <span className="text-slate-200">{draft.variableMappings.length}</span>
+                <span className="text-[#172033]">{draft.variableMappings.length}</span>
               </div>
             </div>
 
             {/* Audience KPI Pill & Dispatch Trigger */}
-            <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-xs">
-              <div className="flex items-center gap-1.5 text-slate-400">
-                <Users className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="flex items-center justify-between pt-2 border-t border-[#E2E8F0] text-xs">
+              <div className="flex items-center gap-1.5 text-[#64748B]">
+                <Users className="w-3.5 h-3.5 text-emerald-700" />
                 <span>Eligible Audience:</span>
-                <span className="font-bold text-emerald-400">
+                <span className="font-bold text-emerald-700">
                   {draft.audienceStats.eligibleAudience.toLocaleString()}
                 </span>
               </div>
@@ -189,7 +189,7 @@ export const CampaignDraftsList: React.FC<CampaignDraftsListProps> = ({
                 <Button
                   size="sm"
                   onClick={() => onMonitorDraft(draft)}
-                  className="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs px-2.5 py-1 h-7 rounded-lg font-semibold flex items-center gap-1"
+                  className="bg-emerald-50 hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs px-2.5 py-1 h-7 rounded-lg font-semibold flex items-center gap-1"
                 >
                   <Activity className="w-3.5 h-3.5" />
                   Dry-Run Pipeline
@@ -200,10 +200,10 @@ export const CampaignDraftsList: React.FC<CampaignDraftsListProps> = ({
         ))}
 
         {filteredDrafts.length === 0 && (
-          <div className="col-span-full py-16 text-center bg-slate-900/30 border border-dashed border-slate-800 rounded-2xl p-6">
+          <div className="col-span-full py-16 text-center bg-white border border-dashed border-[#E2E8F0] rounded-2xl p-6">
             <FileText className="w-10 h-10 text-slate-600 mx-auto mb-2" />
-            <h4 className="text-sm font-semibold text-slate-300">No Campaign Drafts Found</h4>
-            <p className="text-xs text-slate-500 mt-1 mb-4">
+            <h4 className="text-sm font-semibold text-slate-700">No Campaign Drafts Found</h4>
+            <p className="text-xs text-[#64748B] mt-1 mb-4">
               Create your first promotional campaign using approved Meta templates and verified audiences.
             </p>
             <Button
@@ -219,19 +219,19 @@ export const CampaignDraftsList: React.FC<CampaignDraftsListProps> = ({
 
       {/* Audit Trail Modal */}
       {selectedAuditDraft && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-[#F8FAFC] backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
               <div>
-                <h4 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                  <History className="w-4 h-4 text-amber-400" />
+                <h4 className="text-sm font-bold text-[#172033] flex items-center gap-2">
+                  <History className="w-4 h-4 text-amber-700" />
                   Audit Trail
                 </h4>
-                <p className="text-xs text-slate-400 font-mono mt-0.5">{selectedAuditDraft.name}</p>
+                <p className="text-xs text-[#64748B] font-mono mt-0.5">{selectedAuditDraft.name}</p>
               </div>
               <button
                 onClick={() => setSelectedAuditDraft(null)}
-                className="text-slate-400 hover:text-slate-200 text-sm"
+                className="text-[#64748B] hover:text-[#172033] text-sm"
               >
                 ✕
               </button>
@@ -241,26 +241,26 @@ export const CampaignDraftsList: React.FC<CampaignDraftsListProps> = ({
               {selectedAuditDraft.auditTrail.map((entry, idx) => (
                 <div
                   key={idx}
-                  className="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-1 text-xs"
+                  className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 space-y-1 text-xs"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-200">{entry.action}</span>
-                    <span className="text-[10px] text-slate-500">
+                    <span className="font-semibold text-[#172033]">{entry.action}</span>
+                    <span className="text-[10px] text-[#64748B]">
                       {new Date(entry.timestamp).toLocaleString()}
                     </span>
                   </div>
-                  <div className="text-slate-400 text-[11px]">{entry.details}</div>
-                  <div className="text-[10px] text-slate-500">Actor: {entry.actor}</div>
+                  <div className="text-[#64748B] text-[11px]">{entry.details}</div>
+                  <div className="text-[10px] text-[#64748B]">Actor: {entry.actor}</div>
                 </div>
               ))}
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-slate-800">
+            <div className="flex justify-end pt-2 border-t border-[#E2E8F0]">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setSelectedAuditDraft(null)}
-                className="border-slate-700 text-slate-300"
+                className="border-[#E2E8F0] text-slate-700"
               >
                 Close
               </Button>

@@ -132,20 +132,20 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#F8FAFC] backdrop-blur-sm p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="campaign-execution-modal-title"
     >
-      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-2xl my-auto shadow-2xl overflow-hidden">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl w-full max-w-2xl my-auto shadow-2xl overflow-hidden">
         {/* Modal Header */}
-        <div className="px-5 py-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div className="px-5 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center ${
                 mode === 'send_now'
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                  : 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-sky-50 text-sky-700 border border-sky-200'
               }`}
             >
               {mode === 'send_now' ? <Send className="w-4 h-4" /> : <Calendar className="w-4 h-4" />}
@@ -153,11 +153,11 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
             <div>
               <h3
                 id="campaign-execution-modal-title"
-                className="text-sm sm:text-base font-bold text-slate-100"
+                className="text-sm sm:text-base font-bold text-[#172033]"
               >
                 {mode === 'send_now' ? 'Confirm Send Campaign Now' : 'Schedule WhatsApp Campaign'}
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#64748B]">
                 {mode === 'send_now'
                   ? 'Queue verified recipients for backend worker dispatch'
                   : 'Schedule backend pg_cron execution in Asia/Kolkata'}
@@ -170,7 +170,7 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Close confirmation dialog"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-lg text-[#64748B] hover:text-[#172033] hover:bg-slate-100 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -179,24 +179,24 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
         {/* Modal Body */}
         <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
           {/* Campaign & Approved Template Summary */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 text-xs">
             <div>
-              <span className="text-[10px] uppercase font-mono text-slate-500 block">Campaign</span>
-              <span className="font-bold text-slate-100 break-words">{campaignName}</span>
+              <span className="text-[10px] uppercase font-mono text-[#64748B] block">Campaign</span>
+              <span className="font-bold text-[#172033] break-words">{campaignName}</span>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-mono text-slate-500 block">
+              <span className="text-[10px] uppercase font-mono text-[#64748B] block">
                 Approved Template
               </span>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-mono text-amber-400 font-semibold">
+                <span className="font-mono text-amber-700 font-semibold">
                   {resolvedTemplateName}
                 </span>
                 <span
                   className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
                     isTemplateApproved
-                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                      : 'bg-red-500/15 text-red-300 border border-red-500/30'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-red-50 text-red-700 border border-red-200'
                   }`}
                 >
                   {resolvedTemplateStatus}
@@ -204,57 +204,57 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
               </div>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-mono text-slate-500 block">Language</span>
-              <span className="font-mono text-slate-200">{languageCode}</span>
+              <span className="text-[10px] uppercase font-mono text-[#64748B] block">Language</span>
+              <span className="font-mono text-[#172033]">{languageCode}</span>
             </div>
           </div>
 
           {/* Recipient Eligibility Counts & Exclusion Reasons */}
-          <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-amber-400" />
+              <span className="text-xs font-bold text-[#172033] flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-amber-700" />
                 Audience Validation Summary
               </span>
-              <span className="text-[11px] font-mono text-slate-400">
+              <span className="text-[11px] font-mono text-[#64748B]">
                 Server re-validates on submit
               </span>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
-                <span className="text-[10px] text-slate-400 block">Selected Contacts</span>
-                <span className="text-base font-extrabold text-slate-100 font-mono">
+              <div className="bg-white border border-[#E2E8F0] rounded-lg p-2.5">
+                <span className="text-[10px] text-[#64748B] block">Selected Contacts</span>
+                <span className="text-base font-extrabold text-[#172033] font-mono">
                   {totalSelected.toLocaleString()}
                 </span>
               </div>
-              <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-lg p-2.5">
-                <span className="text-[10px] text-emerald-300 block">Eligible Contacts</span>
-                <span className="text-base font-extrabold text-emerald-300 font-mono">
+              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">
+                <span className="text-[10px] text-emerald-700 block">Eligible Contacts</span>
+                <span className="text-base font-extrabold text-emerald-700 font-mono">
                   {eligibleCount.toLocaleString()}
                 </span>
               </div>
-              <div className="bg-amber-950/20 border border-amber-500/30 rounded-lg p-2.5">
-                <span className="text-[10px] text-amber-300 block">Excluded Contacts</span>
-                <span className="text-base font-extrabold text-amber-300 font-mono">
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+                <span className="text-[10px] text-amber-800 block">Excluded Contacts</span>
+                <span className="text-base font-extrabold text-amber-800 font-mono">
                   {ineligibleCount.toLocaleString()}
                 </span>
               </div>
             </div>
 
             {exclusionReasons.length > 0 && (
-              <div className="border-t border-slate-800 pt-2.5">
-                <span className="text-[10px] font-mono uppercase text-slate-500 block mb-1.5">
+              <div className="border-t border-[#E2E8F0] pt-2.5">
+                <span className="text-[10px] font-mono uppercase text-[#64748B] block mb-1.5">
                   Exclusion Reasons
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
                   {exclusionReasons.map((reason) => (
                     <div
                       key={reason.label}
-                      className="flex items-center justify-between bg-slate-900/70 border border-slate-800/80 rounded px-2.5 py-1.5"
+                      className="flex items-center justify-between bg-white border border-[#E2E8F0] rounded px-2.5 py-1.5"
                     >
-                      <span className="text-slate-300">{reason.label}</span>
-                      <span className="font-mono font-bold text-amber-300">{reason.count}</span>
+                      <span className="text-slate-700">{reason.label}</span>
+                      <span className="font-mono font-bold text-amber-800">{reason.count}</span>
                     </div>
                   ))}
                 </div>
@@ -264,13 +264,13 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
 
           {/* Schedule Picker Section */}
           {mode === 'scheduled' && (
-            <div className="bg-slate-950 border border-sky-500/30 rounded-xl p-4 space-y-3">
+            <div className="bg-[#F8FAFC] border border-sky-200 rounded-xl p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+                <span className="text-xs font-bold text-sky-700 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" />
                   Schedule Date &amp; Time
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/30 flex items-center gap-1">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 flex items-center gap-1">
                   <Globe className="w-3 h-3" />
                   Timezone: Asia/Kolkata (IST)
                 </span>
@@ -280,7 +280,7 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
                 <div>
                   <label
                     htmlFor="campaign-schedule-date"
-                    className="text-[11px] font-semibold text-slate-300 block mb-1"
+                    className="text-[11px] font-semibold text-slate-700 block mb-1"
                   >
                     Date (IST)
                   </label>
@@ -290,13 +290,13 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
                     min={minDate}
                     value={scheduleDate}
                     onChange={(e) => setScheduleDate(e.target.value)}
-                    className="bg-slate-900 border-slate-700 text-slate-100 text-xs"
+                    className="bg-white border-[#E2E8F0] text-[#172033] text-xs"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="campaign-schedule-time"
-                    className="text-[11px] font-semibold text-slate-300 block mb-1"
+                    className="text-[11px] font-semibold text-slate-700 block mb-1"
                   >
                     Time (IST, 24-hour)
                   </label>
@@ -305,29 +305,29 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
                     type="time"
                     value={scheduleTime}
                     onChange={(e) => setScheduleTime(e.target.value)}
-                    className="bg-slate-900 border-slate-700 text-slate-100 text-xs"
+                    className="bg-white border-[#E2E8F0] text-[#172033] text-xs"
                   />
                 </div>
               </div>
 
-              <div className="bg-slate-900 border border-slate-800 rounded-lg p-3 text-xs space-y-1">
+              <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 text-xs space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-400">Scheduled Preview (IST):</span>
-                  <span className="font-bold text-slate-100">
+                  <span className="text-[#64748B]">Scheduled Preview (IST):</span>
+                  <span className="font-bold text-[#172033]">
                     {scheduleCheck.scheduledIstDisplay}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="text-slate-500">Backend Storage (UTC):</span>
-                  <span className="font-mono text-slate-400">
+                  <span className="text-[#64748B]">Backend Storage (UTC):</span>
+                  <span className="font-mono text-[#64748B]">
                     {scheduleCheck.scheduledAtUtc || 'Invalid'}
                   </span>
                 </div>
               </div>
 
               {!scheduleCheck.isValid && scheduleCheck.error && (
-                <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-2.5 text-[11px] text-red-300 flex items-center gap-2">
-                  <AlertTriangle className="w-3.5 h-3.5 text-red-400 flex-shrink-0" />
+                <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 text-[11px] text-red-700 flex items-center gap-2">
+                  <AlertTriangle className="w-3.5 h-3.5 text-red-600 flex-shrink-0" />
                   <span>{scheduleCheck.error}</span>
                 </div>
               )}
@@ -335,20 +335,20 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
           )}
 
           {/* Message Preview */}
-          <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
-            <span className="text-[10px] font-mono uppercase text-slate-400 block">
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 space-y-2">
+            <span className="text-[10px] font-mono uppercase text-[#64748B] block">
               WhatsApp Message Preview
             </span>
-            <div className="bg-emerald-950/20 border border-emerald-800/40 rounded-xl p-3 text-xs text-slate-200 space-y-1.5">
+            <div className="bg-emerald-50 border border-emerald-800/40 rounded-xl p-3 text-xs text-[#172033] space-y-1.5">
               {previewHeaderImageUrl && (
                 <img
                   src={previewHeaderImageUrl}
                   alt="Template Header"
-                  className="w-full max-h-36 object-cover rounded-lg border border-slate-800 mb-1.5"
+                  className="w-full max-h-36 object-cover rounded-lg border border-[#E2E8F0] mb-1.5"
                 />
               )}
               {previewHeaderText && (
-                <p className="font-bold text-slate-100">{previewHeaderText}</p>
+                <p className="font-bold text-[#172033]">{previewHeaderText}</p>
               )}
               <p className="whitespace-pre-line leading-relaxed">{previewBodyText}</p>
             </div>
@@ -356,25 +356,25 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
 
           {/* Dispatch Execution Mode */}
           {IS_STAGING_ENV ? (
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                <span className="text-xs font-bold text-[#172033] flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-emerald-700" />
                   Staging Simulation Mode
                 </span>
-                <span className="text-[10px] font-mono text-amber-300">
+                <span className="text-[10px] font-mono text-amber-800">
                   Live Meta sends blocked in staging
                 </span>
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-[#64748B]">
                 Records audit &amp; queue transitions in staging without calling Meta <code className="font-mono">/messages</code>.
               </div>
             </div>
           ) : (
-            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 text-xs text-emerald-200 flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-800 flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="font-bold text-emerald-300">Live Meta WhatsApp Dispatch</div>
+                <div className="font-bold text-emerald-700">Live Meta WhatsApp Dispatch</div>
                 <div className="text-[11px] opacity-90 mt-0.5">
                   Clicking confirm dispatches real WhatsApp messages directly to your {eligibleCount.toLocaleString()} verified opt-in contact(s) via Meta Cloud API.
                 </div>
@@ -383,7 +383,7 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
           )}
 
           {/* Explicit Confirmation Checkbox */}
-          <label className="flex items-start gap-2.5 bg-slate-950 border border-slate-700 rounded-xl p-3.5 cursor-pointer text-xs text-slate-200">
+          <label className="flex items-start gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 cursor-pointer text-xs text-[#172033]">
             <input
               type="checkbox"
               checked={userConfirmed}
@@ -392,14 +392,14 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
             />
             <span>
               I confirm {mode === 'send_now' ? 'queueing and starting' : 'scheduling'} campaign{' '}
-              <strong className="text-amber-300">{campaignName}</strong> for{' '}
-              <strong className="text-emerald-300">{eligibleCount.toLocaleString()} eligible contact(s)</strong>{' '}
+              <strong className="text-amber-800">{campaignName}</strong> for{' '}
+              <strong className="text-emerald-700">{eligibleCount.toLocaleString()} eligible contact(s)</strong>{' '}
               ({ineligibleCount.toLocaleString()} excluded){IS_STAGING_ENV ? ' in Staging Simulation' : ' for Live WhatsApp delivery'}.
             </span>
           </label>
 
           {!isTemplateApproved && (
-            <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-xs text-red-300 flex items-center gap-2">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 flex-shrink-0" />
               <span>
                 Only Meta-approved templates can be queued or scheduled. Current template status: {resolvedTemplateStatus}.
@@ -408,21 +408,21 @@ export const CampaignExecutionModal: React.FC<CampaignExecutionModalProps> = ({
           )}
 
           {executionError && (
-            <div className="bg-red-500/10 border border-red-500/40 rounded-lg p-3 text-xs text-red-300 flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
               <span>{executionError}</span>
             </div>
           )}
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 py-4 bg-slate-950/80 border-t border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2">
+        <div className="px-5 py-4 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={onClose}
             disabled={isSubmitting}
-            className="border-slate-700 text-slate-300 hover:bg-slate-800 text-xs"
+            className="border-[#E2E8F0] text-slate-700 hover:bg-slate-100 text-xs"
           >
             Cancel
           </Button>

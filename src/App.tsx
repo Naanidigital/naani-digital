@@ -99,11 +99,35 @@ const SeoHubRouter = () => {
 };
 
 // Minimal loading fallback
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background">
-    <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-  </div>
-);
+const PageLoader = () => {
+  const isCrm = typeof window !== "undefined" && window.location.pathname.startsWith("/crm");
+  return (
+    <div className={`min-h-screen flex items-center justify-center ${isCrm ? "bg-[#F8FAFC]" : "bg-background"}`}>
+      <div className={`w-8 h-8 border-2 border-t-transparent rounded-full animate-spin ${isCrm ? "border-[#0F172A]" : "border-primary"}`} />
+    </div>
+  );
+};
+
+// Apply consistent Light Mode theme class across all /crm/* routes (including portals & toasts)
+const CrmThemeController = () => {
+  const { pathname } = useLocation();
+  const isCrm = pathname.startsWith("/crm");
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isCrm) {
+      root.classList.add("crm-light-mode");
+      root.classList.remove("dark");
+      root.style.colorScheme = "light";
+    } else {
+      root.classList.remove("crm-light-mode");
+      root.classList.add("dark");
+      root.style.colorScheme = "dark";
+    }
+  }, [isCrm]);
+
+  return null;
+};
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -131,6 +155,7 @@ const isCasagrandEvonAccessible = () => {
 const App = () => (
   <BrowserRouter>
     <Toaster />
+    <CrmThemeController />
     <ScrollToTop />
     <LeadGateProvider />
     <Suspense fallback={<PageLoader />}>

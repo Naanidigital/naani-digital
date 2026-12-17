@@ -187,63 +187,63 @@ export const CrmPublishingPage: React.FC = () => {
     switch (status) {
       case "published":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
             <CheckCircle2 className="w-3.5 h-3.5" />
             Published
           </span>
         );
       case "draft":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
             <Clock className="w-3.5 h-3.5" />
             Draft (Unpublished)
           </span>
         );
       case "ready_for_approval":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200">
             <FileCheck2 className="w-3.5 h-3.5" />
             Ready for Approval
           </span>
         );
       case "approved":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200">
             <ShieldCheck className="w-3.5 h-3.5" />
             Approved (Pending Sync)
           </span>
         );
       case "publishing":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 animate-pulse">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 animate-pulse">
             <SendHorizontal className="w-3.5 h-3.5 animate-spin" />
             Publishing Sync...
           </span>
         );
       case "publication_failed":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-600 border border-red-200">
             <AlertTriangle className="w-3.5 h-3.5" />
             Publication Failed
           </span>
         );
       case "verification_failed":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-600 border border-red-200">
             <XCircle className="w-3.5 h-3.5" />
             Verification Failed
           </span>
         );
       case "unpublished":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-500/10 text-slate-400 border border-slate-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-500/10 text-[#64748B] border border-slate-500/20">
             <Lock className="w-3.5 h-3.5" />
             Unpublished
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
             {status}
           </span>
         );
@@ -256,15 +256,15 @@ export const CrmPublishingPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100 flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#172033] flex items-center gap-2.5">
               <Globe className="w-7 h-7 text-amber-500" />
               Project Publishing & Governance
             </h1>
-            <Badge variant="outline" className="border-amber-500/30 text-amber-400 text-xs">
+            <Badge variant="outline" className="border-amber-200 text-amber-700 text-xs">
               Phase 5A
             </Badge>
           </div>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-[#64748B] mt-1">
             Controlled verification, approval governance, and synchronized publishing across LPBD (Master DB) and HADX (Public Catalogue).
           </p>
         </div>
@@ -275,7 +275,7 @@ export const CrmPublishingPage: React.FC = () => {
             size="sm"
             onClick={loadProjects}
             disabled={loading}
-            className="border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
+            className="border-[#E2E8F0] text-slate-700 hover:bg-slate-100 hover:text-[#172033]"
           >
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -284,23 +284,23 @@ export const CrmPublishingPage: React.FC = () => {
       </div>
 
       {/* Architecture Notice Banner */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/20">
+          <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-sm font-semibold text-slate-200">
+            <h4 className="text-sm font-semibold text-[#172033]">
               Two-Database Synchronization Architecture
             </h4>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Master CRM: <code className="text-amber-400 font-mono">lpbdwmpglwdedqdiovqu</code> (Total: {stats.total} projects) · Public Catalogue: <code className="text-sky-400 font-mono">hadxpgwzmvxqslcyykyw</code> (224 projects).
-              New projects staged here in <span className="text-amber-300 font-medium">draft</span> are protected from public search, sitemaps, and anonymous visitors.
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Master CRM: <code className="text-amber-700 font-mono">lpbdwmpglwdedqdiovqu</code> (Total: {stats.total} projects) · Public Catalogue: <code className="text-sky-700 font-mono">hadxpgwzmvxqslcyykyw</code> (224 projects).
+              New projects staged here in <span className="text-amber-800 font-medium">draft</span> are protected from public search, sitemaps, and anonymous visitors.
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
-          <span className="text-xs px-2.5 py-1 rounded bg-slate-950 border border-slate-800 text-slate-400 font-mono">
+          <span className="text-xs px-2.5 py-1 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B] font-mono">
             Casagrand Evon: DRAFT (Protected)
           </span>
         </div>
@@ -309,70 +309,70 @@ export const CrmPublishingPage: React.FC = () => {
       {/* KPI Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         {/* Total */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 hover:border-slate-700 transition-colors">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 hover:border-[#E2E8F0] transition-colors">
+          <div className="flex items-center justify-between text-[#64748B] text-xs font-medium mb-1">
             <span>Total Projects</span>
-            <Layers className="w-4 h-4 text-slate-500" />
+            <Layers className="w-4 h-4 text-[#64748B]" />
           </div>
-          <div className="text-2xl font-bold text-slate-100">{stats.total}</div>
-          <div className="text-[11px] text-slate-500 mt-1">Master DB (LPBD)</div>
+          <div className="text-2xl font-bold text-[#172033]">{stats.total}</div>
+          <div className="text-[11px] text-[#64748B] mt-1">Master DB (LPBD)</div>
         </div>
 
         {/* Drafts */}
-        <div className="bg-slate-900 border border-amber-500/20 rounded-xl p-4 hover:border-amber-500/40 transition-colors">
-          <div className="flex items-center justify-between text-amber-400 text-xs font-medium mb-1">
+        <div className="bg-white border border-amber-200 rounded-xl p-4 hover:border-amber-200 transition-colors">
+          <div className="flex items-center justify-between text-amber-700 text-xs font-medium mb-1">
             <span>Drafts</span>
             <Clock className="w-4 h-4 text-amber-500" />
           </div>
-          <div className="text-2xl font-bold text-amber-400">{stats.drafts}</div>
-          <div className="text-[11px] text-slate-500 mt-1">Unpublished staging</div>
+          <div className="text-2xl font-bold text-amber-700">{stats.drafts}</div>
+          <div className="text-[11px] text-[#64748B] mt-1">Unpublished staging</div>
         </div>
 
         {/* Ready for Approval */}
-        <div className="bg-slate-900 border border-sky-500/20 rounded-xl p-4 hover:border-sky-500/40 transition-colors">
-          <div className="flex items-center justify-between text-sky-400 text-xs font-medium mb-1">
+        <div className="bg-white border border-sky-200 rounded-xl p-4 hover:border-sky-200 transition-colors">
+          <div className="flex items-center justify-between text-sky-700 text-xs font-medium mb-1">
             <span>Ready for Sign-off</span>
             <FileCheck2 className="w-4 h-4 text-sky-500" />
           </div>
-          <div className="text-2xl font-bold text-sky-400">{stats.ready_for_approval}</div>
-          <div className="text-[11px] text-slate-500 mt-1">RERA verified</div>
+          <div className="text-2xl font-bold text-sky-700">{stats.ready_for_approval}</div>
+          <div className="text-[11px] text-[#64748B] mt-1">RERA verified</div>
         </div>
 
         {/* Approved */}
-        <div className="bg-slate-900 border border-purple-500/20 rounded-xl p-4 hover:border-purple-500/40 transition-colors">
-          <div className="flex items-center justify-between text-purple-400 text-xs font-medium mb-1">
+        <div className="bg-white border border-purple-200 rounded-xl p-4 hover:border-purple-200 transition-colors">
+          <div className="flex items-center justify-between text-purple-700 text-xs font-medium mb-1">
             <span>Approved</span>
             <ShieldCheck className="w-4 h-4 text-purple-500" />
           </div>
-          <div className="text-2xl font-bold text-purple-400">{stats.approved}</div>
-          <div className="text-[11px] text-slate-500 mt-1">Pending sync</div>
+          <div className="text-2xl font-bold text-purple-700">{stats.approved}</div>
+          <div className="text-[11px] text-[#64748B] mt-1">Pending sync</div>
         </div>
 
         {/* Published */}
-        <div className="bg-slate-900 border border-emerald-500/20 rounded-xl p-4 hover:border-emerald-500/40 transition-colors">
-          <div className="flex items-center justify-between text-emerald-400 text-xs font-medium mb-1">
+        <div className="bg-white border border-emerald-200 rounded-xl p-4 hover:border-emerald-200 transition-colors">
+          <div className="flex items-center justify-between text-emerald-700 text-xs font-medium mb-1">
             <span>Published</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
           </div>
-          <div className="text-2xl font-bold text-emerald-400">{stats.published}</div>
-          <div className="text-[11px] text-slate-500 mt-1">Live in catalogue</div>
+          <div className="text-2xl font-bold text-emerald-700">{stats.published}</div>
+          <div className="text-[11px] text-[#64748B] mt-1">Live in catalogue</div>
         </div>
 
         {/* Failures / Unpublished */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 hover:border-slate-700 transition-colors">
-          <div className="flex items-center justify-between text-rose-400 text-xs font-medium mb-1">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 hover:border-[#E2E8F0] transition-colors">
+          <div className="flex items-center justify-between text-red-600 text-xs font-medium mb-1">
             <span>Issues / Offline</span>
             <AlertTriangle className="w-4 h-4 text-rose-500" />
           </div>
-          <div className="text-2xl font-bold text-rose-400">
+          <div className="text-2xl font-bold text-red-600">
             {stats.publication_failed + stats.verification_failed + stats.unpublished}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">Requires review</div>
+          <div className="text-[11px] text-[#64748B] mt-1">Requires review</div>
         </div>
       </div>
 
       {/* Filters and Search Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-4">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Status Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0 scrollbar-none text-xs">
@@ -381,7 +381,7 @@ export const CrmPublishingPage: React.FC = () => {
               className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 ${
                 activeTab === "all"
                   ? "bg-amber-500 text-slate-950 font-semibold"
-                  : "bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800"
+                  : "bg-[#F8FAFC] text-[#64748B] hover:text-[#172033] border border-[#E2E8F0]"
               }`}
             >
               All ({stats.total})
@@ -391,7 +391,7 @@ export const CrmPublishingPage: React.FC = () => {
               className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 ${
                 activeTab === "draft"
                   ? "bg-amber-500 text-slate-950 font-semibold"
-                  : "bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800"
+                  : "bg-[#F8FAFC] text-[#64748B] hover:text-[#172033] border border-[#E2E8F0]"
               }`}
             >
               Drafts ({stats.drafts})
@@ -401,7 +401,7 @@ export const CrmPublishingPage: React.FC = () => {
               className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 ${
                 activeTab === "ready"
                   ? "bg-sky-500 text-slate-950 font-semibold"
-                  : "bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800"
+                  : "bg-[#F8FAFC] text-[#64748B] hover:text-[#172033] border border-[#E2E8F0]"
               }`}
             >
               Ready for Approval ({stats.ready_for_approval})
@@ -411,7 +411,7 @@ export const CrmPublishingPage: React.FC = () => {
               className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 ${
                 activeTab === "approved"
                   ? "bg-purple-500 text-slate-950 font-semibold"
-                  : "bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800"
+                  : "bg-[#F8FAFC] text-[#64748B] hover:text-[#172033] border border-[#E2E8F0]"
               }`}
             >
               Approved ({stats.approved})
@@ -421,7 +421,7 @@ export const CrmPublishingPage: React.FC = () => {
               className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 ${
                 activeTab === "published"
                   ? "bg-emerald-500 text-slate-950 font-semibold"
-                  : "bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800"
+                  : "bg-[#F8FAFC] text-[#64748B] hover:text-[#172033] border border-[#E2E8F0]"
               }`}
             >
               Published ({stats.published})
@@ -431,7 +431,7 @@ export const CrmPublishingPage: React.FC = () => {
               className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 ${
                 activeTab === "failed"
                   ? "bg-rose-500 text-slate-950 font-semibold"
-                  : "bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800"
+                  : "bg-[#F8FAFC] text-[#64748B] hover:text-[#172033] border border-[#E2E8F0]"
               }`}
             >
               Issues / Offline ({stats.publication_failed + stats.verification_failed + stats.unpublished})
@@ -440,11 +440,11 @@ export const CrmPublishingPage: React.FC = () => {
 
           {/* Builder Filter */}
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-slate-400 shrink-0" />
+            <SlidersHorizontal className="w-4 h-4 text-[#64748B] shrink-0" />
             <select
               value={builderFilter}
               onChange={(e) => setBuilderFilter(e.target.value)}
-              className="bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-amber-500"
+              className="bg-[#F8FAFC] border border-[#E2E8F0] text-[#172033] text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-amber-500"
             >
               <option value="all">All Developers ({builders.length})</option>
               {builders.map((b) => (
@@ -458,38 +458,38 @@ export const CrmPublishingPage: React.FC = () => {
 
         {/* Search Input */}
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by project name, slug, builder, location, or TG RERA number (e.g. P02200009350)..."
-            className="pl-9 bg-slate-950 border-slate-800 text-slate-100 placeholder:text-slate-500 text-sm focus-visible:ring-amber-500"
+            className="pl-9 bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] placeholder:text-[#64748B] text-sm focus-visible:ring-amber-500"
           />
         </div>
       </div>
 
       {/* Projects Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-xl">
         {loading ? (
-          <div className="p-12 text-center text-slate-400 flex flex-col items-center justify-center">
+          <div className="p-12 text-center text-[#64748B] flex flex-col items-center justify-center">
             <RefreshCw className="w-8 h-8 text-amber-500 animate-spin mb-3" />
             <p className="text-sm">Loading project repository from LPBD master database...</p>
           </div>
         ) : error ? (
-          <div className="p-8 text-center text-rose-400">
+          <div className="p-8 text-center text-red-600">
             <AlertTriangle className="w-8 h-8 mx-auto mb-2" />
             <p className="font-semibold">{error}</p>
           </div>
         ) : filteredProjects.length === 0 ? (
-          <div className="p-12 text-center text-slate-400">
+          <div className="p-12 text-center text-[#64748B]">
             <FileText className="w-10 h-10 mx-auto mb-3 text-slate-600" />
-            <p className="text-base font-semibold text-slate-300">No matching projects found</p>
-            <p className="text-xs text-slate-500 mt-1">Try adjusting your search query or status filter.</p>
+            <p className="text-base font-semibold text-slate-700">No matching projects found</p>
+            <p className="text-xs text-[#64748B] mt-1">Try adjusting your search query or status filter.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-300">
-              <thead className="bg-slate-950/80 text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 font-medium">
+            <table className="w-full text-left text-sm text-slate-700">
+              <thead className="bg-[#F8FAFC] text-xs text-[#64748B] uppercase tracking-wider border-b border-[#E2E8F0] font-medium">
                 <tr>
                   <th className="py-3.5 px-4">Project & Location</th>
                   <th className="py-3.5 px-4">Developer Brand</th>
@@ -499,7 +499,7 @@ export const CrmPublishingPage: React.FC = () => {
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-sans">
+              <tbody className="divide-y divide-slate-100 font-sans">
                 {filteredProjects.map((project) => {
                   const hasCustomPage = !!project.custom_page_path;
                   const isCasagrandEvon = project.slug === "casagrand-evon-kompally";
@@ -507,28 +507,28 @@ export const CrmPublishingPage: React.FC = () => {
                   return (
                     <tr
                       key={project.id}
-                      className={`hover:bg-slate-800/40 transition-colors ${
+                      className={`hover:bg-slate-100 transition-colors ${
                         isCasagrandEvon ? "bg-amber-500/[0.03] border-l-2 border-l-amber-500" : ""
                       }`}
                     >
                       {/* Project & Location */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-start gap-2.5">
-                          <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center shrink-0 text-slate-300 font-bold text-xs mt-0.5">
+                          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 text-slate-700 font-bold text-xs mt-0.5">
                             <Building2 className="w-4 h-4 text-amber-500" />
                           </div>
                           <div>
-                            <div className="font-semibold text-slate-100 flex items-center gap-2">
+                            <div className="font-semibold text-[#172033] flex items-center gap-2">
                               {project.name}
                               {isCasagrandEvon && (
-                                <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-[10px] px-1.5 py-0">
+                                <Badge className="bg-amber-50 text-amber-800 border-amber-200 text-[10px] px-1.5 py-0">
                                   STAGED DRAFT
                                 </Badge>
                               )}
                             </div>
-                            <div className="text-xs text-slate-400">
+                            <div className="text-xs text-[#64748B]">
                               {project.location}, {project.city || "Hyderabad"} ·{" "}
-                              <code className="text-[11px] text-slate-500 font-mono">
+                              <code className="text-[11px] text-[#64748B] font-mono">
                                 /{project.slug}
                               </code>
                             </div>
@@ -537,19 +537,19 @@ export const CrmPublishingPage: React.FC = () => {
                       </td>
 
                       {/* Developer Brand */}
-                      <td className="py-3.5 px-4 font-medium text-slate-200">
+                      <td className="py-3.5 px-4 font-medium text-[#172033]">
                         {project.builder}
                       </td>
 
                       {/* TG RERA */}
                       <td className="py-3.5 px-4">
                         {project.rera_registration_number ? (
-                          <div className="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-950 px-2 py-0.5 rounded border border-slate-800 text-slate-300">
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          <div className="inline-flex items-center gap-1.5 text-xs font-mono bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#E2E8F0] text-slate-700">
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                             {project.rera_registration_number}
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-500 italic">Unassigned</span>
+                          <span className="text-xs text-[#64748B] italic">Unassigned</span>
                         )}
                       </td>
 
@@ -561,9 +561,9 @@ export const CrmPublishingPage: React.FC = () => {
                       {/* Page Type */}
                       <td className="py-3.5 px-4">
                         {hasCustomPage ? (
-                          <span className="text-xs text-amber-400 font-medium">Custom React Page</span>
+                          <span className="text-xs text-amber-700 font-medium">Custom React Page</span>
                         ) : (
-                          <span className="text-xs text-slate-400">Dynamic DB Page</span>
+                          <span className="text-xs text-[#64748B]">Dynamic DB Page</span>
                         )}
                       </td>
 
@@ -572,7 +572,7 @@ export const CrmPublishingPage: React.FC = () => {
                         <div className="flex items-center justify-end gap-2">
                           <Link
                             to={`/crm/publishing/${project.slug}?preview=true`}
-                            className="inline-flex items-center gap-1 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-1.5 rounded-lg transition-colors"
+                            className="inline-flex items-center gap-1 text-xs font-medium bg-amber-50 hover:bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1.5 rounded-lg transition-colors"
                           >
                             <span>Review & Governance</span>
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -582,7 +582,7 @@ export const CrmPublishingPage: React.FC = () => {
                             href={`/projects/${project.slug}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition-colors"
+                            className="p-1.5 text-[#64748B] hover:text-[#172033] hover:bg-slate-100 rounded-lg transition-colors"
                             title="Preview Public Page (Dev)"
                           >
                             <ExternalLink className="w-4 h-4" />

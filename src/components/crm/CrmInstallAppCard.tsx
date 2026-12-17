@@ -108,28 +108,28 @@ export const CrmInstallAppControl: React.FC = () => {
       </div>
 
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-        <DialogContent className="border-slate-800 bg-slate-900 text-slate-100 max-w-md">
+        <DialogContent className="border-slate-200 bg-white text-[#172033] max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-amber-400" />
+            <DialogTitle className="flex items-center gap-2 text-[#172033]">
+              <Smartphone className="w-4 h-4 text-amber-600" />
               Install Naani Projects CRM
             </DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-[#64748B]">
               Add Naani CRM to your home screen or desktop for fast standalone access at /crm.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3 text-xs text-slate-300 py-1">
+          <div className="space-y-3 text-xs text-slate-600 py-1">
             {isIos ? (
-              <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 space-y-1.5">
-                <div className="font-semibold text-white">iPhone / iPad (Safari):</div>
-                <p>1. Tap the <Share className="inline w-3.5 h-3.5 text-sky-400 mx-0.5" /> <strong>Share</strong> icon in Safari&apos;s toolbar.</p>
+              <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 space-y-1.5">
+                <div className="font-semibold text-[#172033]">iPhone / iPad (Safari):</div>
+                <p>1. Tap the <Share className="inline w-3.5 h-3.5 text-sky-600 mx-0.5" /> <strong>Share</strong> icon in Safari&apos;s toolbar.</p>
                 <p>2. Scroll down and tap <strong>Add to Home Screen</strong>.</p>
                 <p>3. Confirm <strong>Naani CRM</strong> and tap <strong>Add</strong>.</p>
               </div>
             ) : (
-              <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 space-y-1.5">
-                <div className="font-semibold text-white">Android Chrome / Desktop:</div>
+              <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 space-y-1.5">
+                <div className="font-semibold text-[#172033]">Android Chrome / Desktop:</div>
                 <p>1. Open the browser menu (<strong>⋮</strong>) or address bar install icon.</p>
                 <p>2. Select <strong>Install app</strong> / <strong>Add to Home screen</strong>.</p>
                 <p>3. On iPhone Safari, tap <strong>Share → Add to Home Screen</strong>.</p>
@@ -142,7 +142,7 @@ export const CrmInstallAppControl: React.FC = () => {
               type="button"
               variant="outline"
               onClick={() => setHelpOpen(false)}
-              className="border-slate-700 text-slate-300"
+              className="bg-white border-slate-300 text-[#172033] hover:bg-slate-50"
             >
               Close
             </Button>

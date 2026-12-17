@@ -227,20 +227,20 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
         <div>
-          <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-            <Users className="w-4 h-4 text-emerald-400" />
+          <h3 className="text-base font-bold text-[#172033] flex items-center gap-2">
+            <Users className="w-4 h-4 text-emerald-700" />
             Audience Targeting &amp; Compliance Eligibility
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#64748B] mt-0.5">
             Only contacts with verified marketing opt-in consent, valid E.164 numbers, and no active suppression are eligible.
           </p>
         </div>
-        <div className="text-xs text-slate-400 flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
-          <ShieldAlert className="w-4 h-4 text-amber-400" />
+        <div className="text-xs text-[#64748B] flex items-center gap-1.5 bg-[#F8FAFC] px-3 py-1.5 rounded-lg border border-[#E2E8F0]">
+          <ShieldAlert className="w-4 h-4 text-amber-700" />
           <span>
             {uploadedSheetMeta
               ? `Using Excel "${uploadedSheetMeta.filename}" (${uploadedSheetMeta.validRows.toLocaleString()} contacts)`
@@ -256,69 +256,69 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
       {/* KPI Counters Banner (Compliant Eligibility Breakdown) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         {/* Total Matching Filters */}
-        <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
-          <span className="text-[11px] text-slate-400 font-medium block">Matching Contacts</span>
-          <span className="text-lg font-bold text-slate-200 mt-0.5 block">
+        <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 text-center">
+          <span className="text-[11px] text-[#64748B] font-medium block">Matching Contacts</span>
+          <span className="text-lg font-bold text-[#172033] mt-0.5 block">
             {audienceStats.totalContacts.toLocaleString()}
           </span>
         </div>
 
         {/* Filter Excluded */}
-        <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
-          <span className="text-[11px] text-slate-400 font-medium block">Filter Excluded</span>
-          <span className="text-lg font-bold text-slate-400 mt-0.5 block">
+        <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 text-center">
+          <span className="text-[11px] text-[#64748B] font-medium block">Filter Excluded</span>
+          <span className="text-lg font-bold text-[#64748B] mt-0.5 block">
             {(audienceStats.filterExcludedContacts || 0).toLocaleString()}
           </span>
         </div>
 
         {/* Invalid Phone */}
-        <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
-          <span className="text-[11px] text-slate-400 font-medium block">Invalid Phone</span>
+        <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 text-center">
+          <span className="text-[11px] text-[#64748B] font-medium block">Invalid Phone</span>
           <span className="text-lg font-bold text-orange-400 mt-0.5 block">
             {(audienceStats.invalidPhoneContacts || 0).toLocaleString()}
           </span>
         </div>
 
         {/* Verified Opt-In */}
-        <div className="bg-slate-950/80 border border-emerald-500/20 rounded-xl p-3 text-center">
-          <span className="text-[11px] text-emerald-400 font-medium block flex items-center justify-center gap-1">
+        <div className="bg-[#F8FAFC] border border-emerald-200 rounded-xl p-3 text-center">
+          <span className="text-[11px] text-emerald-700 font-medium block flex items-center justify-center gap-1">
             <ShieldCheck className="w-3 h-3" />
             Verified Opt-In
           </span>
-          <span className="text-lg font-bold text-emerald-400 mt-0.5 block">
+          <span className="text-lg font-bold text-emerald-700 mt-0.5 block">
             {audienceStats.verifiedOptInContacts.toLocaleString()}
           </span>
         </div>
 
         {/* Unverified Consent */}
-        <div className="bg-slate-950/80 border border-amber-500/20 rounded-xl p-3 text-center">
-          <span className="text-[11px] text-amber-400 font-medium block flex items-center justify-center gap-1">
+        <div className="bg-[#F8FAFC] border border-amber-200 rounded-xl p-3 text-center">
+          <span className="text-[11px] text-amber-700 font-medium block flex items-center justify-center gap-1">
             <AlertTriangle className="w-3 h-3" />
             Unverified
           </span>
-          <span className="text-lg font-bold text-amber-400 mt-0.5 block">
+          <span className="text-lg font-bold text-amber-700 mt-0.5 block">
             {audienceStats.unverifiedContacts.toLocaleString()}
           </span>
         </div>
 
         {/* Suppressed / Duplicates */}
-        <div className="bg-slate-950/80 border border-red-500/20 rounded-xl p-3 text-center">
-          <span className="text-[11px] text-red-400 font-medium block flex items-center justify-center gap-1">
+        <div className="bg-[#F8FAFC] border border-red-200 rounded-xl p-3 text-center">
+          <span className="text-[11px] text-red-600 font-medium block flex items-center justify-center gap-1">
             <XCircle className="w-3 h-3" />
             Suppressed / Dup
           </span>
-          <span className="text-lg font-bold text-red-400 mt-0.5 block">
+          <span className="text-lg font-bold text-red-600 mt-0.5 block">
             {(audienceStats.suppressedContacts + audienceStats.duplicateContacts).toLocaleString()}
           </span>
         </div>
 
         {/* Final Eligible Audience (Hero Pill) */}
-        <div className="bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-3 text-center ring-1 ring-emerald-500/30">
-          <span className="text-[11px] text-emerald-300 font-bold block flex items-center justify-center gap-1">
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center ring-1 ring-emerald-500/30">
+          <span className="text-[11px] text-emerald-700 font-bold block flex items-center justify-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5" />
             Eligible Audience
           </span>
-          <span className="text-xl font-extrabold text-emerald-300 mt-0.5 block">
+          <span className="text-xl font-extrabold text-emerald-700 mt-0.5 block">
             {audienceStats.eligibleAudience.toLocaleString()}
           </span>
         </div>
@@ -328,8 +328,8 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
       <div className="space-y-4 pt-2">
         {/* Source Selection */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-slate-400" />
+          <label className="block text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5 text-[#64748B]" />
             Contact Source
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -349,12 +349,12 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
                 }
                 className={`p-3 rounded-xl border text-left transition-all ${
                   filterCriteria.sourceType === src.id
-                    ? 'bg-amber-500/10 border-amber-500 text-slate-100 ring-1 ring-amber-500/30'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                    ? 'bg-amber-50 border-amber-500 text-[#172033] ring-1 ring-amber-500/30'
+                    : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:border-[#E2E8F0]'
                 }`}
               >
-                <div className="text-xs font-bold text-slate-200">{src.label}</div>
-                <div className="text-[10px] text-slate-500 mt-0.5">{src.desc}</div>
+                <div className="text-xs font-bold text-[#172033]">{src.label}</div>
+                <div className="text-[10px] text-[#64748B] mt-0.5">{src.desc}</div>
               </button>
             ))}
           </div>
@@ -362,7 +362,7 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
 
         {/* Inline Excel / CSV Upload directly inside Step 5 (matches step UI/UX) */}
         {filterCriteria.sourceType === 'spreadsheet_imports' && (
-          <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-4">
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 space-y-4">
             <input
               ref={fileInputRef}
               type="file"
@@ -377,12 +377,12 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h4 className="text-xs font-bold text-slate-100 flex items-center gap-2">
-                  <FileSpreadsheet className="w-4 h-4 text-amber-400" />
+                <h4 className="text-xs font-bold text-[#172033] flex items-center gap-2">
+                  <FileSpreadsheet className="w-4 h-4 text-amber-700" />
                   Upload Excel / CSV File for This Campaign
                 </h4>
-                <p className="text-[11px] text-slate-400 mt-0.5">
-                  Upload <code className="font-mono text-amber-400">.xlsx</code>, <code className="font-mono text-amber-400">.xls</code>, or <code className="font-mono text-amber-400">.csv</code> right here — phone normalization, deduplication, suppression &amp; consent rules apply automatically.
+                <p className="text-[11px] text-[#64748B] mt-0.5">
+                  Upload <code className="font-mono text-amber-700">.xlsx</code>, <code className="font-mono text-amber-700">.xls</code>, or <code className="font-mono text-amber-700">.csv</code> right here — phone normalization, deduplication, suppression &amp; consent rules apply automatically.
                 </p>
               </div>
               {uploadedSheetMeta && onResetUploadedSheet && inlineStep === 'idle' && (
@@ -391,7 +391,7 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
                   variant="outline"
                   size="sm"
                   onClick={onResetUploadedSheet}
-                  className="border-slate-700 text-slate-300 hover:text-white text-[11px] h-7 px-2.5 flex items-center gap-1.5 self-start sm:self-auto"
+                  className="border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-50 hover:text-[#172033] text-[11px] h-7 px-2.5 flex items-center gap-1.5 self-start sm:self-auto"
                 >
                   <RotateCcw className="w-3 h-3" />
                   Use Saved CRM Pool
@@ -400,22 +400,22 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
             </div>
 
             {uploadError && (
-              <div className="bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2 text-xs text-red-300 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+              <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-700 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                 <span>{uploadError}</span>
               </div>
             )}
 
             {uploadedSheetMeta && inlineStep === 'idle' && (
-              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2 text-emerald-200">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 text-emerald-800">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                   <span>
-                    Active Excel: <strong className="text-white">{uploadedSheetMeta.filename}</strong> ({uploadedSheetMeta.validRows.toLocaleString()} valid,{' '}
-                    <strong className="text-emerald-300">{uploadedSheetMeta.eligibleRows.toLocaleString()}</strong> verified opt-in)
+                    Active Excel: <strong className="text-[#172033]">{uploadedSheetMeta.filename}</strong> ({uploadedSheetMeta.validRows.toLocaleString()} valid,{' '}
+                    <strong className="text-emerald-700">{uploadedSheetMeta.eligibleRows.toLocaleString()}</strong> verified opt-in)
                   </span>
                 </div>
-                <span className="text-[11px] font-mono text-emerald-400">
+                <span className="text-[11px] font-mono text-emerald-700">
                   {uploadedSheetMeta.mode === 'replace_campaign' ? 'Campaign Sheet Only' : 'Merged with Pool'}
                 </span>
               </div>
@@ -441,19 +441,19 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
                 onClick={() => !isApplying && fileInputRef.current?.click()}
                 className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
                   isDragOver
-                    ? 'border-amber-400 bg-amber-500/10'
-                    : 'border-slate-800 hover:border-amber-500/40 bg-slate-900/50 hover:bg-slate-900'
+                    ? 'border-amber-400 bg-amber-50'
+                    : 'border-[#E2E8F0] hover:border-amber-200 bg-white hover:bg-white'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
                     {isApplying ? <Loader2 className="w-5 h-5 animate-spin" /> : <UploadCloud className="w-5 h-5" />}
                   </div>
                   <div className="text-center sm:text-left">
-                    <p className="text-xs font-semibold text-slate-100">
+                    <p className="text-xs font-semibold text-[#172033]">
                       {uploadedSheetMeta ? 'Upload Another Excel / CSV File' : 'Drag & drop your Excel / CSV file here'}
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                    <p className="text-[11px] text-[#64748B] mt-0.5">
                       Supports up to 10,000 rows • Auto-detects Phone, Name, Location, Project &amp; Consent columns
                     </p>
                   </div>
@@ -462,22 +462,22 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
                     variant="outline"
                     size="sm"
                     disabled={isApplying}
-                    className="border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white text-xs sm:ml-auto"
+                    className="border-[#E2E8F0] bg-slate-100 text-[#172033] hover:bg-slate-200 hover:text-[#172033] text-xs sm:ml-auto"
                   >
                     Browse Excel / CSV
                   </Button>
                 </div>
               </div>
             ) : (
-              <div className="space-y-4 bg-slate-900/60 border border-slate-800 rounded-xl p-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div className="space-y-4 bg-white border border-[#E2E8F0] rounded-xl p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
                       <FileSpreadsheet className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-slate-100">{selectedFile?.name}</p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-xs font-bold text-[#172033]">{selectedFile?.name}</p>
+                      <p className="text-[11px] text-[#64748B]">
                         {parsedRows.length.toLocaleString()} row(s) parsed •{' '}
                         {columnMappings.filter((m) => m.targetField !== 'ignore').length} column(s) auto-mapped
                       </p>
@@ -490,7 +490,7 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
                       variant="outline"
                       size="sm"
                       onClick={() => setShowMappingEditor((v) => !v)}
-                      className="border-slate-700 text-slate-300 text-[11px] h-7 px-2.5 flex items-center gap-1"
+                      className="border-[#E2E8F0] text-slate-700 text-[11px] h-7 px-2.5 flex items-center gap-1"
                     >
                       {showMappingEditor ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                       Column Mapping
@@ -500,7 +500,7 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
                       variant="outline"
                       size="sm"
                       onClick={handleCancelInlineUpload}
-                      className="border-slate-700 text-slate-300 text-[11px] h-7 px-2.5"
+                      className="border-[#E2E8F0] text-slate-700 text-[11px] h-7 px-2.5"
                     >
                       Cancel
                     </Button>
@@ -527,12 +527,12 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
                       onClick={() => setUploadMode(opt.id)}
                       className={`p-2.5 rounded-xl border text-left transition-all ${
                         uploadMode === opt.id
-                          ? 'bg-amber-500/10 border-amber-500 text-slate-100 ring-1 ring-amber-500/30'
-                          : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                          ? 'bg-amber-50 border-amber-500 text-[#172033] ring-1 ring-amber-500/30'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:border-[#E2E8F0]'
                       }`}
                     >
-                      <div className="text-xs font-bold text-slate-200">{opt.title}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">{opt.desc}</div>
+                      <div className="text-xs font-bold text-[#172033]">{opt.title}</div>
+                      <div className="text-[10px] text-[#64748B] mt-0.5">{opt.desc}</div>
                     </button>
                   ))}
                 </div>
@@ -557,7 +557,7 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
                     size="sm"
                     disabled={isApplying}
                     onClick={handleCancelInlineUpload}
-                    className="border-slate-700 text-slate-300 text-xs"
+                    className="border-[#E2E8F0] text-slate-700 text-xs"
                   >
                     Cancel
                   </Button>
@@ -579,8 +579,8 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
 
         {/* Location Filtering */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-slate-400" />
+          <label className="block text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-[#64748B]" />
             Target Localities (Multi-select)
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -593,8 +593,8 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
                   onClick={() => toggleLocation(loc)}
                   className={`text-xs px-2.5 py-1 rounded-lg border font-medium transition-all ${
                     isSelected
-                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                      ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
+                      : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:text-[#172033]'
                   }`}
                 >
                   {loc}
@@ -606,8 +606,8 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
 
         {/* BHK Filtering */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
-            <Home className="w-3.5 h-3.5 text-slate-400" />
+          <label className="block text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
+            <Home className="w-3.5 h-3.5 text-[#64748B]" />
             BHK Preference (Multi-select)
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -620,8 +620,8 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
                   onClick={() => toggleBhk(bhk)}
                   className={`text-xs px-3 py-1 rounded-lg border font-medium transition-all ${
                     isSelected
-                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                      ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
+                      : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:text-[#172033]'
                   }`}
                 >
                   {bhk}
@@ -633,12 +633,12 @@ export const AudienceSelectionCard: React.FC<AudienceSelectionCardProps> = ({
       </div>
 
       {/* Safety Compliance Notice */}
-      <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex items-start gap-3 text-xs text-slate-400">
-        <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+      <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 flex items-start gap-3 text-xs text-[#64748B]">
+        <ShieldCheck className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
         <div className="leading-relaxed">
-          <span className="font-semibold text-slate-300">Documented Consent Enforcement:</span>{' '}
-          Valid phone numbers without documented opt-in proof remain <span className="text-amber-400">Unverified</span>, and contacts on the{' '}
-          <span className="text-red-400">Global Suppression List</span> or opted-out are automatically excluded. Re-import with mapped <code className="font-mono text-slate-300">consent_status</code> + <code className="font-mono text-slate-300">consent_proof</code> columns or documented proof reference.
+          <span className="font-semibold text-slate-700">Documented Consent Enforcement:</span>{' '}
+          Valid phone numbers without documented opt-in proof remain <span className="text-amber-700">Unverified</span>, and contacts on the{' '}
+          <span className="text-red-600">Global Suppression List</span> or opted-out are automatically excluded. Re-import with mapped <code className="font-mono text-slate-700">consent_status</code> + <code className="font-mono text-slate-700">consent_proof</code> columns or documented proof reference.
         </div>
       </div>
     </div>

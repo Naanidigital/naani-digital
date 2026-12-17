@@ -159,39 +159,39 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
   });
 
   return (
-    <div className="flex flex-col h-full bg-slate-950 min-w-0">
+    <div className="flex flex-col h-full bg-[#F8FAFC] min-w-0">
       {/* 1. Conversation Header */}
-      <div className="p-3.5 md:px-4 md:py-3 border-b border-slate-800 bg-slate-900/90 backdrop-blur flex items-center justify-between gap-2 shrink-0 min-w-0">
+      <div className="p-3.5 md:px-4 md:py-3 border-b border-[#E2E8F0] bg-white backdrop-blur flex items-center justify-between gap-2 shrink-0 min-w-0">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
             onClick={onBackMobile}
-            className="md:hidden p-1.5 -ml-1 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-lg shrink-0"
+            className="md:hidden p-1.5 -ml-1 text-[#64748B] hover:text-[#172033] hover:bg-slate-100 rounded-lg shrink-0"
             title="Back to conversation list"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
 
-          <div className="w-9 h-9 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold text-sm shrink-0">
+          <div className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center font-bold text-sm shrink-0">
             {(conversation.customer_name || "W")[0].toUpperCase()}
           </div>
 
           <div className="min-w-0 flex-1 overflow-hidden">
             <div className="flex items-center gap-2 min-w-0">
-              <h3 className="text-sm font-bold text-slate-100 truncate">
+              <h3 className="text-sm font-bold text-[#172033] truncate">
                 {conversation.customer_name || "WhatsApp Customer"}
               </h3>
               <Badge
                 variant="outline"
                 className={`text-[10px] px-1.5 py-0 uppercase font-mono shrink-0 ${
                   conversation.status === "open"
-                    ? "border-emerald-500/30 text-emerald-400 bg-emerald-500/10"
-                    : "border-slate-700 text-slate-400 bg-slate-800"
+                    ? "border-emerald-200 text-emerald-700 bg-emerald-50"
+                    : "border-[#E2E8F0] text-[#64748B] bg-slate-100"
                 }`}
               >
                 {conversation.status}
               </Badge>
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-400 min-w-0">
+            <div className="flex items-center gap-2 text-xs text-[#64748B] min-w-0">
               <span className="font-mono truncate">{formatPhone(conversation.wa_id)}</span>
               <span className="hidden 2xl:inline shrink-0">&bull;</span>
               <a
@@ -204,7 +204,7 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
                     setComposerError(reason)
                   )
                 }
-                className="text-emerald-400/80 hover:text-emerald-300 hidden 2xl:inline-flex items-center gap-1 text-[11px] shrink-0"
+                className="text-emerald-700 hover:text-emerald-700 hidden 2xl:inline-flex items-center gap-1 text-[11px] shrink-0"
               >
                 Direct WhatsApp
                 <ExternalLink className="w-3 h-3" />
@@ -220,9 +220,9 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
               variant="outline"
               size="sm"
               onClick={() => onToggleStatus("resolved")}
-              className="text-xs h-8 px-2.5 border-slate-700 hover:bg-slate-800 text-slate-300 whitespace-nowrap"
+              className="text-xs h-8 px-2.5 border-[#E2E8F0] hover:bg-slate-100 text-slate-700 whitespace-nowrap"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 mr-1.5 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 mr-1.5 text-emerald-700 shrink-0" />
               <span className="hidden 2xl:inline mr-1">Mark</span>Resolved
             </Button>
           ) : (
@@ -230,9 +230,9 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
               variant="outline"
               size="sm"
               onClick={() => onToggleStatus("open")}
-              className="text-xs h-8 px-2.5 border-slate-700 hover:bg-slate-800 text-slate-300 whitespace-nowrap"
+              className="text-xs h-8 px-2.5 border-[#E2E8F0] hover:bg-slate-100 text-slate-700 whitespace-nowrap"
             >
-              <RotateCcw className="w-3.5 h-3.5 mr-1.5 text-blue-400 shrink-0" />
+              <RotateCcw className="w-3.5 h-3.5 mr-1.5 text-blue-700 shrink-0" />
               Reopen
             </Button>
           )}
@@ -241,8 +241,8 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
             variant="ghost"
             size="sm"
             onClick={onToggleInfoPanel}
-            className={`h-8 w-8 p-0 text-slate-400 hover:text-slate-100 hover:bg-slate-800 shrink-0 ${
-              showInfoPanel ? "bg-slate-800 text-slate-100" : ""
+            className={`h-8 w-8 p-0 text-[#64748B] hover:text-[#172033] hover:bg-slate-100 shrink-0 ${
+              showInfoPanel ? "bg-slate-100 text-[#172033]" : ""
             }`}
             title="Toggle customer details"
           >
@@ -254,7 +254,7 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
       {/* 2. Chat Stream / Message Bubbles */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 bg-slate-950/60"
+        className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 bg-[#F8FAFC]"
       >
         {/* Load Earlier Messages Button */}
         {hasMoreMessages && (
@@ -264,7 +264,7 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
               size="sm"
               onClick={onLoadEarlier}
               disabled={isLoadingMessages}
-              className="text-xs text-slate-400 hover:text-slate-200 hover:bg-slate-900 border border-slate-800"
+              className="text-xs text-[#64748B] hover:text-[#172033] hover:bg-white border border-[#E2E8F0]"
             >
               <ChevronUp className="w-3.5 h-3.5 mr-1" />
               {isLoadingMessages ? "Loading messages..." : "Load earlier messages"}
@@ -273,12 +273,12 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
         )}
 
         {messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center text-slate-500 py-12">
-            <div className="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-center mb-3">
+          <div className="flex flex-col items-center justify-center h-full text-center text-[#64748B] py-12">
+            <div className="w-12 h-12 rounded-2xl bg-white border border-[#E2E8F0] text-[#64748B] flex items-center justify-center mb-3">
               <Clock className="w-6 h-6" />
             </div>
-            <p className="text-sm font-medium text-slate-300">No message history yet</p>
-            <p className="text-xs text-slate-500 max-w-sm mt-1">
+            <p className="text-sm font-medium text-slate-700">No message history yet</p>
+            <p className="text-xs text-[#64748B] max-w-sm mt-1">
               Customer messages received via the WhatsApp webhook will appear here in chronological order.
             </p>
           </div>
@@ -287,7 +287,7 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
             <div key={groupIdx} className="space-y-3">
               {/* Date Header */}
               <div className="flex items-center justify-center my-4">
-                <span className="text-[11px] font-medium bg-slate-900/90 text-slate-400 border border-slate-800 px-3 py-1 rounded-full shadow-sm">
+                <span className="text-[11px] font-medium bg-white text-[#64748B] border border-[#E2E8F0] px-3 py-1 rounded-full shadow-sm">
                   {group.dateDivider}
                 </span>
               </div>
@@ -307,10 +307,10 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
                     <div
                       className={`max-w-[85%] md:max-w-[70%] rounded-2xl px-4 py-2.5 shadow-md relative text-sm ${
                         isInbound
-                          ? "bg-slate-900 text-slate-100 border border-slate-800 rounded-tl-sm"
+                          ? "bg-white text-[#172033] border border-[#E2E8F0] rounded-tl-sm"
                           : isFailed
-                          ? "bg-red-950/60 text-slate-100 border border-red-500/40 rounded-tr-sm"
-                          : "bg-emerald-950/80 text-emerald-50 border border-emerald-600/30 rounded-tr-sm"
+                          ? "bg-red-50 text-[#172033] border border-red-200 rounded-tr-sm"
+                          : "bg-emerald-50 text-[#172033] border border-emerald-200 rounded-tr-sm"
                       }`}
                     >
                       {/* Sender Tag */}
@@ -318,10 +318,10 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
                         <span
                           className={`font-semibold tracking-wide ${
                             isInbound
-                              ? "text-slate-400"
+                              ? "text-[#64748B]"
                               : isFailed
-                              ? "text-red-300"
-                              : "text-emerald-300"
+                              ? "text-red-700"
+                              : "text-emerald-700"
                           }`}
                         >
                           {isInbound
@@ -329,7 +329,7 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
                             : "Staff / Agent"}
                         </span>
                         {msg.message_type !== "text" && (
-                          <span className="uppercase text-[9px] px-1 py-0.2 rounded bg-slate-800/80 text-slate-400">
+                          <span className="uppercase text-[9px] px-1 py-0.2 rounded bg-slate-100 text-[#64748B]">
                             {msg.message_type}
                           </span>
                         )}
@@ -337,7 +337,7 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
 
                       {/* Content rendering */}
                       {msg.media_url && msg.message_type === "image" && (
-                        <div className="mb-2 rounded-lg overflow-hidden border border-slate-800 bg-slate-950">
+                        <div className="mb-2 rounded-lg overflow-hidden border border-[#E2E8F0] bg-[#F8FAFC]">
                           <img
                             src={msg.media_url}
                             alt="WhatsApp Attachment"
@@ -352,7 +352,7 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
                           href={msg.media_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex items-center gap-2 p-2 rounded-lg bg-slate-950/60 border border-slate-800 mb-2 text-xs text-emerald-400 hover:underline"
+                          className="flex items-center gap-2 p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] mb-2 text-xs text-emerald-700 hover:underline"
                         >
                           <FileText className="w-4 h-4 shrink-0" />
                           <span className="truncate">Download Document</span>
@@ -364,23 +364,23 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
                       </p>
 
                       {/* Footer: Timestamp and Status Ticks */}
-                      <div className="flex items-center justify-end gap-1.5 mt-1.5 text-[10px] text-slate-400 font-mono">
+                      <div className="flex items-center justify-end gap-1.5 mt-1.5 text-[10px] text-[#64748B] font-mono">
                         <span>{formatMessageTime(msg.created_at)}</span>
 
                         {!isInbound && (
                           <span title={`Status: ${msg.status}`}>
                             {msg.status === "read" ? (
-                              <CheckCheck className="w-3.5 h-3.5 text-blue-400" />
+                              <CheckCheck className="w-3.5 h-3.5 text-blue-700" />
                             ) : msg.status === "delivered" ? (
-                              <CheckCheck className="w-3.5 h-3.5 text-slate-400" />
+                              <CheckCheck className="w-3.5 h-3.5 text-[#64748B]" />
                             ) : msg.status === "sent" ? (
-                              <Check className="w-3.5 h-3.5 text-slate-400" />
+                              <Check className="w-3.5 h-3.5 text-[#64748B]" />
                             ) : isFailed ? (
                               <span title={formatMetaError(msg.error_message)}>
-                                <AlertCircle className="w-3.5 h-3.5 text-red-400" />
+                                <AlertCircle className="w-3.5 h-3.5 text-red-600" />
                               </span>
                             ) : (
-                              <Clock className="w-3 h-3 text-slate-500" />
+                              <Clock className="w-3 h-3 text-[#64748B]" />
                             )}
                           </span>
                         )}
@@ -388,8 +388,8 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
 
                       {/* Outbound Failure & Retry Action */}
                       {isFailed && (
-                        <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-red-500/20 text-xs">
-                          <span className="text-[11px] text-red-300 font-medium">
+                        <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-red-200 text-xs">
+                          <span className="text-[11px] text-red-700 font-medium">
                             Delivery failed
                           </span>
                           <Button
@@ -397,7 +397,7 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
                             size="sm"
                             disabled={retryingMsgId === msg.id || isSending}
                             onClick={() => handleRetryMessage(msg)}
-                            className="h-6 px-2 text-[10px] bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/30 rounded"
+                            className="h-6 px-2 text-[10px] bg-red-50 hover:bg-red-50 text-red-700 border border-red-200 rounded"
                             title="Retry sending this message to customer"
                           >
                             {retryingMsgId === msg.id ? (
@@ -418,7 +418,7 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
 
                     {/* Detailed Meta Error Breakdown */}
                     {isFailed && msg.error_message && (
-                      <div className="text-[10px] text-red-400/90 mt-1 max-w-[85%] md:max-w-[70%] text-right font-mono bg-red-950/40 border border-red-900/40 rounded px-2.5 py-1">
+                      <div className="text-[10px] text-red-600 mt-1 max-w-[85%] md:max-w-[70%] text-right font-mono bg-red-50 border border-red-200 rounded px-2.5 py-1">
                         {formatMetaError(msg.error_message)}
                       </div>
                     )}
@@ -433,18 +433,18 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
       </div>
 
       {/* 3. Message Composer & Compliance Area */}
-      <div className="p-3 md:p-4 border-t border-slate-800 bg-slate-900/95 backdrop-blur shrink-0">
+      <div className="p-3 md:p-4 border-t border-[#E2E8F0] bg-white backdrop-blur shrink-0">
         {/* Feedback / Success Notice */}
         {sendSuccessNotice && (
-          <div className="mb-2 p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-200 text-xs flex items-center justify-between gap-2 shadow-sm animate-in fade-in duration-150">
+          <div className="mb-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between gap-2 shadow-sm animate-in fade-in duration-150">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>{sendSuccessNotice}</span>
             </div>
             <button
               type="button"
               onClick={() => setSendSuccessNotice(null)}
-              className="text-emerald-400 hover:text-emerald-100 font-bold px-1.5 py-0.5 text-xs"
+              className="text-emerald-700 hover:text-emerald-100 font-bold px-1.5 py-0.5 text-xs"
             >
               ✕
             </button>
@@ -456,20 +456,20 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
           <div
             className={`mb-2 p-3 rounded-xl ${
               isCooldownBlocked
-                ? "bg-amber-950/90 border border-amber-500/50 text-amber-200"
-                : "bg-red-950/90 border border-red-500/50 text-red-200"
+                ? "bg-amber-50 border border-amber-200 text-amber-900"
+                : "bg-red-50 border border-red-200 text-red-800"
             } text-xs flex items-start justify-between gap-2 shadow-md animate-in fade-in duration-150`}
           >
             <div className="flex items-start gap-2 min-w-0">
               {isCooldownBlocked ? (
-                <Clock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
               ) : (
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
               )}
               <div className="leading-relaxed break-words">
                 <span
                   className={`font-semibold block ${
-                    isCooldownBlocked ? "text-amber-300" : "text-red-300"
+                    isCooldownBlocked ? "text-amber-800" : "text-red-700"
                   } mb-0.5`}
                 >
                   {isCooldownBlocked ? "Recipient Pair Pacing Cooldown" : "Delivery Error"}
@@ -485,8 +485,8 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
               }}
               className={`${
                 isCooldownBlocked
-                  ? "text-amber-400 hover:text-amber-100"
-                  : "text-red-400 hover:text-red-100"
+                  ? "text-amber-700 hover:text-amber-100"
+                  : "text-red-600 hover:text-red-100"
               } font-bold px-1.5 py-0.5 rounded text-xs shrink-0`}
               title="Dismiss error"
             >
@@ -498,30 +498,30 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
         {/* 24-Hour WhatsApp Compliance Status */}
         {windowStatus.isOpen ? (
           <div className="flex items-center justify-between text-[11px] mb-2 px-1">
-            <div className="flex items-center gap-1.5 text-emerald-400 font-mono text-[11px]">
-              <Clock className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="flex items-center gap-1.5 text-emerald-700 font-mono text-[11px]">
+              <Clock className="w-3.5 h-3.5 text-emerald-700" />
               <span>24h Service Window: Active ({windowStatus.formattedRemaining})</span>
             </div>
-            <span className="text-[10px] text-slate-500 hidden sm:inline">
-              <kbd className="px-1 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">Enter</kbd> to send &bull; <kbd className="px-1 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">Shift+Enter</kbd> for new line
+            <span className="text-[10px] text-[#64748B] hidden sm:inline">
+              <kbd className="px-1 py-0.5 bg-slate-100 rounded border border-[#E2E8F0] text-slate-700">Enter</kbd> to send &bull; <kbd className="px-1 py-0.5 bg-slate-100 rounded border border-[#E2E8F0] text-slate-700">Shift+Enter</kbd> for new line
             </span>
           </div>
         ) : (
-          <div className="mb-2.5 p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/30 text-amber-200 text-xs flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <div className="mb-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
             <div className="flex-1 text-[11px] leading-relaxed">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-amber-300">
+                <span className="font-bold text-amber-800">
                   24-Hour Customer Window Expired (Meta Policy)
                 </span>
-                <span className="text-[10px] font-mono text-amber-400/80 bg-amber-950 px-1.5 py-0.5 rounded border border-amber-800/40">
+                <span className="text-[10px] font-mono text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
                   Window Closed
                 </span>
               </div>
-              <p className="text-slate-300 mt-1">
+              <p className="text-slate-700 mt-1">
                 WhatsApp Cloud API policy restricts free-form text messages once 24 hours pass since the customer's last reply. Pre-approved templates are required to re-engage.
               </p>
-              <div className="mt-2 pt-1.5 border-t border-amber-500/20 text-[10px] text-amber-300/90 flex flex-wrap items-center justify-between gap-2">
+              <div className="mt-2 pt-1.5 border-t border-amber-200 text-[10px] text-amber-800 flex flex-wrap items-center justify-between gap-2">
                 <span>Message Templates: None registered in account</span>
                 <a
                   href={formatWhatsAppHref(conversation.wa_id)}
@@ -533,7 +533,7 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
                       setComposerError(reason)
                     )
                   }
-                  className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium"
+                  className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-700 font-medium"
                 >
                   Direct WhatsApp Link
                   <ExternalLink className="w-3 h-3" />
@@ -556,13 +556,13 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
                 : "Type message (Notice: free-form text outside 24h window will be rejected by Meta without approved template)..."
             }
             rows={2}
-            className="flex-1 bg-slate-950/80 border-slate-800 focus-visible:ring-emerald-500 text-slate-100 placeholder:text-slate-500 text-xs rounded-xl resize-none py-2 px-3 min-h-[46px] max-h-32 disabled:opacity-60"
+            className="flex-1 bg-[#F8FAFC] border-[#E2E8F0] focus-visible:ring-emerald-500 text-[#172033] placeholder:text-[#64748B] text-xs rounded-xl resize-none py-2 px-3 min-h-[46px] max-h-32 disabled:opacity-60"
           />
 
           <Button
             type="submit"
             disabled={!draft.trim() || isSending}
-            className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold h-11 px-4 rounded-xl shadow-lg shadow-emerald-500/20 disabled:opacity-40 disabled:hover:bg-emerald-600 transition-all shrink-0"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-11 px-4 rounded-xl shadow-xs disabled:opacity-40 disabled:hover:bg-emerald-600 transition-all shrink-0"
             title="Send WhatsApp message"
           >
             {isSending ? (

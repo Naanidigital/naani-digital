@@ -312,7 +312,7 @@ export const CrmProjectReviewPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="p-12 text-center text-slate-400 flex flex-col items-center justify-center">
+      <div className="p-12 text-center text-[#64748B] flex flex-col items-center justify-center">
         <RefreshCw className="w-8 h-8 text-amber-500 animate-spin mb-3" />
         <p className="text-sm">Loading project review data...</p>
       </div>
@@ -323,9 +323,9 @@ export const CrmProjectReviewPage: React.FC = () => {
     return (
       <div className="p-8 max-w-2xl mx-auto text-center space-y-4">
         <AlertTriangle className="w-12 h-12 text-rose-500 mx-auto" />
-        <h2 className="text-xl font-bold text-slate-100">Project Not Found</h2>
-        <p className="text-sm text-slate-400">{error || "Unable to locate project record."}</p>
-        <Button onClick={() => navigate("/crm/publishing")} variant="outline" className="border-slate-800">
+        <h2 className="text-xl font-bold text-[#172033]">Project Not Found</h2>
+        <p className="text-sm text-[#64748B]">{error || "Unable to locate project record."}</p>
+        <Button onClick={() => navigate("/crm/publishing")} variant="outline" className="border-[#E2E8F0]">
           <ChevronLeft className="w-4 h-4 mr-2" />
           Back to Publishing Dashboard
         </Button>
@@ -341,32 +341,32 @@ export const CrmProjectReviewPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <Link
           to="/crm/publishing"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs text-[#64748B] hover:text-[#172033] transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Back to Publishing Dashboard</span>
         </Link>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className="text-xs text-slate-400">Environment:</span>
-          <code className="text-xs font-mono bg-slate-900 border border-slate-800 px-2 py-0.5 rounded text-amber-400">
+          <span className="text-xs text-[#64748B]">Environment:</span>
+          <code className="text-xs font-mono bg-white border border-[#E2E8F0] px-2 py-0.5 rounded text-amber-700">
             LPBD Master Database (lpbdwmpglwdedqdiovqu)
           </code>
         </div>
       </div>
 
       {/* Main Project Header Card */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 flex items-center gap-2.5">
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#172033] flex items-center gap-2.5">
                 <Building2 className="w-7 h-7 text-amber-500" />
                 {project.name}
               </h1>
 
               {isCasagrandEvon && (
-                <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-xs px-2 py-0.5">
+                <Badge className="bg-amber-50 text-amber-800 border-amber-200 text-xs px-2 py-0.5">
                   STAGED DRAFT (PHASE 5A PROTECTED)
                 </Badge>
               )}
@@ -375,26 +375,26 @@ export const CrmProjectReviewPage: React.FC = () => {
                 variant="outline"
                 className={`text-xs px-2.5 py-0.5 capitalize ${
                   project.publish_status === "published"
-                    ? "border-emerald-500/30 text-emerald-400 bg-emerald-500/10"
+                    ? "border-emerald-200 text-emerald-700 bg-emerald-50"
                     : project.publish_status === "draft"
-                    ? "border-amber-500/30 text-amber-400 bg-amber-500/10"
+                    ? "border-amber-200 text-amber-700 bg-amber-50"
                     : project.publish_status === "ready_for_approval"
-                    ? "border-sky-500/30 text-sky-400 bg-sky-500/10"
+                    ? "border-sky-200 text-sky-700 bg-sky-50"
                     : project.publish_status === "approved"
-                    ? "border-purple-500/30 text-purple-400 bg-purple-500/10"
-                    : "border-slate-700 text-slate-400"
+                    ? "border-purple-200 text-purple-700 bg-purple-50"
+                    : "border-[#E2E8F0] text-[#64748B]"
                 }`}
               >
                 Status: {project.publish_status.replace(/_/g, " ")}
               </Badge>
             </div>
 
-            <p className="text-sm text-slate-400 flex items-center gap-2 flex-wrap">
-              <span>Developer: <strong className="text-slate-200">{project.builder}</strong></span>
+            <p className="text-sm text-[#64748B] flex items-center gap-2 flex-wrap">
+              <span>Developer: <strong className="text-[#172033]">{project.builder}</strong></span>
               <span>·</span>
-              <span>Location: <strong className="text-slate-200">{project.location}, {project.city}</strong></span>
+              <span>Location: <strong className="text-[#172033]">{project.location}, {project.city}</strong></span>
               <span>·</span>
-              <span>Canonical URL: <code className="text-slate-500 font-mono text-xs">/projects/{project.slug}</code></span>
+              <span>Canonical URL: <code className="text-[#64748B] font-mono text-xs">/projects/{project.slug}</code></span>
             </p>
           </div>
 
@@ -404,9 +404,9 @@ export const CrmProjectReviewPage: React.FC = () => {
               href={`/projects/${project.slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-[#172033] border border-[#E2E8F0] transition-colors"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+              <ExternalLink className="w-3.5 h-3.5 text-[#64748B]" />
               <span>Public Live Preview</span>
             </a>
 
@@ -421,7 +421,7 @@ export const CrmProjectReviewPage: React.FC = () => {
                   "draft"
                 )
               }
-              className="border-slate-800 text-slate-300 hover:bg-slate-800 text-xs"
+              className="border-[#E2E8F0] text-slate-700 hover:bg-slate-100 text-xs"
             >
               Save Draft
             </Button>
@@ -433,14 +433,14 @@ export const CrmProjectReviewPage: React.FC = () => {
           <div
             className={`mt-4 p-3 rounded-lg text-xs flex items-center gap-2 border ${
               feedbackMessage.type === "success"
-                ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/20"
-                : "bg-rose-500/10 text-rose-300 border-rose-500/20"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-red-50 text-red-700 border-red-200"
             }`}
           >
             {feedbackMessage.type === "success" ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700" />
             ) : (
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
             )}
             <span>{feedbackMessage.text}</span>
           </div>
@@ -448,13 +448,13 @@ export const CrmProjectReviewPage: React.FC = () => {
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-2 text-sm overflow-x-auto scrollbar-none">
+      <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-2 text-sm overflow-x-auto scrollbar-none">
         <button
           onClick={() => setActiveTab("rera")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shrink-0 ${
             activeTab === "rera"
               ? "bg-amber-500 text-slate-950 font-semibold"
-              : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+              : "text-[#64748B] hover:text-[#172033] hover:bg-white"
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
@@ -466,7 +466,7 @@ export const CrmProjectReviewPage: React.FC = () => {
           className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shrink-0 ${
             activeTab === "specs"
               ? "bg-amber-500 text-slate-950 font-semibold"
-              : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+              : "text-[#64748B] hover:text-[#172033] hover:bg-white"
           }`}
         >
           <Layers className="w-4 h-4" />
@@ -478,7 +478,7 @@ export const CrmProjectReviewPage: React.FC = () => {
           className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shrink-0 ${
             activeTab === "preview"
               ? "bg-amber-500 text-slate-950 font-semibold"
-              : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+              : "text-[#64748B] hover:text-[#172033] hover:bg-white"
           }`}
         >
           <Eye className="w-4 h-4" />
@@ -490,7 +490,7 @@ export const CrmProjectReviewPage: React.FC = () => {
           className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shrink-0 ${
             activeTab === "audit"
               ? "bg-amber-500 text-slate-950 font-semibold"
-              : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+              : "text-[#64748B] hover:text-[#172033] hover:bg-white"
           }`}
         >
           <History className="w-4 h-4" />
@@ -503,94 +503,94 @@ export const CrmProjectReviewPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             {/* Regulatory Details Card */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-              <h3 className="text-base font-semibold text-slate-100 flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-emerald-400" />
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-4">
+              <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-emerald-700" />
                 Regulatory & Government Sanction Records
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <label className="text-slate-400 font-medium block mb-1">
+                  <label className="text-[#64748B] font-medium block mb-1">
                     TG RERA Registration Number
                   </label>
                   <Input
                     value={reraNumber}
                     onChange={(e) => setReraNumber(e.target.value)}
                     placeholder="e.g. P02200009350"
-                    className="bg-slate-950 border-slate-800 text-slate-100 font-mono text-sm"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] font-mono text-sm"
                   />
-                  <span className="text-[11px] text-slate-500 mt-1 block">
+                  <span className="text-[11px] text-[#64748B] mt-1 block">
                     Must be verified against official Telangana RERA portal.
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-slate-400 font-medium block mb-1">
+                  <label className="text-[#64748B] font-medium block mb-1">
                     Official Regulatory Promoter Entity
                   </label>
                   <Input
                     value={verifiedPromoter}
                     onChange={(e) => setVerifiedPromoter(e.target.value)}
                     placeholder="Registered promoter company name"
-                    className="bg-slate-950 border-slate-800 text-slate-100 text-sm"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-sm"
                   />
-                  <span className="text-[11px] text-slate-500 mt-1 block">
+                  <span className="text-[11px] text-[#64748B] mt-1 block">
                     Distinguish brand from registered entity.
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="text-slate-400 font-medium block mb-1 text-xs">
+                <label className="text-[#64748B] font-medium block mb-1 text-xs">
                   RERA Verification Evidence & Sanction Reference
                 </label>
                 <Textarea
                   value={reraEvidence}
                   onChange={(e) => setReraEvidence(e.target.value)}
                   placeholder="Record certificate number, sanction permit, statutory completion date, and verification notes..."
-                  className="bg-slate-950 border-slate-800 text-slate-100 text-xs min-h-[90px]"
+                  className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-xs min-h-[90px]"
                 />
               </div>
 
-              <div className="p-3 bg-slate-950 rounded-lg border border-slate-800 flex items-center justify-between text-xs">
+              <div className="p-3 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-400">Telangana RERA Authority:</span>
+                  <span className="text-[#64748B]">Telangana RERA Authority:</span>
                   <a
                     href="https://rerait.telangana.gov.in/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-amber-400 hover:underline flex items-center gap-1 font-mono"
+                    className="text-amber-700 hover:underline flex items-center gap-1 font-mono"
                   >
                     rerait.telangana.gov.in
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
-                <Badge variant="outline" className="border-emerald-500/30 text-emerald-400">
+                <Badge variant="outline" className="border-emerald-200 text-emerald-700">
                   Authority Status: Active
                 </Badge>
               </div>
             </div>
 
             {/* Strict Regulatory Verification Checklist */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-slate-100 flex items-center gap-2">
+                <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
                   <FileCheck2 className="w-5 h-5 text-amber-500" />
                   Strict Regulatory Verification Checklist
                 </h3>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-[#64748B]">
                   {Object.values(verificationChecklist).filter(Boolean).length} of 5 verified
                 </span>
               </div>
 
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#64748B]">
                 Rule: Do not automatically mark a project RERA-verified simply because a registration number is present.
                 All 5 safety standards below must be manually confirmed:
               </p>
 
               <div className="space-y-3 text-xs">
-                <label className="flex items-start gap-3 p-3 bg-slate-950/60 rounded-lg border border-slate-800 hover:border-slate-700 cursor-pointer">
+                <label className="flex items-start gap-3 p-3 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] hover:border-[#E2E8F0] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={verificationChecklist.reraRecordVerified}
@@ -600,19 +600,19 @@ export const CrmProjectReviewPage: React.FC = () => {
                         reraRecordVerified: e.target.checked,
                       }))
                     }
-                    className="mt-0.5 rounded border-slate-700 text-amber-500 focus:ring-amber-500"
+                    className="mt-0.5 rounded border-[#E2E8F0] text-amber-500 focus:ring-amber-500"
                   />
                   <div>
-                    <span className="font-semibold text-slate-200 block">
+                    <span className="font-semibold text-[#172033] block">
                       1. Telangana RERA Registration Verified on Official Government Portal
                     </span>
-                    <span className="text-slate-400">
+                    <span className="text-[#64748B]">
                       Confirmed certificate validity, official permit details, and completion date directly on rerait.telangana.gov.in.
                     </span>
                   </div>
                 </label>
 
-                <label className="flex items-start gap-3 p-3 bg-slate-950/60 rounded-lg border border-slate-800 hover:border-slate-700 cursor-pointer">
+                <label className="flex items-start gap-3 p-3 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] hover:border-[#E2E8F0] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={verificationChecklist.promoterMatchesFiling}
@@ -622,19 +622,19 @@ export const CrmProjectReviewPage: React.FC = () => {
                         promoterMatchesFiling: e.target.checked,
                       }))
                     }
-                    className="mt-0.5 rounded border-slate-700 text-amber-500 focus:ring-amber-500"
+                    className="mt-0.5 rounded border-[#E2E8F0] text-amber-500 focus:ring-amber-500"
                   />
                   <div>
-                    <span className="font-semibold text-slate-200 block">
+                    <span className="font-semibold text-[#172033] block">
                       2. Official Registered Promoter Entity Matches Legal Certificate
                     </span>
-                    <span className="text-slate-400">
+                    <span className="text-[#64748B]">
                       Confirmed company registration (e.g. Casagrand Hyderwise Private Limited) distinct from consumer brand name.
                     </span>
                   </div>
                 </label>
 
-                <label className="flex items-start gap-3 p-3 bg-slate-950/60 rounded-lg border border-slate-800 hover:border-slate-700 cursor-pointer">
+                <label className="flex items-start gap-3 p-3 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] hover:border-[#E2E8F0] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={verificationChecklist.layoutMatchesSanction}
@@ -644,19 +644,19 @@ export const CrmProjectReviewPage: React.FC = () => {
                         layoutMatchesSanction: e.target.checked,
                       }))
                     }
-                    className="mt-0.5 rounded border-slate-700 text-amber-500 focus:ring-amber-500"
+                    className="mt-0.5 rounded border-[#E2E8F0] text-amber-500 focus:ring-amber-500"
                   />
                   <div>
-                    <span className="font-semibold text-slate-200 block">
+                    <span className="font-semibold text-[#172033] block">
                       3. Sanctioned Land Extent & Tower Structure Confirmed
                     </span>
-                    <span className="text-slate-400">
+                    <span className="text-[#64748B]">
                       Structure (e.g. 2B+G+11), tower counts, and apartment totals conform strictly to HMDA building permit.
                     </span>
                   </div>
                 </label>
 
-                <label className="flex items-start gap-3 p-3 bg-slate-950/60 rounded-lg border border-slate-800 hover:border-slate-700 cursor-pointer">
+                <label className="flex items-start gap-3 p-3 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] hover:border-[#E2E8F0] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={verificationChecklist.terminologyStrictSBA}
@@ -666,19 +666,19 @@ export const CrmProjectReviewPage: React.FC = () => {
                         terminologyStrictSBA: e.target.checked,
                       }))
                     }
-                    className="mt-0.5 rounded border-slate-700 text-amber-500 focus:ring-amber-500"
+                    className="mt-0.5 rounded border-[#E2E8F0] text-amber-500 focus:ring-amber-500"
                   />
                   <div>
-                    <span className="font-semibold text-slate-200 block">
+                    <span className="font-semibold text-[#172033] block">
                       4. SBA vs Carpet Area Terminology Verified
                     </span>
-                    <span className="text-slate-400">
+                    <span className="text-[#64748B]">
                       Super built-up areas (e.g. 2,075–2,080 SFT) are never described as carpet areas. Clarifying disclaimers present.
                     </span>
                   </div>
                 </label>
 
-                <label className="flex items-start gap-3 p-3 bg-slate-950/60 rounded-lg border border-slate-800 hover:border-slate-700 cursor-pointer">
+                <label className="flex items-start gap-3 p-3 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] hover:border-[#E2E8F0] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={verificationChecklist.speculativeClaimsPruned}
@@ -688,13 +688,13 @@ export const CrmProjectReviewPage: React.FC = () => {
                         speculativeClaimsPruned: e.target.checked,
                       }))
                     }
-                    className="mt-0.5 rounded border-slate-700 text-amber-500 focus:ring-amber-500"
+                    className="mt-0.5 rounded border-[#E2E8F0] text-amber-500 focus:ring-amber-500"
                   />
                   <div>
-                    <span className="font-semibold text-slate-200 block">
+                    <span className="font-semibold text-[#172033] block">
                       5. Speculative & Unconfirmed Marketing Claims Pruned
                     </span>
-                    <span className="text-slate-400">
+                    <span className="text-[#64748B]">
                       Unconfirmed open-space percentages, speculative walk-in closet claims, or unconfirmed possession guarantees removed.
                     </span>
                   </div>
@@ -705,24 +705,24 @@ export const CrmProjectReviewPage: React.FC = () => {
 
           {/* Right Action Column: Approval Controls */}
           <div className="space-y-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 shadow-xl">
-              <h3 className="text-base font-semibold text-slate-100 flex items-center gap-2">
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-4 shadow-xl">
+              <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-amber-500" />
                 Publishing Governance Controls
               </h3>
 
-              <div className="p-3 bg-slate-950 rounded-lg border border-slate-800 text-xs space-y-1.5">
+              <div className="p-3 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] text-xs space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Current Lifecycle:</span>
-                  <strong className="text-amber-400 capitalize">{project.publish_status}</strong>
+                  <span className="text-[#64748B]">Current Lifecycle:</span>
+                  <strong className="text-amber-700 capitalize">{project.publish_status}</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Reviewer:</span>
-                  <strong className="text-slate-200">{user?.email || "staff@naani.in"}</strong>
+                  <span className="text-[#64748B]">Reviewer:</span>
+                  <strong className="text-[#172033]">{user?.email || "staff@naani.in"}</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Checklist Status:</span>
-                  <strong className={allChecklistPassed ? "text-emerald-400" : "text-amber-400"}>
+                  <span className="text-[#64748B]">Checklist Status:</span>
+                  <strong className={allChecklistPassed ? "text-emerald-700" : "text-amber-700"}>
                     {allChecklistPassed ? "All Verified (5/5)" : "Pending Checks"}
                   </strong>
                 </div>
@@ -758,7 +758,7 @@ export const CrmProjectReviewPage: React.FC = () => {
                       "verification_failed"
                     )
                   }
-                  className="w-full border-rose-500/30 text-rose-400 hover:bg-rose-500/10 text-xs py-2.5 h-auto justify-start text-left whitespace-normal leading-snug"
+                  className="w-full border-red-200 text-red-600 hover:bg-red-50 text-xs py-2.5 h-auto justify-start text-left whitespace-normal leading-snug"
                 >
                   <XCircle className="w-4 h-4 mr-2 shrink-0" />
                   <span>Flag Verification Discrepancy</span>
@@ -776,7 +776,7 @@ export const CrmProjectReviewPage: React.FC = () => {
                     )
                   }
                   disabled={project.publish_status !== "ready_for_approval" && !allChecklistPassed}
-                  className="w-full border-purple-500/30 text-purple-400 hover:bg-purple-500/10 text-xs py-2.5 h-auto justify-start text-left whitespace-normal leading-snug"
+                  className="w-full border-purple-200 text-purple-700 hover:bg-purple-50 text-xs py-2.5 h-auto justify-start text-left whitespace-normal leading-snug"
                 >
                   <ShieldCheck className="w-4 h-4 mr-2 shrink-0" />
                   <span>Senior Sign-off: Approve for Publishing</span>
@@ -795,7 +795,7 @@ export const CrmProjectReviewPage: React.FC = () => {
                   disabled={project.publish_status !== "approved" && !isCasagrandEvon}
                   className={`w-full text-xs py-2.5 h-auto justify-start text-left whitespace-normal leading-snug font-semibold ${
                     isCasagrandEvon
-                      ? "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700"
+                      ? "bg-slate-100 text-[#64748B] cursor-not-allowed border border-[#E2E8F0]"
                       : "bg-amber-500 hover:bg-amber-400 text-slate-950"
                   }`}
                 >
@@ -815,7 +815,7 @@ export const CrmProjectReviewPage: React.FC = () => {
                         "unpublished"
                       )
                     }
-                    className="w-full border-slate-800 text-slate-400 hover:bg-slate-800 text-xs py-2.5 justify-start"
+                    className="w-full border-[#E2E8F0] text-[#64748B] hover:bg-slate-100 text-xs py-2.5 justify-start"
                   >
                     <Lock className="w-4 h-4 mr-2" />
                     Unpublish from Public Catalogue
@@ -824,7 +824,7 @@ export const CrmProjectReviewPage: React.FC = () => {
               </div>
 
               {isCasagrandEvon && (
-                <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs text-amber-300">
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
                   <strong>Phase 5A Guard:</strong> Casagrand Evon is strictly held as an unpublished draft. Public synchronization requires Phase 5B authorization.
                 </div>
               )}
@@ -835,62 +835,62 @@ export const CrmProjectReviewPage: React.FC = () => {
 
       {/* TAB 2: PROJECT SPECIFICATIONS */}
       {activeTab === "specs" && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-6">
-          <h3 className="text-base font-semibold text-slate-100 flex items-center gap-2">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-6">
+          <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
             <Layers className="w-5 h-5 text-amber-500" />
             Project Specifications & Layout Details
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-            <div className="p-4 bg-slate-950 rounded-lg border border-slate-800">
-              <span className="text-slate-500 block">Property Type</span>
-              <strong className="text-slate-200 text-sm">{project.property_type || "Apartment"}</strong>
+            <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0]">
+              <span className="text-[#64748B] block">Property Type</span>
+              <strong className="text-[#172033] text-sm">{project.property_type || "Apartment"}</strong>
             </div>
 
-            <div className="p-4 bg-slate-950 rounded-lg border border-slate-800">
-              <span className="text-slate-500 block">Configurations</span>
-              <strong className="text-slate-200 text-sm">{project.configuration || "3 & 4 BHK"}</strong>
+            <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0]">
+              <span className="text-[#64748B] block">Configurations</span>
+              <strong className="text-[#172033] text-sm">{project.configuration || "3 & 4 BHK"}</strong>
             </div>
 
-            <div className="p-4 bg-slate-950 rounded-lg border border-slate-800">
-              <span className="text-slate-500 block">Pricing Terms</span>
-              <strong className="text-slate-200 text-sm">{project.price_range || "Pricing Upon Request"}</strong>
+            <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0]">
+              <span className="text-[#64748B] block">Pricing Terms</span>
+              <strong className="text-[#172033] text-sm">{project.price_range || "Pricing Upon Request"}</strong>
             </div>
 
-            <div className="p-4 bg-slate-950 rounded-lg border border-slate-800">
-              <span className="text-slate-500 block">Possession Timeline</span>
-              <strong className="text-slate-200 text-sm">{project.possession || "Under Construction"}</strong>
+            <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0]">
+              <span className="text-[#64748B] block">Possession Timeline</span>
+              <strong className="text-[#172033] text-sm">{project.possession || "Under Construction"}</strong>
             </div>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+            <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
               Verified Description
             </h4>
-            <div className="p-4 bg-slate-950 rounded-lg border border-slate-800 text-xs text-slate-300 leading-relaxed">
+            <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] text-xs text-slate-700 leading-relaxed">
               {project.description || "No description recorded."}
             </div>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+            <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
               Unique Selling Propositions (USP)
             </h4>
-            <div className="p-4 bg-slate-950 rounded-lg border border-slate-800 text-xs text-slate-300">
+            <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] text-xs text-slate-700">
               {project.usp || "No USP recorded."}
             </div>
           </div>
 
           {project.amenities && project.amenities.length > 0 && (
             <div>
-              <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+              <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
                 Sanctioned Amenities ({project.amenities.length})
               </h4>
               <div className="flex flex-wrap gap-2">
                 {project.amenities.map((item, idx) => (
                   <span
                     key={idx}
-                    className="text-xs px-2.5 py-1 rounded bg-slate-950 border border-slate-800 text-slate-300"
+                    className="text-xs px-2.5 py-1 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700"
                   >
                     {item}
                   </span>
@@ -903,15 +903,15 @@ export const CrmProjectReviewPage: React.FC = () => {
 
       {/* TAB 3: PUBLIC PAGE PREVIEW */}
       {activeTab === "preview" && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-semibold text-slate-100 flex items-center gap-2">
+              <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
                 <Eye className="w-5 h-5 text-amber-500" />
                 Public Page Rendering Preview
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Target URL: <code className="text-amber-400 font-mono">/projects/{project.slug}</code>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                Target URL: <code className="text-amber-700 font-mono">/projects/{project.slug}</code>
               </p>
             </div>
             <a
@@ -926,7 +926,7 @@ export const CrmProjectReviewPage: React.FC = () => {
           </div>
 
           {/* Embedded Iframe Preview Container */}
-          <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950 h-[650px] shadow-inner">
+          <div className="border border-[#E2E8F0] rounded-xl overflow-hidden bg-[#F8FAFC] h-[650px] shadow-inner">
             <iframe
               src={`/projects/${project.slug}`}
               title="Project Live Preview"
@@ -938,8 +938,8 @@ export const CrmProjectReviewPage: React.FC = () => {
 
       {/* TAB 4: AUDIT HISTORY LOG */}
       {activeTab === "audit" && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4">
-          <h3 className="text-base font-semibold text-slate-100 flex items-center gap-2">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
+          <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
             <History className="w-5 h-5 text-amber-500" />
             Chronological Publishing Governance Audit Log
           </h3>
@@ -948,30 +948,30 @@ export const CrmProjectReviewPage: React.FC = () => {
             {auditLogs.map((log) => (
               <div
                 key={log.id}
-                className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-2 text-xs"
+                className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] space-y-2 text-xs"
               >
-                <div className="flex items-center justify-between text-slate-400">
+                <div className="flex items-center justify-between text-[#64748B]">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-200 capitalize">
+                    <span className="font-semibold text-[#172033] capitalize">
                       {log.action.replace(/_/g, " ")}
                     </span>
-                    <Badge variant="outline" className="border-slate-700 text-slate-300 text-[10px]">
+                    <Badge variant="outline" className="border-[#E2E8F0] text-slate-700 text-[10px]">
                       {log.from_status} → {log.to_status}
                     </Badge>
                   </div>
-                  <span className="text-slate-500 font-mono text-[11px]">
+                  <span className="text-[#64748B] font-mono text-[11px]">
                     {new Date(log.created_at).toLocaleString()}
                   </span>
                 </div>
 
-                <p className="text-slate-300">
-                  <strong className="text-slate-400">Reason / Evidence:</strong> {log.reason}
+                <p className="text-slate-700">
+                  <strong className="text-[#64748B]">Reason / Evidence:</strong> {log.reason}
                 </p>
 
-                <div className="flex items-center gap-3 text-slate-500 text-[11px] pt-1 border-t border-slate-900">
-                  <span>Performer: <code className="text-slate-400">{log.performer_email || "System"}</code></span>
+                <div className="flex items-center gap-3 text-[#64748B] text-[11px] pt-1 border-t border-slate-900">
+                  <span>Performer: <code className="text-[#64748B]">{log.performer_email || "System"}</code></span>
                   <span>·</span>
-                  <span>Project ID: <code className="text-slate-400">{log.project_id.slice(0, 8)}...</code></span>
+                  <span>Project ID: <code className="text-[#64748B]">{log.project_id.slice(0, 8)}...</code></span>
                 </div>
               </div>
             ))}
@@ -981,44 +981,44 @@ export const CrmProjectReviewPage: React.FC = () => {
 
       {/* Administrative Confirmation Modal */}
       <Dialog open={actionModalOpen} onOpenChange={setActionModalOpen}>
-        <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-lg">
+        <DialogContent className="bg-white border-[#E2E8F0] text-[#172033] max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-amber-500" />
               {pendingAction?.title}
             </DialogTitle>
-            <DialogDescription className="text-slate-400 text-xs mt-1">
+            <DialogDescription className="text-[#64748B] text-xs mt-1">
               {pendingAction?.description}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2 text-xs">
-            <div className="p-3 bg-slate-950 rounded-lg border border-slate-800 space-y-1">
+            <div className="p-3 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] space-y-1">
               <div className="flex justify-between">
-                <span className="text-slate-400">Target Project:</span>
-                <strong className="text-slate-200">{project.name}</strong>
+                <span className="text-[#64748B]">Target Project:</span>
+                <strong className="text-[#172033]">{project.name}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Transition:</span>
-                <strong className="text-amber-400">
+                <span className="text-[#64748B]">Transition:</span>
+                <strong className="text-amber-700">
                   {project.publish_status} → {pendingAction?.targetStatus}
                 </strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Administrator:</span>
-                <strong className="text-slate-200">{user?.email || "staff@naani.in"}</strong>
+                <span className="text-[#64748B]">Administrator:</span>
+                <strong className="text-[#172033]">{user?.email || "staff@naani.in"}</strong>
               </div>
             </div>
 
             <div>
-              <label className="text-slate-300 font-medium block mb-1.5">
+              <label className="text-slate-700 font-medium block mb-1.5">
                 Administrative Justification / Audit Reason (Required)
               </label>
               <Textarea
                 value={actionReason}
                 onChange={(e) => setActionReason(e.target.value)}
                 placeholder="State regulatory justification, verification references, or sign-off authority..."
-                className="bg-slate-950 border-slate-800 text-slate-100 text-xs min-h-[90px]"
+                className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-xs min-h-[90px]"
               />
             </div>
           </div>
@@ -1028,7 +1028,7 @@ export const CrmProjectReviewPage: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => setActionModalOpen(false)}
-              className="border-slate-800 text-slate-400 hover:bg-slate-800"
+              className="border-[#E2E8F0] text-[#64748B] hover:bg-slate-100"
             >
               Cancel
             </Button>

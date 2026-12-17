@@ -517,27 +517,27 @@ export const CrmCampaignsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Main Navigation Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-5">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-              <Send className="w-5 h-5 text-amber-400" />
+            <h1 className="text-xl font-bold text-[#172033] flex items-center gap-2">
+              <Send className="w-5 h-5 text-amber-700" />
               WhatsApp Campaign Manager
             </h1>
-            <span className="text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded font-mono uppercase font-bold">
+            <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded font-mono uppercase font-bold">
               {IS_CRM_STAGING ? 'Staging: ' : 'Production: '}
               {CRM_PROJECT_REF}
             </span>
             {IS_CRM_STAGING && (
-              <span className="text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded font-mono uppercase font-bold">
+              <span className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded font-mono uppercase font-bold">
                 STAGING — CAMPAIGN EXECUTION DISABLED
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#64748B] mt-1">
             WhatsApp campaign preparation &amp; governance connected to{' '}
             {IS_CRM_STAGING ? 'staging' : 'production'} Supabase backend (
-            <code className="text-emerald-400">{CRM_PROJECT_REF}</code>
+            <code className="text-emerald-700">{CRM_PROJECT_REF}</code>
             ). Template authoring, audience snapshots, approvals, and scheduling are enabled; live message sending is disabled on staging.
           </p>
         </div>
@@ -548,9 +548,9 @@ export const CrmCampaignsPage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => loadDemoFixture('sample')}
-            className="border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-700 text-xs h-8"
+            className="border-[#E2E8F0] bg-slate-100 text-[#172033] hover:bg-slate-200 text-xs h-8"
           >
-            <Sparkles className="w-3.5 h-3.5 mr-1.5 text-amber-400" />
+            <Sparkles className="w-3.5 h-3.5 mr-1.5 text-amber-700" />
             Load Sample CSV
           </Button>
 
@@ -566,12 +566,12 @@ export const CrmCampaignsPage: React.FC = () => {
       </div>
 
       {/* 7 Dedicated Sub-Navigation Tabs (Section 3 Requirement) */}
-      <div className="flex border-b border-slate-800 gap-1 sm:gap-4 text-xs font-medium overflow-x-auto pb-px">
+      <div className="flex border-b border-[#E2E8F0] gap-1 sm:gap-4 text-xs font-medium overflow-x-auto pb-px">
         {/* 1. Overview */}
         <button
           onClick={() => setActiveTab('dashboard')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'dashboard' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+            activeTab === 'dashboard' ? 'text-amber-700 font-bold' : 'text-[#64748B] hover:text-[#172033]'
           }`}
         >
           <Activity className="w-4 h-4" />
@@ -585,7 +585,7 @@ export const CrmCampaignsPage: React.FC = () => {
         <button
           onClick={() => handleOpenComposer()}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'create' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+            activeTab === 'create' ? 'text-amber-700 font-bold' : 'text-[#64748B] hover:text-[#172033]'
           }`}
         >
           <Plus className="w-4 h-4" />
@@ -599,7 +599,7 @@ export const CrmCampaignsPage: React.FC = () => {
         <button
           onClick={() => setActiveTab('templates')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'templates' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+            activeTab === 'templates' ? 'text-amber-700 font-bold' : 'text-[#64748B] hover:text-[#172033]'
           }`}
         >
           <BookOpen className="w-4 h-4" />
@@ -613,7 +613,7 @@ export const CrmCampaignsPage: React.FC = () => {
         <button
           onClick={() => setActiveTab('approvals')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'approvals' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+            activeTab === 'approvals' ? 'text-amber-700 font-bold' : 'text-[#64748B] hover:text-[#172033]'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
@@ -627,7 +627,7 @@ export const CrmCampaignsPage: React.FC = () => {
         <button
           onClick={() => setActiveTab('history')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'history' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+            activeTab === 'history' ? 'text-amber-700 font-bold' : 'text-[#64748B] hover:text-[#172033]'
           }`}
         >
           <History className="w-4 h-4" />
@@ -641,7 +641,7 @@ export const CrmCampaignsPage: React.FC = () => {
         <button
           onClick={() => setActiveTab('imports')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'imports' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+            activeTab === 'imports' ? 'text-amber-700 font-bold' : 'text-[#64748B] hover:text-[#172033]'
           }`}
         >
           <FileSpreadsheet className="w-4 h-4" />
@@ -655,7 +655,7 @@ export const CrmCampaignsPage: React.FC = () => {
         <button
           onClick={() => setActiveTab('suppression')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'suppression' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+            activeTab === 'suppression' ? 'text-amber-700 font-bold' : 'text-[#64748B] hover:text-[#172033]'
           }`}
         >
           <ShieldAlert className="w-4 h-4" />
@@ -669,7 +669,7 @@ export const CrmCampaignsPage: React.FC = () => {
         <button
           onClick={() => setActiveTab('billing')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'billing' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+            activeTab === 'billing' ? 'text-amber-700 font-bold' : 'text-[#64748B] hover:text-[#172033]'
           }`}
         >
           <Receipt className="w-4 h-4" />
@@ -683,7 +683,7 @@ export const CrmCampaignsPage: React.FC = () => {
         <button
           onClick={() => setActiveTab('delivery_analytics')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'delivery_analytics' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+            activeTab === 'delivery_analytics' ? 'text-amber-700 font-bold' : 'text-[#64748B] hover:text-[#172033]'
           }`}
         >
           <BarChart2 className="w-4 h-4" />
@@ -697,7 +697,7 @@ export const CrmCampaignsPage: React.FC = () => {
         <button
           onClick={() => setActiveTab('intelligence')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'intelligence' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+            activeTab === 'intelligence' ? 'text-amber-700 font-bold' : 'text-[#64748B] hover:text-[#172033]'
           }`}
         >
           <BarChart2 className="w-4 h-4" />
@@ -711,7 +711,7 @@ export const CrmCampaignsPage: React.FC = () => {
         <button
           onClick={() => setActiveTab('settings')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'settings' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+            activeTab === 'settings' ? 'text-amber-700 font-bold' : 'text-[#64748B] hover:text-[#172033]'
           }`}
         >
           <Settings className="w-4 h-4" />
@@ -777,54 +777,54 @@ export const CrmCampaignsPage: React.FC = () => {
         <div className="space-y-6">
           {/* Compliant Audience Metric Pills */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-              <span className="text-[10px] font-mono uppercase text-slate-400">Total Filtered Audience</span>
-              <p className="text-xl font-bold text-slate-100 font-mono mt-0.5">
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+              <span className="text-[10px] font-mono uppercase text-[#64748B]">Total Filtered Audience</span>
+              <p className="text-xl font-bold text-[#172033] font-mono mt-0.5">
                 {filteredAudience.totalAudience.toLocaleString()}
               </p>
-              <span className="text-[11px] text-slate-500">From CRM and imports</span>
+              <span className="text-[11px] text-[#64748B]">From CRM and imports</span>
             </div>
 
-            <div className="bg-slate-900 border border-emerald-500/30 rounded-xl p-4">
-              <span className="text-[10px] font-mono uppercase text-emerald-400 flex items-center gap-1">
+            <div className="bg-white border border-emerald-200 rounded-xl p-4">
+              <span className="text-[10px] font-mono uppercase text-emerald-700 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" /> Verified Opt-In
               </span>
-              <p className="text-xl font-bold text-emerald-400 font-mono mt-0.5">
+              <p className="text-xl font-bold text-emerald-700 font-mono mt-0.5">
                 {filteredAudience.sendableCount.toLocaleString()}
               </p>
-              <span className="text-[11px] text-slate-500">Eligible for campaign dispatch</span>
+              <span className="text-[11px] text-[#64748B]">Eligible for campaign dispatch</span>
             </div>
 
-            <div className="bg-slate-900 border border-amber-500/30 rounded-xl p-4">
-              <span className="text-[10px] font-mono uppercase text-amber-400 flex items-center gap-1">
+            <div className="bg-white border border-amber-200 rounded-xl p-4">
+              <span className="text-[10px] font-mono uppercase text-amber-700 flex items-center gap-1">
                 <AlertTriangle className="w-3.5 h-3.5" /> Unverified Consent
               </span>
-              <p className="text-xl font-bold text-amber-400 font-mono mt-0.5">
+              <p className="text-xl font-bold text-amber-700 font-mono mt-0.5">
                 {filteredAudience.unverifiedCount.toLocaleString()}
               </p>
-              <span className="text-[11px] text-slate-500">Requires documented opt-in proof</span>
+              <span className="text-[11px] text-[#64748B]">Requires documented opt-in proof</span>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-              <span className="text-[10px] font-mono uppercase text-red-400">Suppressed / Opted-Out</span>
-              <p className="text-xl font-bold text-red-400 font-mono mt-0.5">
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+              <span className="text-[10px] font-mono uppercase text-red-600">Suppressed / Opted-Out</span>
+              <p className="text-xl font-bold text-red-600 font-mono mt-0.5">
                 {filteredAudience.suppressedCount.toLocaleString()}
               </p>
-              <span className="text-[11px] text-slate-500">Excluded from all sends</span>
+              <span className="text-[11px] text-[#64748B]">Excluded from all sends</span>
             </div>
           </div>
 
           {/* Persistent Pool Sync Notice */}
           {contactSyncNotice && (
-            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-2.5 text-xs text-emerald-200 flex items-center justify-between gap-3">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 text-xs text-emerald-800 flex items-center justify-between gap-3">
               <span className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-emerald-700 flex-shrink-0" />
                 {contactSyncNotice}
               </span>
               <button
                 type="button"
                 onClick={() => setContactSyncNotice(null)}
-                className="text-emerald-400 hover:text-emerald-200 text-[11px] font-medium"
+                className="text-emerald-700 hover:text-emerald-800 text-[11px] font-medium"
               >
                 Dismiss
               </button>
@@ -832,14 +832,14 @@ export const CrmCampaignsPage: React.FC = () => {
           )}
 
           {/* Import Flow Area */}
-          <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-6">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
               <div>
-                <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                  <FileSpreadsheet className="w-5 h-5 text-amber-400" />
+                <h3 className="text-base font-bold text-[#172033] flex items-center gap-2">
+                  <FileSpreadsheet className="w-5 h-5 text-amber-700" />
                   Import Spreadsheet (CSV / Excel)
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[#64748B] mt-0.5">
                   Contacts imported here are permanently saved to your CRM Contact Pool and automatically loaded for all future campaigns.
                 </p>
               </div>
@@ -849,7 +849,7 @@ export const CrmCampaignsPage: React.FC = () => {
                   variant="outline"
                   size="sm"
                   onClick={handleResetImport}
-                  className="border-slate-700 text-slate-300 text-xs"
+                  className="border-[#E2E8F0] text-slate-700 text-xs"
                 >
                   Upload Another File
                 </Button>
@@ -876,7 +876,7 @@ export const CrmCampaignsPage: React.FC = () => {
                   <Button
                     variant="outline"
                     onClick={handleResetImport}
-                    className="border-slate-700 text-slate-300 text-xs"
+                    className="border-[#E2E8F0] text-slate-700 text-xs"
                   >
                     Cancel
                   </Button>
@@ -914,10 +914,10 @@ export const CrmCampaignsPage: React.FC = () => {
           </div>
 
           {/* Imported Contacts Filtering & Preview */}
-          <div className="space-y-4 pt-4 border-t border-slate-800">
+          <div className="space-y-4 pt-4 border-t border-[#E2E8F0]">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                <Users className="w-5 h-5 text-amber-400" />
+              <h3 className="text-base font-bold text-[#172033] flex items-center gap-2">
+                <Users className="w-5 h-5 text-amber-700" />
                 Imported Contacts &amp; Audience Filter
               </h3>
               {allContacts.length > 0 && (
@@ -925,7 +925,7 @@ export const CrmCampaignsPage: React.FC = () => {
                   variant="outline"
                   size="sm"
                   onClick={handleClearAllContacts}
-                  className="border-slate-700 text-slate-300 hover:text-red-300 hover:border-red-500/40 text-xs"
+                  className="border-[#E2E8F0] text-slate-700 hover:text-red-700 hover:border-red-200 text-xs"
                 >
                   Clear Imported Contacts
                 </Button>

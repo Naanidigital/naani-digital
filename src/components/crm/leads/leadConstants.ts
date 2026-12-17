@@ -20,14 +20,14 @@ export const LEAD_STATUS_OPTIONS: Array<{
   label: string;
   badgeClass: string;
 }> = [
-  { value: "new", label: "New", badgeClass: "bg-blue-500/15 text-blue-300 border-blue-500/30" },
-  { value: "contacted", label: "Contacted", badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
-  { value: "qualified", label: "Qualified", badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
-  { value: "site_visit_scheduled", label: "Site Visit", badgeClass: "bg-purple-500/15 text-purple-300 border-purple-500/30" },
-  { value: "negotiation", label: "Negotiation", badgeClass: "bg-orange-500/15 text-orange-300 border-orange-500/30" },
-  { value: "closed_won", label: "Closed Won", badgeClass: "bg-green-500/15 text-green-300 border-green-500/30" },
-  { value: "closed_lost", label: "Closed Lost", badgeClass: "bg-rose-500/15 text-rose-300 border-rose-500/30" },
-  { value: "archived", label: "Archived", badgeClass: "bg-slate-700/40 text-slate-300 border-slate-600/40" },
+  { value: "new", label: "New", badgeClass: "bg-blue-50 text-blue-700 border-blue-200" },
+  { value: "contacted", label: "Contacted", badgeClass: "bg-amber-50 text-amber-800 border-amber-200" },
+  { value: "qualified", label: "Qualified", badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  { value: "site_visit_scheduled", label: "Site Visit", badgeClass: "bg-purple-50 text-purple-700 border-purple-200" },
+  { value: "negotiation", label: "Negotiation", badgeClass: "bg-orange-50 text-orange-800 border-orange-200" },
+  { value: "closed_won", label: "Closed Won", badgeClass: "bg-green-50 text-green-700 border-green-200" },
+  { value: "closed_lost", label: "Closed Lost", badgeClass: "bg-red-50 text-red-700 border-red-200" },
+  { value: "archived", label: "Archived", badgeClass: "bg-slate-100 text-slate-600 border-slate-200" },
 ];
 
 export const LEAD_SOURCE_OPTIONS: Array<{ value: string; label: string }> = [
@@ -101,10 +101,10 @@ export const FOLLOW_UP_PRIORITY_OPTIONS: Array<{
   label: string;
   badgeClass: string;
 }> = [
-  { value: "urgent", label: "Urgent", badgeClass: "bg-rose-500/20 text-rose-300 border-rose-500/40" },
-  { value: "high", label: "High", badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
-  { value: "medium", label: "Medium", badgeClass: "bg-blue-500/15 text-blue-300 border-blue-500/30" },
-  { value: "low", label: "Low", badgeClass: "bg-slate-700/50 text-slate-300 border-slate-600/40" },
+  { value: "urgent", label: "Urgent", badgeClass: "bg-red-50 text-red-700 border-red-200" },
+  { value: "high", label: "High", badgeClass: "bg-amber-50 text-amber-800 border-amber-200" },
+  { value: "medium", label: "Medium", badgeClass: "bg-blue-50 text-blue-700 border-blue-200" },
+  { value: "low", label: "Low", badgeClass: "bg-slate-100 text-slate-600 border-slate-200" },
 ];
 
 export const FOLLOW_UP_STATUS_OPTIONS: Array<{ value: FollowUpStatus; label: string }> = [
@@ -119,12 +119,12 @@ export const SITE_VISIT_STATUS_OPTIONS: Array<{
   label: string;
   badgeClass: string;
 }> = [
-  { value: "scheduled", label: "Scheduled", badgeClass: "bg-blue-500/15 text-blue-300 border-blue-500/30" },
-  { value: "confirmed", label: "Confirmed", badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
-  { value: "completed", label: "Completed", badgeClass: "bg-green-500/15 text-green-300 border-green-500/30" },
-  { value: "rescheduled", label: "Rescheduled", badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
-  { value: "no_show", label: "No Show", badgeClass: "bg-rose-500/15 text-rose-300 border-rose-500/30" },
-  { value: "cancelled", label: "Cancelled", badgeClass: "bg-slate-700/50 text-slate-300 border-slate-600/40" },
+  { value: "scheduled", label: "Scheduled", badgeClass: "bg-blue-50 text-blue-700 border-blue-200" },
+  { value: "confirmed", label: "Confirmed", badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  { value: "completed", label: "Completed", badgeClass: "bg-green-50 text-green-700 border-green-200" },
+  { value: "rescheduled", label: "Rescheduled", badgeClass: "bg-amber-50 text-amber-800 border-amber-200" },
+  { value: "no_show", label: "No Show", badgeClass: "bg-red-50 text-red-700 border-red-200" },
+  { value: "cancelled", label: "Cancelled", badgeClass: "bg-slate-100 text-slate-600 border-slate-200" },
 ];
 
 export const INTEREST_AFTER_VISIT_OPTIONS: Array<{
@@ -142,7 +142,7 @@ export const ACTIVITY_TYPE_META: Record<
   { label: string; colorClass: string }
 > = {
   lead_created: { label: "Lead Created", colorClass: "bg-blue-500/15 text-blue-300 border-blue-500/30" },
-  lead_updated: { label: "Lead Updated", colorClass: "bg-slate-700/50 text-slate-200 border-slate-600/50" },
+  lead_updated: { label: "Lead Updated", colorClass: "bg-slate-100 text-slate-700 border-slate-200" },
   status_changed: { label: "Status Changed", colorClass: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
   owner_assigned: { label: "Owner Assigned", colorClass: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30" },
   owner_reassigned: { label: "Owner Reassigned", colorClass: "bg-indigo-500/20 text-indigo-200 border-indigo-400/40" },
@@ -151,7 +151,7 @@ export const ACTIVITY_TYPE_META: Record<
   follow_up_updated: { label: "Follow-up Updated", colorClass: "bg-purple-500/15 text-purple-300 border-purple-500/30" },
   follow_up_completed: { label: "Follow-up Completed", colorClass: "bg-green-500/15 text-green-300 border-green-500/30" },
   follow_up_rescheduled: { label: "Follow-up Rescheduled", colorClass: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
-  follow_up_cancelled: { label: "Follow-up Cancelled", colorClass: "bg-slate-700/50 text-slate-300 border-slate-600/40" },
+  follow_up_cancelled: { label: "Follow-up Cancelled", colorClass: "bg-slate-100 text-slate-600 border-slate-200" },
   property_associated: { label: "Property Updated", colorClass: "bg-teal-500/15 text-teal-300 border-teal-500/30" },
   customer_interaction: { label: "Customer Interaction", colorClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
   website_submission: { label: "Website Submission", colorClass: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
@@ -163,15 +163,15 @@ export const ACTIVITY_TYPE_META: Record<
   site_visit_updated: { label: "Site Visit Updated", colorClass: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30" },
   site_visit_completed: { label: "Site Visit Completed", colorClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
   site_visit_rescheduled: { label: "Site Visit Rescheduled", colorClass: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
-  site_visit_cancelled: { label: "Site Visit Cancelled", colorClass: "bg-slate-700/50 text-slate-300 border-slate-600/40" },
+  site_visit_cancelled: { label: "Site Visit Cancelled", colorClass: "bg-slate-100 text-slate-600 border-slate-200" },
   site_visit_no_show: { label: "Site Visit No Show", colorClass: "bg-rose-500/15 text-rose-300 border-rose-500/30" },
-  alert_dismissed: { label: "Alert Dismissed", colorClass: "bg-slate-700/50 text-slate-300 border-slate-600/40" },
+  alert_dismissed: { label: "Alert Dismissed", colorClass: "bg-slate-100 text-slate-600 border-slate-200" },
   alert_resolved: { label: "Alert Resolved", colorClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
 };
 
 export const getStatusBadgeClass = (status: string): string =>
   LEAD_STATUS_OPTIONS.find((item) => item.value === status)?.badgeClass ??
-  "bg-slate-800 text-slate-300 border-slate-700";
+  "bg-slate-100 text-slate-700 border-slate-200";
 
 export const formatTelHref = (phone: string): string => {
   const cleaned = phone.replace(/[^\d+]/g, "");

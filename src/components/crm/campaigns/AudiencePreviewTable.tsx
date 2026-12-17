@@ -42,28 +42,28 @@ export const AudiencePreviewTable: React.FC<AudiencePreviewTableProps> = ({
     }
     if (c.isDuplicateInFile) {
       return (
-        <span className="inline-flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded text-[10px] font-mono">
+        <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded text-[10px] font-mono">
           <Copy className="w-3 h-3" /> Duplicate
         </span>
       );
     }
     if (c.isSuppressed || c.consent.status === 'opted_out' || c.consent.status === 'suppressed') {
       return (
-        <span className="inline-flex items-center gap-1 bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded text-[10px] font-mono">
+        <span className="inline-flex items-center gap-1 bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded text-[10px] font-mono">
           <Ban className="w-3 h-3" /> {c.consent.status === 'opted_out' ? 'Opted-Out' : 'Suppressed'}
         </span>
       );
     }
     if (c.consent.status === 'opted_in') {
       return (
-        <span className="inline-flex items-center gap-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px] font-mono">
+        <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded text-[10px] font-mono">
           <ShieldCheck className="w-3 h-3" /> Verified Opt-In
         </span>
       );
     }
     return (
       <span
-        className="inline-flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded text-[10px] font-mono"
+        className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded text-[10px] font-mono"
         title={c.consent.proofNotes || 'Missing documented consent source or proof reference'}
       >
         <ShieldAlert className="w-3 h-3" /> Unverified Consent
@@ -73,10 +73,10 @@ export const AudiencePreviewTable: React.FC<AudiencePreviewTableProps> = ({
 
   return (
     <div className="space-y-3">
-      <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/40">
+      <div className="border border-[#E2E8F0] rounded-xl overflow-hidden bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-900/90 border-b border-slate-800 text-slate-400 uppercase text-[10px] tracking-wider font-mono">
+          <table className="w-full text-left text-xs text-slate-700">
+            <thead className="bg-white border-b border-[#E2E8F0] text-[#64748B] uppercase text-[10px] tracking-wider font-mono">
               <tr>
                 <th className="py-3 px-4">Contact</th>
                 <th className="py-3 px-4">Phone (E.164)</th>
@@ -86,22 +86,22 @@ export const AudiencePreviewTable: React.FC<AudiencePreviewTableProps> = ({
                 <th className="py-3 px-4 text-right">Consent &amp; Eligibility</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-sans">
+            <tbody className="divide-y divide-slate-100 font-sans">
               {currentBatch.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500">
+                  <td colSpan={6} className="py-8 text-center text-[#64748B]">
                     No contacts match the selected filters.
                   </td>
                 </tr>
               ) : (
                 currentBatch.map((contact, idx) => (
-                  <tr key={idx} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="py-3 px-4 font-medium text-slate-100">
+                  <tr key={idx} className="hover:bg-slate-100 transition-colors">
+                    <td className="py-3 px-4 font-medium text-[#172033]">
                       <div className="flex items-center gap-2">
                         <span>{contact.name || 'Unnamed Contact'}</span>
                         {contact.isDuplicateInCrm && (
                           <span
-                            className="text-[9px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.2 rounded font-mono"
+                            className="text-[9px] bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.2 rounded font-mono"
                             title="Exists in CRM Leads database"
                           >
                             CRM Match
@@ -109,33 +109,33 @@ export const AudiencePreviewTable: React.FC<AudiencePreviewTableProps> = ({
                         )}
                       </div>
                     </td>
-                    <td className="py-3 px-4 font-mono text-slate-300">
+                    <td className="py-3 px-4 font-mono text-slate-700">
                       {contact.formattedPhone || contact.rawPhone}
                     </td>
-                    <td className="py-3 px-4 text-slate-400">
+                    <td className="py-3 px-4 text-[#64748B]">
                       <div className="truncate max-w-xs">
                         <span>{contact.location || '—'}</span>
                         {contact.propertyInterest && (
-                          <span className="text-slate-500 block text-[11px]">
+                          <span className="text-[#64748B] block text-[11px]">
                             {contact.propertyInterest}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-slate-400">
+                    <td className="py-3 px-4 text-[#64748B]">
                       <span>{contact.bhk || '—'}</span>
                       {contact.budget && (
-                        <span className="text-slate-500 block text-[11px] font-mono">
+                        <span className="text-[#64748B] block text-[11px] font-mono">
                           {contact.budget}
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-slate-400">
+                    <td className="py-3 px-4 text-[#64748B]">
                       <span className="inline-flex items-center gap-1">
                         {contact.crmLeadId ? (
-                          <Database className="w-3 h-3 text-blue-400" />
+                          <Database className="w-3 h-3 text-blue-700" />
                         ) : (
-                          <FileSpreadsheet className="w-3 h-3 text-amber-400" />
+                          <FileSpreadsheet className="w-3 h-3 text-amber-700" />
                         )}
                         {contact.leadSource || 'Direct'}
                       </span>
@@ -153,30 +153,30 @@ export const AudiencePreviewTable: React.FC<AudiencePreviewTableProps> = ({
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-slate-400 px-1">
+        <div className="flex items-center justify-between text-xs text-[#64748B] px-1">
           <span>
-            Showing <strong className="text-slate-200">{startIndex + 1}</strong> to{' '}
-            <strong className="text-slate-200">
+            Showing <strong className="text-[#172033]">{startIndex + 1}</strong> to{' '}
+            <strong className="text-[#172033]">
               {Math.min(startIndex + pageSize, contacts.length)}
             </strong>{' '}
-            of <strong className="text-slate-200">{contacts.length.toLocaleString()}</strong> contacts
+            of <strong className="text-[#172033]">{contacts.length.toLocaleString()}</strong> contacts
           </span>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-800"
+              className="p-1.5 rounded-lg border border-[#E2E8F0] bg-white text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="font-mono text-slate-300">
+            <span className="font-mono text-slate-700">
               {currentPage} / {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-800"
+              className="p-1.5 rounded-lg border border-[#E2E8F0] bg-white text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

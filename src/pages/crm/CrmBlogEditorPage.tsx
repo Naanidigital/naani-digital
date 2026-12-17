@@ -496,7 +496,7 @@ export const CrmBlogEditorPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="p-12 text-center text-slate-400">
+      <div className="p-12 text-center text-[#64748B]">
         <RefreshCw className="w-6 h-6 animate-spin text-amber-500 mx-auto mb-2" />
         Loading blog editor...
       </div>
@@ -506,8 +506,8 @@ export const CrmBlogEditorPage: React.FC = () => {
   if (!article) {
     return (
       <div className="max-w-xl mx-auto text-center p-12 space-y-4">
-        <AlertTriangle className="w-10 h-10 text-rose-400 mx-auto" />
-        <h2 className="text-xl font-bold text-slate-100">Article Not Found</h2>
+        <AlertTriangle className="w-10 h-10 text-red-600 mx-auto" />
+        <h2 className="text-xl font-bold text-[#172033]">Article Not Found</h2>
         <Button onClick={() => navigate("/crm/blog")} variant="outline">
           Back to Blog Workspace
         </Button>
@@ -522,19 +522,19 @@ export const CrmBlogEditorPage: React.FC = () => {
         <div className="space-y-1">
           <Link
             to="/crm/blog"
-            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200"
+            className="inline-flex items-center gap-1.5 text-xs text-[#64748B] hover:text-[#172033]"
           >
             <ChevronLeft className="w-4 h-4" /> Back to Blog Workspace
           </Link>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-100 truncate">
+          <h1 className="text-xl sm:text-2xl font-bold text-[#172033] truncate">
             {title || article.title}
           </h1>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-            <span className="font-mono text-amber-400">/blog/{slug}</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+            <span className="font-mono text-amber-700">/blog/{slug}</span>
             <span>·</span>
-            <span>Status: <strong className="text-slate-200 uppercase">{article.publish_status}</strong></span>
+            <span>Status: <strong className="text-[#172033] uppercase">{article.publish_status}</strong></span>
             <span>·</span>
-            <span>Approval: <strong className="text-slate-200 uppercase">{article.approval_status}</strong></span>
+            <span>Approval: <strong className="text-[#172033] uppercase">{article.approval_status}</strong></span>
           </div>
         </div>
 
@@ -544,7 +544,7 @@ export const CrmBlogEditorPage: React.FC = () => {
               href={`/blog/${article.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white border border-[#E2E8F0] text-[#172033] hover:bg-slate-100"
             >
               View Live <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -553,7 +553,7 @@ export const CrmBlogEditorPage: React.FC = () => {
             size="sm"
             onClick={() => persistDraft(false)}
             disabled={saving}
-            className="bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700"
+            className="bg-slate-100 hover:bg-slate-200 text-[#172033] border border-[#E2E8F0]"
           >
             <Save className="w-4 h-4 mr-1.5" />
             {saving ? "Saving..." : "Save Draft"}
@@ -562,7 +562,7 @@ export const CrmBlogEditorPage: React.FC = () => {
       </div>
 
       {article.publish_status === "approved" && Boolean(article.published_at) && (
-        <div className="p-3.5 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
+        <div className="p-3.5 rounded-xl border bg-amber-50 border-amber-200 text-amber-800 text-xs flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>
             <strong>Unpublished Edits Staged:</strong> Your latest changes are saved in LPBD, while the live site still displays the previous version. Click <strong>Publish to Live Site</strong> to sync updates to HADX.
@@ -574,8 +574,8 @@ export const CrmBlogEditorPage: React.FC = () => {
         <div
           className={`p-3.5 rounded-xl border text-xs flex items-center gap-2 ${
             feedback.type === "success"
-              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
-              : "bg-rose-500/10 border-rose-500/30 text-rose-300"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+              : "bg-red-50 border-red-200 text-red-700"
           }`}
         >
           {feedback.type === "success" ? (
@@ -588,7 +588,7 @@ export const CrmBlogEditorPage: React.FC = () => {
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-3">
         {[
           { id: "content", label: "Content & FAQs", icon: FileText },
           { id: "seo", label: "SEO & Internal Links", icon: Globe },
@@ -602,7 +602,7 @@ export const CrmBlogEditorPage: React.FC = () => {
             className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors ${
               activeTab === tab.id
                 ? "bg-amber-500 text-slate-950 font-semibold"
-                : "bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800"
+                : "bg-white text-[#64748B] hover:text-[#172033] border border-[#E2E8F0]"
             }`}
           >
             <tab.icon className="w-3.5 h-3.5" />
@@ -615,31 +615,31 @@ export const CrmBlogEditorPage: React.FC = () => {
         {/* Main Workspace (2 cols) */}
         <div className="lg:col-span-2 space-y-6">
           {activeTab === "content" && (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-5">
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-5">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2 space-y-1.5">
-                  <label className="text-xs font-medium text-slate-300">Article H1 Title</label>
+                  <label className="text-xs font-medium text-slate-700">Article H1 Title</label>
                   <Input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="bg-slate-950 border-slate-800 text-slate-100"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-300">URL Slug</label>
+                  <label className="text-xs font-medium text-slate-700">URL Slug</label>
                   <Input
                     value={slug}
                     onChange={(e) => setSlug(slugify(e.target.value))}
                     disabled={Boolean(article.published_at)}
-                    className="bg-slate-950 border-slate-800 text-slate-100 font-mono text-xs"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-300">Category</label>
+                  <label className="text-xs font-medium text-slate-700">Category</label>
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full h-10 px-3 rounded-md bg-slate-950 border border-slate-800 text-sm text-slate-100"
+                    className="w-full h-10 px-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-sm text-[#172033]"
                   >
                     <option value="">Select category...</option>
                     {categories.map((c) => (
@@ -650,28 +650,28 @@ export const CrmBlogEditorPage: React.FC = () => {
                   </select>
                 </div>
                 <div className="sm:col-span-2 space-y-1.5">
-                  <label className="text-xs font-medium text-slate-300">Subtitle / Standfirst</label>
+                  <label className="text-xs font-medium text-slate-700">Subtitle / Standfirst</label>
                   <Input
                     value={subtitle}
                     onChange={(e) => setSubtitle(e.target.value)}
                     placeholder="Optional concise deck beneath H1"
-                    className="bg-slate-950 border-slate-800 text-slate-100"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                   />
                 </div>
                 <div className="sm:col-span-2 space-y-1.5">
-                  <label className="text-xs font-medium text-slate-300">Excerpt (Card &amp; Feed Summary)</label>
+                  <label className="text-xs font-medium text-slate-700">Excerpt (Card &amp; Feed Summary)</label>
                   <Textarea
                     value={excerpt}
                     onChange={(e) => setExcerpt(e.target.value)}
                     rows={2}
-                    className="bg-slate-950 border-slate-800 text-slate-100 text-sm"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-sm"
                   />
                 </div>
               </div>
 
               {/* Tags */}
               <div className="space-y-2">
-                <label className="text-xs font-medium text-slate-300">Tags</label>
+                <label className="text-xs font-medium text-slate-700">Tags</label>
                 <div className="flex flex-wrap gap-2">
                   {allTags.map((t) => {
                     const active = selectedTagIds.includes(t.id);
@@ -686,8 +686,8 @@ export const CrmBlogEditorPage: React.FC = () => {
                         }
                         className={`px-2.5 py-1 rounded-full text-xs border transition-colors ${
                           active
-                            ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                            : "bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700"
+                            ? "bg-amber-50 text-amber-800 border-amber-200"
+                            : "bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0] hover:border-[#E2E8F0]"
                         }`}
                       >
                         #{t.name}
@@ -700,9 +700,9 @@ export const CrmBlogEditorPage: React.FC = () => {
                     value={newTagName}
                     onChange={(e) => setNewTagName(e.target.value)}
                     placeholder="Add new tag (e.g., Kokapet, TG RERA)"
-                    className="bg-slate-950 border-slate-800 text-slate-100 text-xs h-8 max-w-xs"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-xs h-8 max-w-xs"
                   />
-                  <Button type="button" size="sm" variant="outline" onClick={handleAddTag} className="h-8 text-xs border-slate-700">
+                  <Button type="button" size="sm" variant="outline" onClick={handleAddTag} className="h-8 text-xs border-[#E2E8F0]">
                     Add Tag
                   </Button>
                 </div>
@@ -711,10 +711,10 @@ export const CrmBlogEditorPage: React.FC = () => {
               {/* Markdown Body */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-slate-300">
+                  <label className="text-xs font-medium text-slate-700">
                     Article Body (Markdown: Headings, Lists, Tables, Blockquotes, Images, @[youtube](url))
                   </label>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-[#64748B]">
                     {readingTime} min read · {tocPreview.length} TOC headings
                   </span>
                 </div>
@@ -722,15 +722,15 @@ export const CrmBlogEditorPage: React.FC = () => {
                   value={contentBody}
                   onChange={(e) => setContentBody(e.target.value)}
                   rows={18}
-                  className="bg-slate-950 border-slate-800 text-slate-100 font-mono text-xs leading-6"
+                  className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] font-mono text-xs leading-6"
                   placeholder="## Why Kokapet Continues to Lead West Hyderabad..."
                 />
               </div>
 
               {/* FAQs */}
-              <div className="space-y-3 pt-2 border-t border-slate-800">
+              <div className="space-y-3 pt-2 border-t border-[#E2E8F0]">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-slate-300">
+                  <label className="text-xs font-medium text-slate-700">
                     Article FAQs (Emits FAQPage Schema)
                   </label>
                   <Button
@@ -738,13 +738,13 @@ export const CrmBlogEditorPage: React.FC = () => {
                     size="sm"
                     variant="outline"
                     onClick={() => setFaqs((prev) => [...prev, { q: "", a: "" }])}
-                    className="h-7 text-xs border-slate-700"
+                    className="h-7 text-xs border-[#E2E8F0]"
                   >
                     <Plus className="w-3.5 h-3.5 mr-1" /> Add FAQ
                   </Button>
                 </div>
                 {faqs.map((faq, idx) => (
-                  <div key={idx} className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
+                  <div key={idx} className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
                     <div className="flex items-center gap-2">
                       <Input
                         value={faq.q}
@@ -754,14 +754,14 @@ export const CrmBlogEditorPage: React.FC = () => {
                           )
                         }
                         placeholder="Question"
-                        className="bg-slate-900 border-slate-800 text-xs"
+                        className="bg-white border-[#E2E8F0] text-xs"
                       />
                       <Button
                         type="button"
                         size="icon"
                         variant="ghost"
                         onClick={() => setFaqs((prev) => prev.filter((_, i) => i !== idx))}
-                        className="text-rose-400 hover:bg-rose-500/10 shrink-0"
+                        className="text-red-600 hover:bg-red-50 shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -775,7 +775,7 @@ export const CrmBlogEditorPage: React.FC = () => {
                       }
                       placeholder="Answer"
                       rows={2}
-                      className="bg-slate-900 border-slate-800 text-xs"
+                      className="bg-white border-[#E2E8F0] text-xs"
                     />
                   </div>
                 ))}
@@ -784,25 +784,25 @@ export const CrmBlogEditorPage: React.FC = () => {
           )}
 
           {activeTab === "seo" && (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-5">
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-5">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <label className="font-medium text-slate-300">SEO Title</label>
-                  <span className={seoTitle.length > 65 ? "text-amber-400" : "text-slate-500"}>
+                  <label className="font-medium text-slate-700">SEO Title</label>
+                  <span className={seoTitle.length > 65 ? "text-amber-700" : "text-[#64748B]"}>
                     {seoTitle.length}/60 chars
                   </span>
                 </div>
                 <Input
                   value={seoTitle}
                   onChange={(e) => setSeoTitle(e.target.value)}
-                  className="bg-slate-950 border-slate-800 text-slate-100"
+                  className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033]"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <label className="font-medium text-slate-300">Meta Description</label>
-                  <span className={metaDescription.length > 160 ? "text-amber-400" : "text-slate-500"}>
+                  <label className="font-medium text-slate-700">Meta Description</label>
+                  <span className={metaDescription.length > 160 ? "text-amber-700" : "text-[#64748B]"}>
                     {metaDescription.length}/160 chars
                   </span>
                 </div>
@@ -810,43 +810,43 @@ export const CrmBlogEditorPage: React.FC = () => {
                   value={metaDescription}
                   onChange={(e) => setMetaDescription(e.target.value)}
                   rows={3}
-                  className="bg-slate-950 border-slate-800 text-slate-100 text-xs"
+                  className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-xs"
                 />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-300">Canonical URL</label>
+                  <label className="text-xs font-medium text-slate-700">Canonical URL</label>
                   <Input
                     value={canonicalUrl}
                     onChange={(e) => setCanonicalUrl(e.target.value)}
-                    className="bg-slate-950 border-slate-800 text-slate-100 font-mono text-xs"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-300">Focus Keyword</label>
+                  <label className="text-xs font-medium text-slate-700">Focus Keyword</label>
                   <Input
                     value={focusKeyword}
                     onChange={(e) => setFocusKeyword(e.target.value)}
-                    className="bg-slate-950 border-slate-800 text-slate-100 text-xs"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-xs"
                   />
                 </div>
                 <div className="sm:col-span-2 space-y-1.5">
-                  <label className="text-xs font-medium text-slate-300">Secondary Keywords (comma-separated)</label>
+                  <label className="text-xs font-medium text-slate-700">Secondary Keywords (comma-separated)</label>
                   <Input
                     value={secondaryKeywordsStr}
                     onChange={(e) => setSecondaryKeywordsStr(e.target.value)}
-                    className="bg-slate-950 border-slate-800 text-slate-100 text-xs"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-xs"
                   />
                 </div>
               </div>
 
               {/* Related Locations */}
-              <div className="space-y-2 pt-3 border-t border-slate-800">
-                <label className="text-xs font-medium text-slate-300">
+              <div className="space-y-2 pt-3 border-t border-[#E2E8F0]">
+                <label className="text-xs font-medium text-slate-700">
                   Related Hyderabad Locations (Internal Links to /projects-in-:slug)
                 </label>
-                <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-2 rounded-lg bg-slate-950 border border-slate-800">
+                <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
                   {HYDERABAD_LOCATIONS.map((loc) => {
                     const active = relatedLocationSlugs.includes(loc.slug);
                     return (
@@ -860,8 +860,8 @@ export const CrmBlogEditorPage: React.FC = () => {
                         }
                         className={`px-2 py-1 rounded text-[11px] border ${
                           active
-                            ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                            : "bg-slate-900 text-slate-400 border-slate-800"
+                            ? "bg-amber-50 text-amber-800 border-amber-200"
+                            : "bg-white text-[#64748B] border-[#E2E8F0]"
                         }`}
                       >
                         {loc.name}
@@ -872,19 +872,19 @@ export const CrmBlogEditorPage: React.FC = () => {
               </div>
 
               {/* Related Projects */}
-              <div className="space-y-2 pt-3 border-t border-slate-800">
+              <div className="space-y-2 pt-3 border-t border-[#E2E8F0]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <label className="text-xs font-medium text-slate-300">
+                  <label className="text-xs font-medium text-slate-700">
                     Related Naani Projects ({projectOptions.length} available)
                   </label>
                   <Input
                     value={projectSearch}
                     onChange={(e) => setProjectSearch(e.target.value)}
                     placeholder="Filter projects..."
-                    className="h-7 text-xs bg-slate-950 border-slate-800 sm:w-56"
+                    className="h-7 text-xs bg-[#F8FAFC] border-[#E2E8F0] sm:w-56"
                   />
                 </div>
-                <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto p-2 rounded-lg bg-slate-950 border border-slate-800">
+                <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
                   {projectOptions
                     .filter((proj) => {
                       if (!projectSearch.trim()) return true;
@@ -908,8 +908,8 @@ export const CrmBlogEditorPage: React.FC = () => {
                           }
                           className={`px-2 py-1 rounded text-[11px] border ${
                             active
-                              ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                              : "bg-slate-900 text-slate-400 border-slate-800"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-white text-[#64748B] border-[#E2E8F0]"
                           }`}
                         >
                           {proj.name} ({proj.location})
@@ -919,46 +919,46 @@ export const CrmBlogEditorPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-1.5 pt-3 border-t border-slate-800">
-                <label className="text-xs font-medium text-slate-300">
+              <div className="space-y-1.5 pt-3 border-t border-[#E2E8F0]">
+                <label className="text-xs font-medium text-slate-700">
                   AI Drafting Provenance / Notes (Internal LPBD-Only)
                 </label>
                 <Textarea
                   value={aiSourceSummary}
                   onChange={(e) => setAiSourceSummary(e.target.value)}
                   rows={2}
-                  className="bg-slate-950 border-slate-800 text-slate-300 text-xs"
+                  className="bg-[#F8FAFC] border-[#E2E8F0] text-slate-700 text-xs"
                 />
               </div>
             </div>
           )}
 
           {activeTab === "media" && (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-6">
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-6">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-300">Featured Hero Image URL</label>
+                  <label className="text-xs font-medium text-slate-700">Featured Hero Image URL</label>
                   <Input
                     value={featuredImageUrl}
                     onChange={(e) => setFeaturedImageUrl(e.target.value)}
-                    className="bg-slate-950 border-slate-800 text-xs font-mono"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-xs font-mono"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-300">Featured Image Alt Text (Required)</label>
+                  <label className="text-xs font-medium text-slate-700">Featured Image Alt Text (Required)</label>
                   <Input
                     value={featuredImageAlt}
                     onChange={(e) => setFeaturedImageAlt(e.target.value)}
-                    className="bg-slate-950 border-slate-800 text-xs"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-xs"
                   />
                 </div>
                 <div className="sm:col-span-2 space-y-1.5">
-                  <label className="text-xs font-medium text-slate-300">OG Image URL (1200×630, optional override)</label>
+                  <label className="text-xs font-medium text-slate-700">OG Image URL (1200×630, optional override)</label>
                   <Input
                     value={ogImageUrl}
                     onChange={(e) => setOgImageUrl(e.target.value)}
                     placeholder="Defaults to Featured Hero Image"
-                    className="bg-slate-950 border-slate-800 text-xs font-mono"
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-xs font-mono"
                   />
                 </div>
               </div>
@@ -966,9 +966,9 @@ export const CrmBlogEditorPage: React.FC = () => {
               {/* Upload New Image */}
               <form
                 onSubmit={handleUploadImage}
-                className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3"
+                className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3"
               >
-                <div className="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
+                <div className="text-xs font-semibold text-amber-700 flex items-center gap-1.5">
                   <Upload className="w-4 h-4" /> Upload Image to blog-media Bucket
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
@@ -976,13 +976,13 @@ export const CrmBlogEditorPage: React.FC = () => {
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/avif"
                     onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
-                    className="text-xs text-slate-300"
+                    className="text-xs text-slate-700"
                     required
                   />
                   <select
                     value={uploadRole}
                     onChange={(e) => setUploadRole(e.target.value as any)}
-                    className="h-9 px-2.5 rounded bg-slate-900 border border-slate-800 text-xs text-slate-200"
+                    className="h-9 px-2.5 rounded bg-white border border-[#E2E8F0] text-xs text-[#172033]"
                   >
                     <option value="hero">Hero Image (sets featured_image_url)</option>
                     <option value="og">OG Social Image (1200×630)</option>
@@ -993,14 +993,14 @@ export const CrmBlogEditorPage: React.FC = () => {
                     value={uploadAlt}
                     onChange={(e) => setUploadAlt(e.target.value)}
                     placeholder="Descriptive alt text (required)"
-                    className="bg-slate-900 border-slate-800 text-xs"
+                    className="bg-white border-[#E2E8F0] text-xs"
                     required
                   />
                   <Input
                     value={uploadCaption}
                     onChange={(e) => setUploadCaption(e.target.value)}
                     placeholder="Optional figure caption"
-                    className="bg-slate-900 border-slate-800 text-xs"
+                    className="bg-white border-[#E2E8F0] text-xs"
                   />
                 </div>
                 <Button
@@ -1017,19 +1017,19 @@ export const CrmBlogEditorPage: React.FC = () => {
               {images.length > 0 && (
                 <div className="grid sm:grid-cols-2 gap-4">
                   {images.map((img) => (
-                    <div key={img.id} className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                    <div key={img.id} className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
                       <img
                         src={img.public_url}
                         alt={img.alt_text}
                         className="w-full h-36 object-cover rounded-lg"
                       />
-                      <div className="text-[11px] text-amber-400 uppercase font-mono">{img.role}</div>
-                      <div className="text-xs text-slate-200">{img.alt_text}</div>
+                      <div className="text-[11px] text-amber-700 uppercase font-mono">{img.role}</div>
+                      <div className="text-xs text-[#172033]">{img.alt_text}</div>
                       <input
                         readOnly
                         value={`![${img.alt_text}](${img.public_url})`}
                         onClick={(e) => (e.target as HTMLInputElement).select()}
-                        className="w-full px-2 py-1 rounded bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-400"
+                        className="w-full px-2 py-1 rounded bg-white border border-[#E2E8F0] text-[10px] font-mono text-[#64748B]"
                       />
                     </div>
                   ))}
@@ -1039,8 +1039,8 @@ export const CrmBlogEditorPage: React.FC = () => {
           )}
 
           {activeTab === "preview" && (
-            <div className="bg-[#090D16] border border-slate-800 rounded-xl p-6 sm:p-8 space-y-6">
-              <div className="text-xs text-amber-400 font-semibold uppercase tracking-wider">
+            <div className="bg-[#090D16] border border-[#E2E8F0] rounded-xl p-6 sm:p-8 space-y-6">
+              <div className="text-xs text-amber-700 font-semibold uppercase tracking-wider">
                 Draft Preview (Public Dark-Luxury Theme)
               </div>
               <h1 className="text-3xl font-bold text-white">{title}</h1>
@@ -1057,22 +1057,22 @@ export const CrmBlogEditorPage: React.FC = () => {
           )}
 
           {activeTab === "history" && (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-3">
               {history.length === 0 ? (
-                <p className="text-xs text-slate-400">No history records yet.</p>
+                <p className="text-xs text-[#64748B]">No history records yet.</p>
               ) : (
                 history.map((h) => (
-                  <div key={h.id} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1">
-                    <div className="flex justify-between text-slate-400">
-                      <span className="font-semibold text-slate-200 capitalize">
+                  <div key={h.id} className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs space-y-1">
+                    <div className="flex justify-between text-[#64748B]">
+                      <span className="font-semibold text-[#172033] capitalize">
                         {h.action.replace(/_/g, " ")} ({h.from_status} → {h.to_status})
                       </span>
                       <span className="font-mono text-[11px]">
                         {new Date(h.created_at).toLocaleString()}
                       </span>
                     </div>
-                    {h.reason && <p className="text-slate-300">{h.reason}</p>}
-                    <div className="text-[11px] text-slate-500">By: {h.performer_email || "System"}</div>
+                    {h.reason && <p className="text-slate-700">{h.reason}</p>}
+                    <div className="text-[11px] text-[#64748B]">By: {h.performer_email || "System"}</div>
                   </div>
                 ))
               )}
@@ -1082,8 +1082,8 @@ export const CrmBlogEditorPage: React.FC = () => {
 
         {/* Right Governance Column */}
         <div className="space-y-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 sticky top-6">
-            <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-4 sticky top-6">
+            <h3 className="text-sm font-semibold text-[#172033] flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-amber-500" />
               Editorial Approval &amp; Publishing
             </h3>
@@ -1091,15 +1091,15 @@ export const CrmBlogEditorPage: React.FC = () => {
             <div className="space-y-2">
               {readinessChecks.map((check) => (
                 <div key={check.label} className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">{check.label}</span>
-                  <span className={check.ok ? "text-emerald-400 font-semibold" : "text-amber-400"}>
+                  <span className="text-[#64748B]">{check.label}</span>
+                  <span className={check.ok ? "text-emerald-700 font-semibold" : "text-amber-700"}>
                     {check.ok ? "Pass" : "Required"}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="pt-3 border-t border-slate-800 space-y-2.5">
+            <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
               <Button
                 type="button"
                 variant="outline"
@@ -1111,7 +1111,7 @@ export const CrmBlogEditorPage: React.FC = () => {
                     description: "Marks this draft as ready for administrator sign-off.",
                   })
                 }
-                className="w-full justify-start text-xs border-sky-500/30 text-sky-400 hover:bg-sky-500/10"
+                className="w-full justify-start text-xs border-sky-200 text-sky-700 hover:bg-sky-50"
               >
                 <FileText className="w-4 h-4 mr-2" />
                 Submit for Editorial Review
@@ -1129,7 +1129,7 @@ export const CrmBlogEditorPage: React.FC = () => {
                       "Confirms editorial accuracy, internal links, SEO metadata, and image alt text.",
                   })
                 }
-                className="w-full justify-start text-xs border-purple-500/30 text-purple-400 hover:bg-purple-500/10"
+                className="w-full justify-start text-xs border-purple-200 text-purple-700 hover:bg-purple-50"
               >
                 <ShieldCheck className="w-4 h-4 mr-2" />
                 Approve for Publishing {isAdmin ? "" : "(Admin Only)"}
@@ -1146,7 +1146,7 @@ export const CrmBlogEditorPage: React.FC = () => {
                     description: "Moves the article back to draft with reviewer feedback.",
                   })
                 }
-                className="w-full justify-start text-xs border-rose-500/30 text-rose-400 hover:bg-rose-500/10"
+                className="w-full justify-start text-xs border-red-200 text-red-600 hover:bg-red-50"
               >
                 <AlertTriangle className="w-4 h-4 mr-2" />
                 Return to Draft
@@ -1183,7 +1183,7 @@ export const CrmBlogEditorPage: React.FC = () => {
                       description: "Removes this article from the public website immediately.",
                     })
                   }
-                  className="w-full justify-start text-xs border-slate-700 text-slate-400 hover:bg-slate-800"
+                  className="w-full justify-start text-xs border-[#E2E8F0] text-[#64748B] hover:bg-slate-100"
                 >
                   <Lock className="w-4 h-4 mr-2" />
                   Unpublish Article
@@ -1195,7 +1195,7 @@ export const CrmBlogEditorPage: React.FC = () => {
                   type="button"
                   variant="ghost"
                   onClick={handleDeleteDraft}
-                  className="w-full justify-start text-xs text-rose-400 hover:bg-rose-500/10"
+                  className="w-full justify-start text-xs text-red-600 hover:bg-red-50"
                 >
                   <Trash2 className="w-4 h-4 mr-2" />
                   Delete Draft
@@ -1208,15 +1208,15 @@ export const CrmBlogEditorPage: React.FC = () => {
 
       {/* Governance Action Modal */}
       <Dialog open={Boolean(govModal)} onOpenChange={(open) => !open && setGovModal(null)}>
-        <DialogContent className="bg-slate-900 border-slate-800 text-slate-100">
+        <DialogContent className="bg-white border-[#E2E8F0] text-[#172033]">
           <DialogHeader>
             <DialogTitle>{govModal?.title}</DialogTitle>
-            <DialogDescription className="text-slate-400 text-xs">
+            <DialogDescription className="text-[#64748B] text-xs">
               {govModal?.description}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2 py-2">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-slate-700">
               Audit Reason / Approval Note (Min 5 chars)
             </label>
             <Textarea
@@ -1224,14 +1224,14 @@ export const CrmBlogEditorPage: React.FC = () => {
               onChange={(e) => setGovReason(e.target.value)}
               rows={3}
               placeholder="e.g., Reviewed RERA numbers, internal project links, and SEO metadata; approved for publication."
-              className="bg-slate-950 border-slate-800 text-xs"
+              className="bg-[#F8FAFC] border-[#E2E8F0] text-xs"
             />
           </div>
           <DialogFooter>
             <Button
               variant="outline"
               onClick={() => setGovModal(null)}
-              className="border-slate-800 text-slate-400"
+              className="border-[#E2E8F0] text-[#64748B]"
             >
               Cancel
             </Button>

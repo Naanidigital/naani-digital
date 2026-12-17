@@ -583,8 +583,8 @@ export const CrmInboxPage: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
       {errorMessage && (
-        <div className="p-3 bg-red-950/80 border-b border-red-500/30 text-red-300 text-xs flex items-center gap-2 px-4 shrink-0">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+        <div className="p-3 bg-red-50 border-b border-red-200 text-red-700 text-xs flex items-center gap-2 px-4 shrink-0">
+          <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
           <span>Error loading WhatsApp data: {errorMessage}</span>
         </div>
       )}
@@ -630,14 +630,14 @@ export const CrmInboxPage: React.FC = () => {
               onSendMessage={handleSendMessage}
             />
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-500 bg-slate-950">
-              <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-center mb-4 shadow-xl">
-                <MessageSquare className="w-8 h-8 text-emerald-400/80" />
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#64748B] bg-[#F8FAFC]">
+              <div className="w-16 h-16 rounded-2xl bg-white border border-[#E2E8F0] text-[#64748B] flex items-center justify-center mb-4 shadow-xl">
+                <MessageSquare className="w-8 h-8 text-emerald-700" />
               </div>
-              <h3 className="text-base font-bold text-slate-200 mb-1">
+              <h3 className="text-base font-bold text-[#172033] mb-1">
                 Select a WhatsApp Thread
               </h3>
-              <p className="text-xs text-slate-400 max-w-sm">
+              <p className="text-xs text-[#64748B] max-w-sm">
                 Choose a customer conversation from the list to view chat bubbles, reply to inquiries, and inspect lead details.
               </p>
             </div>

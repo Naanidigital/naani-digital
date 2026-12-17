@@ -66,25 +66,25 @@ function getMetaBadge(status: string) {
   switch (status) {
     case "approved":
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
           <CheckCircle2 className="w-3 h-3" /> Meta Verified: Approved
         </span>
       );
     case "pending":
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
           Meta Status: Pending
         </span>
       );
     case "rejected":
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200">
           Meta Status: Rejected
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-amber-300 border border-amber-500/30">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-amber-800 border border-amber-200">
           <ShieldAlert className="w-3 h-3" /> Meta Approval: Not verified
         </span>
       );
@@ -94,20 +94,20 @@ function getMetaBadge(status: string) {
 function getInternalBadge(status: TemplateInternalStatus) {
   if (status === "active") {
     return (
-      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
         Active
       </span>
     );
   }
   if (status === "archived") {
     return (
-      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-[#64748B] border border-[#E2E8F0]">
         Archived
       </span>
     );
   }
   return (
-    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-700/60 text-slate-200 border border-slate-600">
+    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-[#172033] border border-slate-300">
       Draft
     </span>
   );
@@ -422,15 +422,15 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
   return (
     <div className="space-y-5">
       {/* Header & Controls */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-amber-400" />
+            <h2 className="text-lg font-bold text-[#172033] flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-amber-700" />
               WhatsApp Template Library &amp; Versioning
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Create, categorize, preview, duplicate, and version internal templates. Meta Cloud approval is tracked separately and defaults to <strong className="text-amber-300">Not verified</strong>.
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Create, categorize, preview, duplicate, and version internal templates. Meta Cloud approval is tracked separately and defaults to <strong className="text-amber-800">Not verified</strong>.
             </p>
           </div>
 
@@ -441,7 +441,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
               variant="outline"
               onClick={() => void loadTemplates()}
               disabled={loading}
-              className="border-slate-700 text-slate-200 hover:bg-slate-800 text-xs h-8"
+              className="border-[#E2E8F0] text-[#172033] hover:bg-slate-100 text-xs h-8"
             >
               <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
               Refresh
@@ -462,15 +462,15 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
         </div>
 
         {/* Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-800">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#E2E8F0]">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#64748B]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, category, body..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500"
+              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl pl-9 pr-3 py-2 text-xs text-[#172033] placeholder-slate-500 focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -478,7 +478,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
             aria-label="Filter by CRM category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+            className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs text-[#172033] focus:outline-none focus:border-amber-500"
           >
             <option value="ALL">All Categories</option>
             {CRM_TEMPLATE_CATEGORIES.map((cat) => (
@@ -492,7 +492,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
             aria-label="Filter by internal status"
             value={internalStatusFilter}
             onChange={(e) => setInternalStatusFilter(e.target.value)}
-            className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+            className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs text-[#172033] focus:outline-none focus:border-amber-500"
           >
             <option value="ALL">All Internal Statuses</option>
             <option value="draft">Draft</option>
@@ -504,7 +504,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
             aria-label="Filter by Meta approval status"
             value={metaFilter}
             onChange={(e) => setMetaFilter(e.target.value)}
-            className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+            className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs text-[#172033] focus:outline-none focus:border-amber-500"
           >
             <option value="ALL">All Meta Verification States</option>
             <option value="not_verified">Not verified</option>
@@ -516,7 +516,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
       </div>
 
       {loadError && (
-        <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 text-xs text-rose-200">
+        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800">
           {loadError}
         </div>
       )}
@@ -526,15 +526,15 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
         {/* Left List */}
         <div className="lg:col-span-7 space-y-3">
           {loading ? (
-            <div className="p-10 text-center text-xs text-slate-400 bg-slate-900 border border-slate-800 rounded-2xl">
-              <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-amber-400" />
+            <div className="p-10 text-center text-xs text-[#64748B] bg-white border border-[#E2E8F0] rounded-2xl">
+              <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-amber-700" />
               Loading template library...
             </div>
           ) : filteredTemplates.length === 0 ? (
-            <div className="p-10 text-center bg-slate-900 border border-slate-800 rounded-2xl space-y-2">
+            <div className="p-10 text-center bg-white border border-[#E2E8F0] rounded-2xl space-y-2">
               <FileText className="w-8 h-8 text-slate-600 mx-auto" />
-              <div className="text-sm font-semibold text-slate-300">No matching templates</div>
-              <p className="text-xs text-slate-500">
+              <div className="text-sm font-semibold text-slate-700">No matching templates</div>
+              <p className="text-xs text-[#64748B]">
                 Create a new WhatsApp template or clear active filters.
               </p>
             </div>
@@ -547,24 +547,24 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                   onClick={() => setSelectedTemplate(t)}
                   className={`p-4 rounded-2xl border transition-all cursor-pointer space-y-2.5 ${
                     isSelected
-                      ? "bg-slate-900 border-amber-500/60 ring-1 ring-amber-500/30"
-                      : "bg-slate-900/50 border-slate-800 hover:border-slate-700"
+                      ? "bg-white border-amber-500/60 ring-1 ring-amber-500/30"
+                      : "bg-white border-[#E2E8F0] hover:border-[#E2E8F0]"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono font-bold text-sm text-slate-100">
+                        <span className="font-mono font-bold text-sm text-[#172033]">
                           {t.template_name}
                         </span>
-                        <span className="text-[10px] font-mono bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] font-mono bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">
                           v{t.current_version}
                         </span>
                         {getInternalBadge(t.internal_status)}
                         {getMetaBadge(t.meta_approval_status)}
                       </div>
-                      <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                        <span className="text-amber-300 font-medium">{t.crm_category}</span>
+                      <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
+                        <span className="text-amber-800 font-medium">{t.crm_category}</span>
                         <span>•</span>
                         <span>{t.language}</span>
                         <span>•</span>
@@ -573,21 +573,21 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-300 line-clamp-2">{t.body_text}</p>
+                  <p className="text-xs text-slate-700 line-clamp-2">{t.body_text}</p>
 
                   {t.description && (
-                    <p className="text-[11px] text-slate-500 italic">{t.description}</p>
+                    <p className="text-[11px] text-[#64748B] italic">{t.description}</p>
                   )}
 
                   <div
-                    className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap"
+                    className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between gap-2 flex-wrap"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {t.variable_placeholders.map((v) => (
                         <span
                           key={v}
-                          className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-amber-300"
+                          className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-amber-800"
                         >
                           {v}
                         </span>
@@ -601,7 +601,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                           size="sm"
                           variant="ghost"
                           onClick={() => openEditModal(t)}
-                          className="h-7 px-2 text-[11px] text-slate-300 hover:text-amber-300"
+                          className="h-7 px-2 text-[11px] text-slate-700 hover:text-amber-800"
                         >
                           <Edit3 className="w-3 h-3 mr-1" /> Edit
                         </Button>
@@ -612,7 +612,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                           size="sm"
                           variant="ghost"
                           onClick={() => void handleDuplicate(t)}
-                          className="h-7 px-2 text-[11px] text-slate-300 hover:text-sky-300"
+                          className="h-7 px-2 text-[11px] text-slate-700 hover:text-sky-700"
                         >
                           <Copy className="w-3 h-3 mr-1" /> Duplicate
                         </Button>
@@ -623,7 +623,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                           size="sm"
                           variant="ghost"
                           onClick={() => setConfirmArchiveTarget(t)}
-                          className="h-7 px-2 text-[11px] text-slate-400 hover:text-rose-300"
+                          className="h-7 px-2 text-[11px] text-[#64748B] hover:text-red-700"
                         >
                           <Archive className="w-3 h-3 mr-1" /> Archive
                         </Button>
@@ -648,29 +648,29 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
 
         {/* Right Preview & Version History */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
               <div className="flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-emerald-400" />
-                <h3 className="text-sm font-bold text-slate-100">Safe Handset Preview</h3>
+                <Smartphone className="w-4 h-4 text-emerald-700" />
+                <h3 className="text-sm font-bold text-[#172033]">Safe Handset Preview</h3>
               </div>
               {selectedTemplate && getMetaBadge(selectedTemplate.meta_approval_status)}
             </div>
 
             {selectedTemplate && selectedPreview ? (
               <div className="space-y-3">
-                <div className="bg-[#0b141a] rounded-2xl p-3 border-2 border-slate-800 space-y-2">
-                  <div className="bg-[#1f2c34] rounded-xl p-3.5 space-y-2 text-slate-100">
+                <div className="bg-[#0b141a] rounded-2xl p-3 border-2 border-[#E2E8F0] space-y-2">
+                  <div className="bg-[#1f2c34] rounded-xl p-3.5 space-y-2 text-[#172033]">
                     {selectedTemplate.header_type === "TEXT" && selectedPreview.renderedHeader && (
-                      <div className="font-bold text-xs border-b border-slate-700/40 pb-1">
+                      <div className="font-bold text-xs border-b border-[#E2E8F0] pb-1">
                         {selectedPreview.renderedHeader}
                       </div>
                     )}
-                    <div className="text-xs whitespace-pre-line leading-relaxed text-slate-100">
+                    <div className="text-xs whitespace-pre-line leading-relaxed text-[#172033]">
                       {selectedPreview.renderedBody}
                     </div>
                     {selectedPreview.renderedFooter && (
-                      <div className="text-[10px] text-slate-400 pt-1 border-t border-slate-700/40">
+                      <div className="text-[10px] text-[#64748B] pt-1 border-t border-[#E2E8F0]">
                         {selectedPreview.renderedFooter}
                       </div>
                     )}
@@ -681,7 +681,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                       {selectedTemplate.buttons_config.map((b, i) => (
                         <div
                           key={i}
-                          className="bg-[#1f2c34] py-1.5 px-3 rounded-lg text-center text-xs text-emerald-400 font-semibold border border-slate-800"
+                          className="bg-[#1f2c34] py-1.5 px-3 rounded-lg text-center text-xs text-emerald-700 font-semibold border border-[#E2E8F0]"
                         >
                           {b.text}
                         </div>
@@ -691,34 +691,34 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                 </div>
 
                 {selectedPreview.missingVariables.length > 0 && (
-                  <div className="p-2.5 rounded-lg bg-amber-950/40 border border-amber-500/30 text-[11px] text-amber-200">
+                  <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
                     Missing preview sample(s): {selectedPreview.missingVariables.join(", ")}
                   </div>
                 )}
 
-                <div className="bg-slate-950 rounded-xl border border-slate-800 p-3 text-xs space-y-1">
-                  <div className="flex justify-between text-slate-400">
+                <div className="bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] p-3 text-xs space-y-1">
+                  <div className="flex justify-between text-[#64748B]">
                     <span>Meta Template ID:</span>
-                    <span className="font-mono text-slate-200">
+                    <span className="font-mono text-[#172033]">
                       {selectedTemplate.meta_template_id || "Not assigned (Not verified)"}
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-[#64748B]">
                     <span>Campaign Usage:</span>
-                    <span className="font-mono text-slate-200">
+                    <span className="font-mono text-[#172033]">
                       {selectedTemplate.usage_count} campaign(s)
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-[#64748B]">
                     <span>Current Version:</span>
-                    <span className="font-mono text-slate-200">
+                    <span className="font-mono text-[#172033]">
                       v{selectedTemplate.current_version}
                     </span>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="text-xs text-slate-500 py-8 text-center">
+              <div className="text-xs text-[#64748B] py-8 text-center">
                 Select a template to preview.
               </div>
             )}
@@ -726,36 +726,36 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
 
           {/* Version History */}
           {selectedTemplate && (
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase text-slate-300 flex items-center gap-1.5">
-                  <History className="w-4 h-4 text-amber-400" />
+                <h3 className="text-xs font-bold uppercase text-slate-700 flex items-center gap-1.5">
+                  <History className="w-4 h-4 text-amber-700" />
                   Version History ({versions.length})
                 </h3>
-                {versionsLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />}
+                {versionsLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-700" />}
               </div>
 
               {versions.length === 0 ? (
-                <div className="text-xs text-slate-500">No saved versions yet.</div>
+                <div className="text-xs text-[#64748B]">No saved versions yet.</div>
               ) : (
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                   {versions.map((v) => (
                     <div
                       key={v.id}
-                      className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] space-y-1"
+                      className="p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[11px] space-y-1"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-mono font-bold text-amber-300">
+                        <span className="font-mono font-bold text-amber-800">
                           v{v.version_number} · {v.internal_status}
                         </span>
-                        <span className="text-slate-500">
+                        <span className="text-[#64748B]">
                           {new Date(v.created_at).toLocaleString()}
                         </span>
                       </div>
                       {v.change_summary && (
-                        <div className="text-slate-300">{v.change_summary}</div>
+                        <div className="text-slate-700">{v.change_summary}</div>
                       )}
-                      <div className="text-slate-500 line-clamp-1">{v.body_text}</div>
+                      <div className="text-[#64748B] line-clamp-1">{v.body_text}</div>
                     </div>
                   ))}
                 </div>
@@ -767,12 +767,12 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
 
       {/* Create / Edit Template Modal */}
       {editorOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl my-auto shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#F8FAFC] backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl w-full max-w-4xl my-auto shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                <h3 className="text-sm font-bold text-slate-100">
+                <Sparkles className="w-4 h-4 text-amber-700" />
+                <h3 className="text-sm font-bold text-[#172033]">
                   {editingId ? "Edit Template (Creates New Version)" : "Create WhatsApp Template"}
                 </h3>
               </div>
@@ -780,7 +780,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                 type="button"
                 aria-label="Close template editor"
                 onClick={() => setEditorOpen(false)}
-                className="text-slate-400 hover:text-slate-100 p-1"
+                className="text-[#64748B] hover:text-[#172033] p-1"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -790,7 +790,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
               <div className="lg:col-span-7 space-y-3.5 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">
+                    <label className="block text-slate-700 font-semibold mb-1">
                       Template Name (snake_case) *
                     </label>
                     <input
@@ -798,16 +798,16 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
                       placeholder="kokapet_site_visit_invite"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100 font-mono focus:outline-none focus:border-amber-500"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033] font-mono focus:outline-none focus:border-amber-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Language</label>
+                    <label className="block text-slate-700 font-semibold mb-1">Language</label>
                     <select
                       aria-label="Template language"
                       value={formLang}
                       onChange={(e) => setFormLang(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033]"
                     >
                       <option value="en">English (en)</option>
                       <option value="en_US">English US (en_US)</option>
@@ -819,12 +819,12 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">CRM Category</label>
+                    <label className="block text-slate-700 font-semibold mb-1">CRM Category</label>
                     <select
                       aria-label="CRM template category"
                       value={formCrmCat}
                       onChange={(e) => setFormCrmCat(e.target.value as CrmTemplateCategory)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033]"
                     >
                       {CRM_TEMPLATE_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -834,14 +834,14 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                     </select>
                   </div>
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">
+                    <label className="block text-slate-700 font-semibold mb-1">
                       WhatsApp Meta Category
                     </label>
                     <select
                       aria-label="Meta template category"
                       value={formMetaCat}
                       onChange={(e) => setFormMetaCat(e.target.value as MetaTemplateCategory)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033]"
                     >
                       <option value="MARKETING">MARKETING</option>
                       <option value="UTILITY">UTILITY</option>
@@ -851,7 +851,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-slate-700 font-semibold mb-1">
                     Internal Description
                   </label>
                   <input
@@ -859,18 +859,18 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                     value={formDesc}
                     onChange={(e) => setFormDesc(e.target.value)}
                     placeholder="Used for Kokapet 3 BHK luxury follow-ups"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100"
+                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033]"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Header Type</label>
+                    <label className="block text-slate-700 font-semibold mb-1">Header Type</label>
                     <select
                       aria-label="Header type"
                       value={formHeaderType}
                       onChange={(e) => setFormHeaderType(e.target.value as TemplateHeaderType)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033]"
                     >
                       <option value="NONE">NONE</option>
                       <option value="TEXT">TEXT</option>
@@ -880,7 +880,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-slate-300 font-semibold mb-1">
+                    <label className="block text-slate-700 font-semibold mb-1">
                       Header Content
                     </label>
                     <input
@@ -889,21 +889,21 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                       disabled={formHeaderType === "NONE"}
                       onChange={(e) => setFormHeaderContent(e.target.value)}
                       placeholder={formHeaderType === "TEXT" ? "Max 60 chars" : "Optional media note"}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100 disabled:opacity-40"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033] disabled:opacity-40"
                     />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-slate-300 font-semibold">Message Body *</label>
-                    <span className="text-[10px] text-slate-500">{formBody.length}/1024</span>
+                    <label className="text-slate-700 font-semibold">Message Body *</label>
+                    <span className="text-[10px] text-[#64748B]">{formBody.length}/1024</span>
                   </div>
                   <textarea
                     rows={4}
                     value={formBody}
                     onChange={(e) => setFormBody(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033] focus:outline-none focus:border-amber-500"
                   />
                   <div className="flex flex-wrap gap-1.5 mt-1.5">
                     {SUPPORTED_TEMPLATE_VARIABLES.map((v) => (
@@ -911,7 +911,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                         key={v.token}
                         type="button"
                         onClick={() => setFormBody((prev) => `${prev}${prev ? " " : ""}${v.token}`)}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-slate-700"
+                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-50 text-amber-800 border border-[#E2E8F0]"
                       >
                         + {v.token}
                       </button>
@@ -921,22 +921,22 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Footer</label>
+                    <label className="block text-slate-700 font-semibold mb-1">Footer</label>
                     <input
                       type="text"
                       value={formFooter}
                       onChange={(e) => setFormFooter(e.target.value)}
                       placeholder="Naani Projects • Hyderabad"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033]"
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Change Note</label>
+                    <label className="block text-slate-700 font-semibold mb-1">Change Note</label>
                     <input
                       type="text"
                       value={formChangeSummary}
                       onChange={(e) => setFormChangeSummary(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#172033]"
                     />
                   </div>
                 </div>
@@ -944,14 +944,14 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                 {/* CTA Buttons */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-300">CTA Buttons</span>
+                    <span className="font-semibold text-slate-700">CTA Buttons</span>
                     <div className="flex gap-1.5">
                       <button
                         type="button"
                         onClick={() =>
                           setFormButtons((prev) => [...prev, { type: "QUICK_REPLY", text: "Schedule Visit" }])
                         }
-                        className="text-[10px] px-2 py-1 rounded bg-slate-800 text-slate-200 hover:bg-slate-700"
+                        className="text-[10px] px-2 py-1 rounded bg-slate-100 text-[#172033] hover:bg-slate-200"
                       >
                         + Quick Reply
                       </button>
@@ -963,7 +963,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                             { type: "URL", text: "View Project", url: "https://www.naani.in" },
                           ])
                         }
-                        className="text-[10px] px-2 py-1 rounded bg-slate-800 text-slate-200 hover:bg-slate-700"
+                        className="text-[10px] px-2 py-1 rounded bg-slate-100 text-[#172033] hover:bg-slate-200"
                       >
                         + URL
                       </button>
@@ -979,13 +979,13 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                             prev.map((item, idx) => (idx === i ? { ...item, text: e.target.value } : item))
                           )
                         }
-                        className="flex-1 bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100"
+                        className="flex-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded px-2.5 py-1.5 text-xs text-[#172033]"
                       />
                       <button
                         type="button"
                         aria-label="Remove button"
                         onClick={() => setFormButtons((prev) => prev.filter((_, idx) => idx !== i))}
-                        className="text-rose-400 hover:text-rose-300 p-1"
+                        className="text-red-600 hover:text-red-700 p-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -996,27 +996,27 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
 
               {/* Right Column: Live Validation & Preview */}
               <div className="lg:col-span-5 space-y-3 text-xs">
-                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                  <div className="font-bold text-slate-200 flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
+                  <div className="font-bold text-[#172033] flex items-center gap-1.5">
+                    <Eye className="w-3.5 h-3.5 text-emerald-700" />
                     Live Safe Preview (No Message Sent)
                   </div>
-                  <div className="bg-[#1f2c34] rounded-xl p-3 space-y-1.5 text-slate-100">
+                  <div className="bg-[#1f2c34] rounded-xl p-3 space-y-1.5 text-[#172033]">
                     {formHeaderType === "TEXT" && liveValidation.preview.renderedHeader && (
                       <div className="font-bold text-xs">{liveValidation.preview.renderedHeader}</div>
                     )}
                     <div className="whitespace-pre-line">{liveValidation.preview.renderedBody}</div>
                     {liveValidation.preview.renderedFooter && (
-                      <div className="text-[10px] text-slate-400">{liveValidation.preview.renderedFooter}</div>
+                      <div className="text-[10px] text-[#64748B]">{liveValidation.preview.renderedFooter}</div>
                     )}
                   </div>
-                  <div className="text-[10px] text-amber-300">
+                  <div className="text-[10px] text-amber-800">
                     Meta Approval Status: <strong>Not verified</strong> (managed separately from internal status).
                   </div>
                 </div>
 
                 {liveValidation.validation.errors.length > 0 && (
-                  <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 text-rose-200 space-y-1">
+                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 space-y-1">
                     <div className="font-bold">Validation Errors</div>
                     <ul className="list-disc list-inside space-y-0.5 text-[11px]">
                       {liveValidation.validation.errors.map((e, i) => (
@@ -1027,11 +1027,11 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                 )}
 
                 {liveValidation.validation.extractedVariables.length > 0 && (
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <div className="font-semibold text-slate-300">Sample Variable Values</div>
+                  <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
+                    <div className="font-semibold text-slate-700">Sample Variable Values</div>
                     {liveValidation.validation.extractedVariables.map((tok) => (
                       <div key={tok} className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] text-amber-300 w-32 shrink-0 truncate">
+                        <span className="font-mono text-[10px] text-amber-800 w-32 shrink-0 truncate">
                           {tok}
                         </span>
                         <input
@@ -1040,7 +1040,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                           onChange={(e) =>
                             setCustomSamples((prev) => ({ ...prev, [tok]: e.target.value }))
                           }
-                          className="flex-1 bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[11px] text-slate-100"
+                          className="flex-1 bg-white border border-[#E2E8F0] rounded px-2 py-1 text-[11px] text-[#172033]"
                         />
                       </div>
                     ))}
@@ -1049,13 +1049,13 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
               </div>
             </div>
 
-            <div className="px-5 py-3.5 bg-slate-950 border-t border-slate-800 flex items-center justify-end gap-2">
+            <div className="px-5 py-3.5 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-2">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setEditorOpen(false)}
-                className="border-slate-700 text-slate-300 text-xs"
+                className="border-[#E2E8F0] text-slate-700 text-xs"
               >
                 Cancel
               </Button>
@@ -1065,7 +1065,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                 size="sm"
                 disabled={saving || !liveValidation.validation.valid}
                 onClick={() => void handleSaveTemplate("draft")}
-                className="border-slate-700 text-slate-100 text-xs"
+                className="border-[#E2E8F0] text-[#172033] text-xs"
               >
                 Save as Draft
               </Button>
@@ -1086,11 +1086,11 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
 
       {/* Archive Confirmation Dialog */}
       {confirmArchiveTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-md w-full space-y-3">
-            <h4 className="text-sm font-bold text-slate-100">Archive WhatsApp Template?</h4>
-            <p className="text-xs text-slate-400">
-              Archiving <code className="text-amber-300">{confirmArchiveTarget.template_name}</code> prevents selecting it for new campaigns while preserving version history and past campaign records.
+        <div className="fixed inset-0 z-50 bg-[#F8FAFC] flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 max-w-md w-full space-y-3">
+            <h4 className="text-sm font-bold text-[#172033]">Archive WhatsApp Template?</h4>
+            <p className="text-xs text-[#64748B]">
+              Archiving <code className="text-amber-800">{confirmArchiveTarget.template_name}</code> prevents selecting it for new campaigns while preserving version history and past campaign records.
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <Button
@@ -1098,7 +1098,7 @@ export const TemplateLibraryPhase7bView: React.FC<TemplateLibraryPhase7bViewProp
                 size="sm"
                 variant="outline"
                 onClick={() => setConfirmArchiveTarget(null)}
-                className="border-slate-700 text-slate-300 text-xs"
+                className="border-[#E2E8F0] text-slate-700 text-xs"
               >
                 Cancel
               </Button>
