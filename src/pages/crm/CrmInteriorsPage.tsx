@@ -1,34 +1,41 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Building2,
   Calculator,
-  CheckCircle2,
   ClipboardCheck,
   CreditCard,
+  ExternalLink,
   FileText,
   Home,
   Layers,
   Loader2,
+  MessageSquare,
   Package,
+  Phone,
   Plus,
   RefreshCw,
   Ruler,
   Search,
   Sparkles,
+  User,
+  X,
 } from "lucide-react";
-import { CRM_PROJECT_REF } from "@/integrations/supabase/crmClient";
+import { CRM_PROJECT_REF, crmSupabase } from "@/integrations/supabase/crmClient";
 import { useCrmAuth } from "@/contexts/CrmAuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { formatInrCompact } from "@/lib/salesAnalyticsEngine";
-import {
-  computeInteriorDashboardMetrics,
-} from "@/lib/interiorCrmEngine";
+import { computeInteriorDashboardMetrics } from "@/lib/interiorCrmEngine";
 import {
   convertLeadToInteriorEnquiry,
   fetchInteriorDataset,
   type InteriorDataset,
+  type InteriorEnquiryRow,
+  type InteriorProjectRow,
 } from "@/lib/interiorCrmService";
-import { crmSupabase } from "@/integrations/supabase/crmClient";
+import { crmLeadUrl, crmPropertyUrl } from "@/lib/crmNavigation";
+import { formatTelHref, formatWhatsAppHref } from "@/components/crm/leads/leadConstants";
+import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -39,6 +46,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 
 type InteriorTab =
   | "dashboard"
@@ -63,12 +77,43 @@ const TABS: Array<{ id: InteriorTab; label: string; icon: React.ElementType }> =
   { id: "reports", label: "Reports", icon: FileText },
 ];
 
+const VALID_TABS = new Set<InteriorTab>(TABS.map((t) => t.id));
+
+const STATUS_BADGE = (status: string) => {
+  const s = status.toLowerCase();
+  if (s === "approved" || s === "completed" || s === "paid" || s === "received") {
+    return "bg-emerald-50 text-emerald-700 border-emerald-200";
+  }
+  if (s === "delayed" || s === "cancelled" || s === "rejected") {
+    return "bg-red-50 text-red-700 border-red-200";
+  }
+  return "bg-amber-50 text-amber-800 border-amber-200";
+};
+
 export const CrmInteriorsPage: React.FC = () => {
   const { role } = useCrmAuth();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState<InteriorTab>("dashboard");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const paramTab = searchParams.get("tab") as InteriorTab | null;
+  const focusEnquiryId = searchParams.get("enquiryId");
+  const focusProjectId = searchParams.get("projectId");
+  const filterLeadId = searchParams.get("leadId");
+
+  const [activeTab, setActiveTab] = useState<InteriorTab>(
+    paramTab && VALID_TABS.has(paramTab)
+      ? paramTab
+      : focusProjectId
+        ? "projects"
+        : focusEnquiryId || filterLeadId
+          ? "enquiries"
+          : "dashboard"
+  );
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedEnquiry, setSelectedEnquiry] = useState<InteriorEnquiryRow | null>(null);
+  const [detailDrawerOpen, setDetailDrawerOpen] = useState(false);
+
   const [dataset, setDataset] = useState<InteriorDataset>({
     customers: [],
     enquiries: [],
@@ -110,6 +155,71 @@ export const CrmInteriorsPage: React.FC = () => {
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (paramTab && VALID_TABS.has(paramTab)) {
+      setActiveTab(paramTab);
+    } else if (focusProjectId) {
+      setActiveTab("projects");
+    } else if (focusEnquiryId || filterLeadId) {
+      setActiveTab("enquiries");
+    }
+  }, [paramTab, focusProjectId, focusEnquiryId, filterLeadId]);
+
+  useEffect(() => {
+    if (dataset.enquiries.length === 0 && dataset.projects.length === 0) return;
+    if (focusProjectId) {
+      const proj = dataset.projects.find((p) => p.id === focusProjectId);
+      if (proj) {
+        const enq = dataset.enquiries.find((e) => e.id === proj.enquiry_id);
+        if (enq) {
+          setSelectedEnquiry(enq);
+          setDetailDrawerOpen(true);
+        }
+      }
+    } else if (focusEnquiryId) {
+      const enq = dataset.enquiries.find((e) => e.id === focusEnquiryId);
+      if (enq) {
+        setSelectedEnquiry(enq);
+        setDetailDrawerOpen(true);
+      }
+    }
+  }, [focusProjectId, focusEnquiryId, dataset.enquiries, dataset.projects]);
+
+  const handleSelectTab = (next: InteriorTab) => {
+    setActiveTab(next);
+    const params = new URLSearchParams(searchParams);
+    params.set("tab", next);
+    setSearchParams(params, { replace: true });
+  };
+
+  const clearContextFilters = () => {
+    const params = new URLSearchParams(searchParams);
+    params.delete("leadId");
+    params.delete("enquiryId");
+    params.delete("projectId");
+    setSearchParams(params, { replace: true });
+  };
+
+  const openEnquiryDetail = (enquiry: InteriorEnquiryRow) => {
+    setSelectedEnquiry(enquiry);
+    setDetailDrawerOpen(true);
+    const params = new URLSearchParams(searchParams);
+    params.set("enquiryId", enquiry.id);
+    setSearchParams(params, { replace: true });
+  };
+
+  const openProjectDetail = (proj: InteriorProjectRow) => {
+    const enq = dataset.enquiries.find((e) => e.id === proj.enquiry_id);
+    if (enq) {
+      setSelectedEnquiry(enq);
+      setDetailDrawerOpen(true);
+      const params = new URLSearchParams(searchParams);
+      params.set("projectId", proj.id);
+      params.set("enquiryId", enq.id);
+      setSearchParams(params, { replace: true });
+    }
+  };
 
   const openConvertModal = async () => {
     setConvertOpen(true);
@@ -158,6 +268,14 @@ export const CrmInteriorsPage: React.FC = () => {
     () => new Map(dataset.customers.map((c) => [c.id, c])),
     [dataset.customers]
   );
+  const enquiryMap = useMemo(
+    () => new Map(dataset.enquiries.map((e) => [e.id, e])),
+    [dataset.enquiries]
+  );
+  const projectMap = useMemo(
+    () => new Map(dataset.projects.map((p) => [p.id, p])),
+    [dataset.projects]
+  );
 
   const metrics = useMemo(
     () =>
@@ -174,9 +292,12 @@ export const CrmInteriorsPage: React.FC = () => {
 
   const filteredEnquiries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return dataset.enquiries;
     return dataset.enquiries.filter((e) => {
       const cust = customerMap.get(e.customer_id);
+      if (filterLeadId && e.source_lead_id !== filterLeadId && cust?.primary_lead_id !== filterLeadId) {
+        return false;
+      }
+      if (!q) return true;
       return [
         cust?.full_name,
         cust?.phone,
@@ -190,43 +311,79 @@ export const CrmInteriorsPage: React.FC = () => {
         .toLowerCase()
         .includes(q);
     });
-  }, [dataset.enquiries, customerMap, searchQuery]);
+  }, [dataset.enquiries, filterLeadId, searchQuery, customerMap]);
+
+  const filteredProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return dataset.projects.filter((pj) => {
+      const enq = enquiryMap.get(pj.enquiry_id);
+      const cust = customerMap.get(pj.customer_id);
+      if (filterLeadId && enq?.source_lead_id !== filterLeadId && cust?.primary_lead_id !== filterLeadId) {
+        return false;
+      }
+      if (!q) return true;
+      return [enq?.property_name, pj.current_stage, pj.status, cust?.full_name, cust?.phone]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [dataset.projects, filterLeadId, searchQuery, enquiryMap, customerMap]);
+
+  const selectedCustomer = selectedEnquiry ? customerMap.get(selectedEnquiry.customer_id) : undefined;
+  const selectedLeadIdResolved = selectedEnquiry?.source_lead_id || selectedCustomer?.primary_lead_id || null;
+  const selectedProject = useMemo(
+    () => (selectedEnquiry ? dataset.projects.find((p) => p.enquiry_id === selectedEnquiry.id) : undefined),
+    [selectedEnquiry, dataset.projects]
+  );
+  const selectedMeasurements = useMemo(
+    () => (selectedEnquiry ? dataset.measurements.filter((m) => m.enquiry_id === selectedEnquiry.id) : []),
+    [selectedEnquiry, dataset.measurements]
+  );
+  const selectedQuotations = useMemo(
+    () => (selectedEnquiry ? dataset.quotations.filter((q) => q.enquiry_id === selectedEnquiry.id) : []),
+    [selectedEnquiry, dataset.quotations]
+  );
+  const selectedProposals = useMemo(
+    () => (selectedEnquiry ? dataset.proposals.filter((p) => p.enquiry_id === selectedEnquiry.id) : []),
+    [selectedEnquiry, dataset.proposals]
+  );
+  const selectedMilestones = useMemo(
+    () => (selectedProject ? dataset.milestones.filter((m) => m.interior_project_id === selectedProject.id) : []),
+    [selectedProject, dataset.milestones]
+  );
+  const selectedProcurement = useMemo(
+    () => (selectedProject ? dataset.procurement.filter((pr) => pr.interior_project_id === selectedProject.id) : []),
+    [selectedProject, dataset.procurement]
+  );
+  const selectedPayments = useMemo(
+    () => (selectedProject ? dataset.payments.filter((py) => py.interior_project_id === selectedProject.id) : []),
+    [selectedProject, dataset.payments]
+  );
 
   return (
-    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-4 sm:space-y-5">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-5 w-full min-w-0 max-w-7xl mx-auto">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-slate-900">Interior Design CRM</h1>
-            <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-mono text-slate-600">
-              ENV: {CRM_PROJECT_REF}
-            </span>
-            <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700 capitalize">
-              {role ?? "staff"}
-            </span>
-          </div>
-          <p className="mt-0.5 text-sm text-slate-500">
-            End-to-end interior enquiries, site measurements, INR quotations, design revisions, 12-stage execution, procurement &amp; payments.
+          <h1 className="text-xl font-bold text-slate-900">Interior Design CRM</h1>
+          <p className="text-xs text-slate-500">
+            CRM ({CRM_PROJECT_REF}) · Role: {role || "staff"} · Preserves Phase 6 property sales &amp; revenue separation
           </p>
         </div>
-
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
-            type="button"
             variant="outline"
             size="sm"
             onClick={() => void loadData()}
             className="border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
           >
-            <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+            <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </Button>
           <Button
-            type="button"
             size="sm"
             onClick={() => void openConvertModal()}
-            className="bg-[#0F172A] text-white hover:bg-slate-800"
+            className="bg-[#0F172A] hover:bg-slate-800 text-white"
           >
             <Plus className="mr-1.5 h-3.5 w-3.5" />
             Convert Property Lead
@@ -234,7 +391,7 @@ export const CrmInteriorsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Navigation Tabs */}
+      {/* Tabs */}
       <div className="flex overflow-x-auto sm:flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 scrollbar-none">
         {TABS.map((t) => {
           const Icon = t.icon;
@@ -243,7 +400,7 @@ export const CrmInteriorsPage: React.FC = () => {
             <button
               key={t.id}
               type="button"
-              onClick={() => setActiveTab(t.id)}
+              onClick={() => handleSelectTab(t.id)}
               className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 sm:py-1.5 text-xs font-medium transition whitespace-nowrap ${
                 active
                   ? "bg-[#0F172A] text-white"
@@ -257,15 +414,27 @@ export const CrmInteriorsPage: React.FC = () => {
         })}
       </div>
 
-      {/* Search */}
-      <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-        <Input
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search customer, phone, property, style, or status..."
-          className="border-slate-200 bg-white pl-9 text-xs text-slate-900"
-        />
+      {/* Search + Context Filter */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="relative max-w-md flex-1 min-w-[220px]">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search customer, phone, property, style, or status..."
+            className="border-slate-200 bg-white pl-9 text-xs text-slate-900"
+          />
+        </div>
+        {(filterLeadId || focusEnquiryId || focusProjectId) && (
+          <button
+            type="button"
+            onClick={clearContextFilters}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-medium text-amber-800 hover:bg-amber-100"
+          >
+            <X className="w-3.5 h-3.5" />
+            Showing linked interior records · Clear filter
+          </button>
+        )}
       </div>
 
       {loading ? (
@@ -277,24 +446,30 @@ export const CrmInteriorsPage: React.FC = () => {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {[
-              { label: "Total Enquiries", val: metrics.totalEnquiries },
-              { label: "New / Qualified", val: `${metrics.newEnquiries} / ${metrics.qualifiedEnquiries}` },
-              { label: "Measurements Pending", val: metrics.measurementsPending },
-              { label: "Quotations (Draft/Sent/Approved)", val: `${metrics.quotationsInProgress}/${metrics.quotationsSent}/${metrics.approvedQuotations}` },
-              { label: "Active / Delayed / Done", val: `${metrics.activeProjects}/${metrics.delayedProjects}/${metrics.completedProjects}` },
-              { label: "Total Quotation Value", val: formatInrCompact(metrics.totalQuotationValueInr) },
-              { label: "Confirmed Project Value", val: formatInrCompact(metrics.confirmedProjectValueInr) },
-              { label: "Amount Received", val: formatInrCompact(metrics.amountReceivedInr) },
-              { label: "Outstanding Payments", val: formatInrCompact(metrics.outstandingPaymentsInr) },
+              { label: "Total Enquiries", val: metrics.totalEnquiries, tab: "enquiries" as InteriorTab },
+              { label: "New / Qualified", val: `${metrics.newEnquiries} / ${metrics.qualifiedEnquiries}`, tab: "enquiries" as InteriorTab },
+              { label: "Measurements Pending", val: metrics.measurementsPending, tab: "measurements" as InteriorTab },
+              { label: "Quotations (Draft/Sent/Approved)", val: `${metrics.quotationsInProgress}/${metrics.quotationsSent}/${metrics.approvedQuotations}`, tab: "quotations" as InteriorTab },
+              { label: "Active / Delayed / Done", val: `${metrics.activeProjects}/${metrics.delayedProjects}/${metrics.completedProjects}`, tab: "projects" as InteriorTab },
+              { label: "Total Quotation Value", val: formatInrCompact(metrics.totalQuotationValueInr), tab: "quotations" as InteriorTab },
+              { label: "Confirmed Project Value", val: formatInrCompact(metrics.confirmedProjectValueInr), tab: "projects" as InteriorTab },
+              { label: "Amount Received", val: formatInrCompact(metrics.amountReceivedInr), tab: "payments" as InteriorTab },
+              { label: "Outstanding Payments", val: formatInrCompact(metrics.outstandingPaymentsInr), tab: "payments" as InteriorTab },
               {
                 label: "Project Profitability",
                 val: metrics.projectProfitabilityPct !== null ? `${metrics.projectProfitabilityPct}%` : "Not Available",
+                tab: "projects" as InteriorTab,
               },
             ].map((kpi) => (
-              <div key={kpi.label} className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:p-3.5 shadow-2xs">
+              <button
+                key={kpi.label}
+                type="button"
+                onClick={() => handleSelectTab(kpi.tab)}
+                className="text-left min-w-0 rounded-xl border border-slate-200 hover:border-slate-400 bg-white p-3 sm:p-3.5 shadow-2xs transition-colors"
+              >
                 <div className="text-[11px] font-medium text-slate-500 break-words">{kpi.label}</div>
                 <div className="mt-1 text-base sm:text-lg font-bold text-slate-900 break-words">{kpi.val}</div>
-              </div>
+              </button>
             ))}
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600">
@@ -317,23 +492,305 @@ export const CrmInteriorsPage: React.FC = () => {
                   <th className="px-4 py-3">Style</th>
                   <th className="px-4 py-3">Budget</th>
                   <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredEnquiries.map((e) => {
                   const cust = customerMap.get(e.customer_id);
+                  const leadId = e.source_lead_id || cust?.primary_lead_id;
+                  const isFocused = Boolean(focusEnquiryId && e.id === focusEnquiryId);
                   return (
-                    <tr key={e.id} className="hover:bg-slate-50">
+                    <tr key={e.id} className={`hover:bg-slate-50 ${isFocused ? "bg-amber-50/70" : ""}`}>
                       <td className="px-4 py-3 font-medium text-slate-900">
-                        {cust?.full_name ?? "Customer"}
-                        <div className="text-[11px] text-slate-500">{cust?.phone}</div>
+                        {leadId ? (
+                          <Link
+                            to={crmLeadUrl(leadId)}
+                            className="font-semibold text-slate-900 hover:text-amber-700 hover:underline block"
+                          >
+                            {cust?.full_name ?? "Customer"}
+                          </Link>
+                        ) : (
+                          <span>{cust?.full_name ?? "Customer"}</span>
+                        )}
+                        <div className="text-[11px] font-mono text-slate-500">{cust?.phone}</div>
                       </td>
-                      <td className="px-4 py-3">{e.property_name ?? "—"}</td>
-                      <td className="px-4 py-3 capitalize">{e.preferred_style}</td>
-                      <td className="px-4 py-3">{e.budget_inr ? formatInrCompact(Number(e.budget_inr)) : "—"}</td>
                       <td className="px-4 py-3">
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                          {e.status}
+                        {e.project_id || e.property_name ? (
+                          <Link
+                            to={crmPropertyUrl({ id: e.project_id, name: e.property_name })}
+                            className="font-medium text-amber-800 hover:underline"
+                          >
+                            {e.property_name ?? "Property"}
+                          </Link>
+                        ) : (
+                          <span>—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 capitalize">{e.preferred_style}</td>
+                      <td className="px-4 py-3 font-semibold text-slate-900">
+                        {e.budget_inr ? formatInrCompact(Number(e.budget_inr)) : "—"}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase border ${STATUS_BADGE(e.status)}`}>
+                          {e.status.replace(/_/g, " ")}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openEnquiryDetail(e)}
+                          className="h-7 px-2.5 text-xs bg-white border-slate-200 text-slate-700"
+                        >
+                          View Details
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      ) : activeTab === "measurements" ? (
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          {dataset.measurements.length === 0 ? (
+            <div className="p-10 text-center text-xs text-slate-500">No site measurements scheduled yet.</div>
+          ) : (
+            <table className="w-full text-left text-xs text-slate-700">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Customer</th>
+                  <th className="px-4 py-3">Property</th>
+                  <th className="px-4 py-3">Schedule</th>
+                  <th className="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {dataset.measurements.map((m) => {
+                  const enq = enquiryMap.get(m.enquiry_id);
+                  const cust = customerMap.get(m.customer_id);
+                  const leadId = enq?.source_lead_id || cust?.primary_lead_id;
+                  return (
+                    <tr key={m.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3">
+                        {leadId ? (
+                          <Link to={crmLeadUrl(leadId)} className="font-semibold text-slate-900 hover:text-amber-700 hover:underline">
+                            {cust?.full_name || "Customer"}
+                          </Link>
+                        ) : (
+                          <span>{cust?.full_name || "Customer"}</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        {enq ? (
+                          <button type="button" onClick={() => openEnquiryDetail(enq)} className="text-amber-800 hover:underline font-medium">
+                            {enq.property_name || "Enquiry"}
+                          </button>
+                        ) : "—"}
+                      </td>
+                      <td className="px-4 py-3">{m.scheduled_date} {m.scheduled_time}</td>
+                      <td className="px-4 py-3">
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase border ${STATUS_BADGE(m.status)}`}>
+                          {m.status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      ) : activeTab === "quotations" ? (
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          {dataset.quotations.length === 0 ? (
+            <div className="p-10 text-center text-xs text-slate-500">No interior quotations prepared yet.</div>
+          ) : (
+            <table className="w-full text-left text-xs text-slate-700">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Quotation #</th>
+                  <th className="px-4 py-3">Enquiry / Customer</th>
+                  <th className="px-4 py-3">Total Amount</th>
+                  <th className="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {dataset.quotations.map((q) => {
+                  const enq = enquiryMap.get(q.enquiry_id);
+                  const cust = enq ? customerMap.get(enq.customer_id) : undefined;
+                  return (
+                    <tr key={q.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 font-mono font-semibold text-slate-900">
+                        {q.quotation_number} (Rev {q.revision_number})
+                      </td>
+                      <td className="px-4 py-3">
+                        {enq ? (
+                          <button type="button" onClick={() => openEnquiryDetail(enq)} className="text-amber-800 hover:underline font-medium">
+                            {cust?.full_name || "Customer"} · {enq.property_name || "Interior Enquiry"}
+                          </button>
+                        ) : "—"}
+                      </td>
+                      <td className="px-4 py-3 font-semibold text-slate-900">
+                        {formatInrCompact(Number(q.total_amount_inr || 0))}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase border ${STATUS_BADGE(q.status)}`}>
+                          {q.status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      ) : activeTab === "proposals" ? (
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          {dataset.proposals.length === 0 ? (
+            <div className="p-10 text-center text-xs text-slate-500">No design proposals uploaded yet.</div>
+          ) : (
+            <table className="w-full text-left text-xs text-slate-700">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Proposal</th>
+                  <th className="px-4 py-3">Customer</th>
+                  <th className="px-4 py-3">Revision</th>
+                  <th className="px-4 py-3">Customer Approval</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {dataset.proposals.map((pr) => {
+                  const enq = enquiryMap.get(pr.enquiry_id);
+                  const cust = enq ? customerMap.get(enq.customer_id) : undefined;
+                  return (
+                    <tr key={pr.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 font-semibold text-slate-900">
+                        {enq ? (
+                          <button type="button" onClick={() => openEnquiryDetail(enq)} className="hover:text-amber-700 hover:underline">
+                            {pr.title}
+                          </button>
+                        ) : pr.title}
+                      </td>
+                      <td className="px-4 py-3">{cust?.full_name || "Customer"}</td>
+                      <td className="px-4 py-3 font-mono">v{pr.revision_number}</td>
+                      <td className="px-4 py-3">
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase border ${STATUS_BADGE(pr.customer_approval_status)}`}>
+                          {pr.customer_approval_status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      ) : activeTab === "projects" ? (
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          {filteredProjects.length === 0 ? (
+            <div className="p-10 text-center text-xs text-slate-500">No active interior execution projects yet.</div>
+          ) : (
+            <table className="w-full text-left text-xs text-slate-700">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Property &amp; Customer</th>
+                  <th className="px-4 py-3">Stage</th>
+                  <th className="px-4 py-3">Progress</th>
+                  <th className="px-4 py-3">Contract Budget</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredProjects.map((pj) => {
+                  const enq = enquiryMap.get(pj.enquiry_id);
+                  const cust = customerMap.get(pj.customer_id);
+                  const leadId = enq?.source_lead_id || cust?.primary_lead_id;
+                  const isFocused = Boolean(focusProjectId && pj.id === focusProjectId);
+                  return (
+                    <tr key={pj.id} className={`hover:bg-slate-50 ${isFocused ? "bg-amber-50/70" : ""}`}>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => openProjectDetail(pj)}
+                          className="font-semibold text-slate-900 hover:text-amber-700 hover:underline block text-left"
+                        >
+                          {enq?.property_name || `Project ${pj.id.slice(0, 8)}`}
+                        </button>
+                        {leadId ? (
+                          <Link to={crmLeadUrl(leadId)} className="text-[11px] text-[#64748B] hover:text-amber-700 hover:underline">
+                            {cust?.full_name || "Customer"}
+                          </Link>
+                        ) : (
+                          <div className="text-[11px] text-[#64748B]">{cust?.full_name || "Customer"}</div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 capitalize">{pj.current_stage.replace(/_/g, " ")}</td>
+                      <td className="px-4 py-3 font-mono font-semibold">{pj.progress_pct}%</td>
+                      <td className="px-4 py-3 font-semibold text-slate-900">
+                        {formatInrCompact(Number(pj.project_budget_inr || 0))}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase border ${STATUS_BADGE(pj.status)}`}>
+                          {pj.status.replace(/_/g, " ")}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openProjectDetail(pj)}
+                          className="h-7 px-2.5 text-xs bg-white border-slate-200 text-slate-700"
+                        >
+                          Workspace
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      ) : activeTab === "procurement" ? (
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          {dataset.procurement.length === 0 ? (
+            <div className="p-10 text-center text-xs text-slate-500">No material procurement items logged yet.</div>
+          ) : (
+            <table className="w-full text-left text-xs text-slate-700">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Material &amp; Brand</th>
+                  <th className="px-4 py-3">Project</th>
+                  <th className="px-4 py-3">Estimated Cost</th>
+                  <th className="px-4 py-3">Delivery</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {dataset.procurement.map((pc) => {
+                  const pj = projectMap.get(pc.interior_project_id);
+                  const enq = pj ? enquiryMap.get(pj.enquiry_id) : undefined;
+                  return (
+                    <tr key={pc.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 font-medium text-slate-900">
+                        {pc.material_name}
+                        <div className="text-[11px] text-slate-500">{[pc.brand, `${pc.quantity} ${pc.unit}`].filter(Boolean).join(" · ")}</div>
+                      </td>
+                      <td className="px-4 py-3">
+                        {pj ? (
+                          <button type="button" onClick={() => openProjectDetail(pj)} className="text-amber-800 hover:underline font-medium">
+                            {enq?.property_name || "Project"}
+                          </button>
+                        ) : "—"}
+                      </td>
+                      <td className="px-4 py-3 font-semibold">{formatInrCompact(Number(pc.estimated_cost_inr || 0))}</td>
+                      <td className="px-4 py-3">
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase border ${STATUS_BADGE(pc.delivery_status)}`}>
+                          {pc.delivery_status}
                         </span>
                       </td>
                     </tr>
@@ -344,21 +801,227 @@ export const CrmInteriorsPage: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
-          <CheckCircle2 className="mx-auto mb-2 h-6 w-6 text-emerald-600" />
-          <div className="font-semibold text-slate-900 capitalize">{activeTab} Module Active</div>
-          <p className="mt-1">
-            Connected to CRM database for {activeTab}. Records: {
-              activeTab === "measurements" ? dataset.measurements.length :
-              activeTab === "quotations" ? dataset.quotations.length :
-              activeTab === "proposals" ? dataset.proposals.length :
-              activeTab === "projects" ? dataset.projects.length :
-              activeTab === "procurement" ? dataset.procurement.length :
-              dataset.payments.length
-            }.
-          </p>
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          {dataset.payments.length === 0 ? (
+            <div className="p-10 text-center text-xs text-slate-500">No interior payment milestones recorded yet.</div>
+          ) : (
+            <table className="w-full text-left text-xs text-slate-700">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Milestone &amp; Ref</th>
+                  <th className="px-4 py-3">Customer &amp; Project</th>
+                  <th className="px-4 py-3">Received / Due</th>
+                  <th className="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {dataset.payments.map((py) => {
+                  const cust = customerMap.get(py.customer_id);
+                  const pj = projectMap.get(py.interior_project_id);
+                  const enq = pj ? enquiryMap.get(pj.enquiry_id) : undefined;
+                  const leadId = enq?.source_lead_id || cust?.primary_lead_id;
+                  return (
+                    <tr key={py.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 font-medium text-slate-900">
+                        {py.milestone_name}
+                        <div className="text-[11px] font-mono text-slate-500">{py.invoice_reference}</div>
+                      </td>
+                      <td className="px-4 py-3">
+                        {leadId ? (
+                          <Link to={crmLeadUrl(leadId)} className="font-semibold text-slate-900 hover:text-amber-700 hover:underline block">
+                            {cust?.full_name || "Customer"}
+                          </Link>
+                        ) : (
+                          <span>{cust?.full_name || "Customer"}</span>
+                        )}
+                        {pj && (
+                          <button type="button" onClick={() => openProjectDetail(pj)} className="text-[11px] text-amber-800 hover:underline">
+                            {enq?.property_name || "Project"}
+                          </button>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-semibold text-emerald-700">{formatInrCompact(Number(py.amount_received_inr || 0))}</div>
+                        <div className="text-[11px] text-slate-500">Due: {formatInrCompact(Number(py.amount_due_inr || 0))}</div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase border ${STATUS_BADGE(py.status)}`}>
+                          {py.status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
       )}
+
+      {/* Interconnected Interior Detail Sheet */}
+      <Sheet
+        open={detailDrawerOpen}
+        onOpenChange={(next) => {
+          setDetailDrawerOpen(next);
+          if (!next && (searchParams.has("enquiryId") || searchParams.has("projectId"))) {
+            const p = new URLSearchParams(searchParams);
+            p.delete("enquiryId");
+            p.delete("projectId");
+            setSearchParams(p, { replace: true });
+          }
+        }}
+      >
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-lg bg-[#F8FAFC] border-l border-[#E2E8F0] text-[#172033] overflow-y-auto p-0"
+        >
+          {selectedEnquiry && (
+            <>
+              <div className="p-5 border-b border-[#E2E8F0] bg-white sticky top-0 z-10 space-y-2">
+                <SheetHeader className="text-left">
+                  <div className="flex items-start justify-between gap-2 pr-6">
+                    <div>
+                      <SheetTitle className="text-lg text-[#172033]">
+                        {selectedEnquiry.property_name || "Interior Design Case"}
+                      </SheetTitle>
+                      <SheetDescription className="text-xs text-[#64748B]">
+                        {selectedCustomer?.full_name || "Customer"} · Style: {selectedEnquiry.preferred_style}
+                      </SheetDescription>
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${STATUS_BADGE(selectedProject?.status || selectedEnquiry.status)}`}>
+                      {(selectedProject?.status || selectedEnquiry.status).replace(/_/g, " ")}
+                    </span>
+                  </div>
+                </SheetHeader>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {selectedLeadIdResolved && (
+                    <Link
+                      to={crmLeadUrl(selectedLeadIdResolved)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-medium hover:bg-slate-800"
+                    >
+                      <User className="w-3.5 h-3.5" />
+                      Original Property Lead
+                    </Link>
+                  )}
+                  {(selectedEnquiry.project_id || selectedEnquiry.property_name) && (
+                    <Link
+                      to={crmPropertyUrl({
+                        id: selectedEnquiry.project_id,
+                        name: selectedEnquiry.property_name,
+                      })}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#172033] text-xs font-medium hover:bg-slate-50"
+                    >
+                      <Building2 className="w-3.5 h-3.5 text-amber-600" />
+                      Property Profile
+                      <ExternalLink className="w-3 h-3 opacity-60" />
+                    </Link>
+                  )}
+                  {selectedCustomer?.phone && (
+                    <>
+                      <a
+                        href={formatTelHref(selectedCustomer.phone)}
+                        data-lead-gate-skip="true"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E2E8F0] text-xs font-medium text-[#172033] hover:bg-slate-50"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-amber-600" />
+                        Call
+                      </a>
+                      <a
+                        href={formatWhatsAppHref(selectedCustomer.phone, selectedCustomer.normalized_phone)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-lead-gate-skip="true"
+                        onClick={(e) =>
+                          handleDirectWhatsAppAnchorClick(
+                            e,
+                            selectedCustomer.phone,
+                            selectedCustomer.normalized_phone,
+                            (reason) =>
+                              toast({ title: "Cannot open WhatsApp", description: reason, variant: "destructive" })
+                          )
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        WhatsApp
+                      </a>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="p-5 space-y-4 text-xs">
+                <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 grid grid-cols-2 gap-3">
+                  <div>
+                    <div className="text-[#64748B]">Budget</div>
+                    <div className="font-bold text-emerald-700 mt-0.5">
+                      {selectedEnquiry.budget_inr ? formatInrCompact(Number(selectedEnquiry.budget_inr)) : "—"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[#64748B]">Project Progress</div>
+                    <div className="font-semibold text-[#172033] mt-0.5">
+                      {selectedProject ? `${selectedProject.progress_pct}% (${selectedProject.current_stage.replace(/_/g, " ")})` : "Pre-Execution"}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-2">
+                  <div className="font-semibold text-[#172033]">
+                    Measurements ({selectedMeasurements.length}) · Proposals ({selectedProposals.length})
+                  </div>
+                  {selectedMeasurements.map((m) => (
+                    <div key={m.id} className="p-2 rounded bg-[#F8FAFC] border border-[#E2E8F0] flex justify-between">
+                      <span>Site Measurement ({m.scheduled_date})</span>
+                      <span className="uppercase font-semibold">{m.status}</span>
+                    </div>
+                  ))}
+                  {selectedProposals.map((pr) => (
+                    <div key={pr.id} className="p-2 rounded bg-[#F8FAFC] border border-[#E2E8F0] flex justify-between">
+                      <span>{pr.title} (v{pr.revision_number})</span>
+                      <span className="uppercase font-semibold">{pr.customer_approval_status}</span>
+                    </div>
+                  ))}
+                  {selectedMeasurements.length === 0 && selectedProposals.length === 0 && (
+                    <p className="text-[#64748B]">No measurements or proposals attached yet.</p>
+                  )}
+                </div>
+
+                <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-2">
+                  <div className="font-semibold text-[#172033]">Quotations ({selectedQuotations.length})</div>
+                  {selectedQuotations.length === 0 ? (
+                    <p className="text-[#64748B]">No quotations prepared yet.</p>
+                  ) : (
+                    selectedQuotations.map((q) => (
+                      <div key={q.id} className="p-2 rounded bg-[#F8FAFC] border border-[#E2E8F0] flex justify-between">
+                        <span className="font-mono">{q.quotation_number}</span>
+                        <span className="font-semibold">{formatInrCompact(Number(q.total_amount_inr || 0))} · {q.status}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {selectedProject && (
+                  <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-2">
+                    <div className="font-semibold text-[#172033]">
+                      Milestones ({selectedMilestones.length}) · Procurement ({selectedProcurement.length}) · Payments ({selectedPayments.length})
+                    </div>
+                    {selectedPayments.map((py) => (
+                      <div key={py.id} className="p-2 rounded bg-[#F8FAFC] border border-[#E2E8F0] flex justify-between">
+                        <span>{py.milestone_name}</span>
+                        <span className="font-semibold text-emerald-700">
+                          {formatInrCompact(Number(py.amount_received_inr || 0))} / {formatInrCompact(Number(py.amount_due_inr || 0))}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
 
       {/* Convert Property Lead Dialog */}
       <Dialog open={convertOpen} onOpenChange={setConvertOpen}>

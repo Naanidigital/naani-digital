@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { crmFollowUpUrl, crmLeadUrl } from "@/lib/crmNavigation";
 import {
   AlertTriangle,
   CalendarClock,
@@ -32,12 +33,21 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
+type ReminderBucket = "overdue" | "today" | "upcoming" | "completed";
+
 export const CrmRemindersPage: React.FC = () => {
   const { toast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [leads, setLeads] = useState<CrmLead[]>([]);
   const [followUps, setFollowUps] = useState<CrmFollowUp[]>([]);
-  const [section, setSection] = useState<"overdue" | "today" | "upcoming" | "completed">("overdue");
+  const paramBucket = searchParams.get("bucket") as ReminderBucket | null;
+  const focusFollowUpId = searchParams.get("followUpId");
+  const [section, setSection] = useState<ReminderBucket>(
+    paramBucket && ["overdue", "today", "upcoming", "completed"].includes(paramBucket)
+      ? paramBucket
+      : "overdue"
+  );
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const [reschedTarget, setReschedTarget] = useState<CrmFollowUp | null>(null);
@@ -64,6 +74,30 @@ export const CrmRemindersPage: React.FC = () => {
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    const next = searchParams.get("bucket") as ReminderBucket | null;
+    if (next && ["overdue", "today", "upcoming", "completed"].includes(next)) {
+      setSection(next);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!focusFollowUpId || followUps.length === 0) return;
+    const target = followUps.find((f) => f.id === focusFollowUpId);
+    if (!target) return;
+    const bucket = classifyFollowUpBucket(target);
+    if (bucket === "overdue" || bucket === "today" || bucket === "upcoming" || bucket === "completed") {
+      setSection(bucket);
+    }
+  }, [focusFollowUpId, followUps]);
+
+  const handleSelectSection = (next: ReminderBucket) => {
+    setSection(next);
+    const params = new URLSearchParams(searchParams);
+    params.set("bucket", next);
+    setSearchParams(params, { replace: true });
+  };
 
   const leadMap = useMemo(() => new Map(leads.map((l) => [l.id, l])), [leads]);
 
@@ -158,7 +192,7 @@ export const CrmRemindersPage: React.FC = () => {
           <button
             key={card.id}
             type="button"
-            onClick={() => setSection(card.id as typeof section)}
+            onClick={() => handleSelectSection(card.id as ReminderBucket)}
             className={`text-left bg-white border rounded-xl p-4 transition-all ${
               section === card.id ? "ring-2 ring-[#0F172A] border-[#0F172A]" : "border-slate-200 hover:border-slate-300"
             }`}
@@ -183,16 +217,22 @@ export const CrmRemindersPage: React.FC = () => {
           {list.map((fu) => {
             const lead = leadMap.get(fu.lead_id);
             const isOverdue = section === "overdue";
+            const isHighlighted = Boolean(focusFollowUpId && fu.id === focusFollowUpId);
             return (
               <div
                 key={fu.id}
-                className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className={`bg-white border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-shadow ${
+                  isHighlighted ? "border-amber-500 ring-2 ring-amber-400/50 shadow-sm" : "border-slate-200"
+                }`}
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-sm text-slate-900">
+                    <Link
+                      to={crmLeadUrl(fu.lead_id)}
+                      className="font-semibold text-sm text-slate-900 hover:text-amber-700 hover:underline"
+                    >
                       {lead?.full_name || lead?.phone || "Customer"}
-                    </span>
+                    </Link>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-slate-100 text-slate-700">
                       {lead?.status?.replace(/_/g, " ") || "lead"}
                     </span>
@@ -206,10 +246,20 @@ export const CrmRemindersPage: React.FC = () => {
                       {fu.priority}
                     </span>
                   </div>
-                  <div className="text-xs font-medium text-slate-800">{fu.purpose}</div>
+                  <Link
+                    to={crmFollowUpUrl({
+                      followUpId: fu.id,
+                      tab: isOverdue ? "overdue" : section,
+                      leadId: fu.lead_id,
+                    })}
+                    className="text-xs font-medium text-slate-800 hover:text-amber-700 hover:underline block"
+                  >
+                    {fu.purpose}
+                  </Link>
                   <div className={`text-xs flex items-center gap-1.5 ${isOverdue ? "text-red-600 font-medium" : "text-slate-500"}`}>
                     {isOverdue ? <AlertTriangle className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                     Due {formatDisplayDateTime(fu.scheduled_at)}
+                    {lead?.project_name ? ` · ${lead.project_name}` : ""}
                   </div>
                 </div>
 

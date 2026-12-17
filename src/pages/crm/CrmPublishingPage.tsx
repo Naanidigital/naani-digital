@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { crmSupabase } from "@/integrations/supabase/crmClient";
 import { supabase } from "@/integrations/supabase/client";
 import type { CrmPublishingProject, ProjectPublishLifecycleStatus } from "@/types/crm";
@@ -27,10 +27,12 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
 export const CrmPublishingPage: React.FC = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [projects, setProjects] = useState<CrmPublishingProject[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>(searchParams.get("search") || "");
   const [activeTab, setActiveTab] = useState<string>("all");
   const [builderFilter, setBuilderFilter] = useState<string>("all");
 
@@ -133,6 +135,18 @@ export const CrmPublishingPage: React.FC = () => {
   useEffect(() => {
     loadProjects();
   }, []);
+
+  useEffect(() => {
+    const paramSearch = searchParams.get("search");
+    if (paramSearch != null) setSearchQuery(paramSearch);
+    const paramProjectId = searchParams.get("projectId");
+    if (paramProjectId && projects.length > 0) {
+      const target = projects.find((p) => p.id === paramProjectId);
+      if (target?.slug) {
+        navigate(`/crm/publishing/${encodeURIComponent(target.slug)}`, { replace: true });
+      }
+    }
+  }, [searchParams, projects, navigate]);
 
   // Compute live statistics
   const stats = useMemo(() => {
@@ -519,7 +533,12 @@ export const CrmPublishingPage: React.FC = () => {
                           </div>
                           <div>
                             <div className="font-semibold text-[#172033] flex items-center gap-2">
-                              {project.name}
+                              <Link
+                                to={`/crm/publishing/${encodeURIComponent(project.slug)}`}
+                                className="hover:text-amber-700 hover:underline"
+                              >
+                                {project.name}
+                              </Link>
                               {isCasagrandEvon && (
                                 <Badge className="bg-amber-50 text-amber-800 border-amber-200 text-[10px] px-1.5 py-0">
                                   STAGED DRAFT

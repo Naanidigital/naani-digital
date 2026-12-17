@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import type {
   CrmLeadProperty,
   CrmLeadRequirement,
@@ -14,6 +15,7 @@ import {
   formatBudgetRange,
   matchProjectsForRequirement,
 } from "@/lib/propertyMatchingEngine";
+import { crmPropertyUrl } from "@/lib/crmNavigation";
 import { INTEREST_LEVEL_OPTIONS } from "./leadConstants";
 import { Button } from "@/components/ui/button";
 import {
@@ -190,9 +192,16 @@ export const LeadPropertiesAndMatchesSection: React.FC<LeadPropertiesAndMatchesS
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-semibold text-[#172033]">
+                    <Link
+                      to={crmPropertyUrl({
+                        id: assoc.project?.id || assoc.project_id,
+                        slug: assoc.project?.slug,
+                        name: assoc.project?.name,
+                      })}
+                      className="text-xs font-semibold text-[#172033] hover:text-amber-700 hover:underline"
+                    >
                       {assoc.project?.name || assoc.project_id}
-                    </span>
+                    </Link>
                     {assoc.is_primary && (
                       <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                         <Star className="w-2.5 h-2.5 fill-amber-300" />
@@ -363,9 +372,16 @@ export const LeadPropertiesAndMatchesSection: React.FC<LeadPropertiesAndMatchesS
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-semibold text-[#172033]">
+                                <Link
+                                  to={crmPropertyUrl({
+                                    id: match.project.id,
+                                    slug: match.project.slug,
+                                    name: match.project.name,
+                                  })}
+                                  className="text-xs font-semibold text-[#172033] hover:text-amber-700 hover:underline"
+                                >
                                   {match.project.name}
-                                </span>
+                                </Link>
                                 <span
                                   className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${tierBadgeClass(match.tier)}`}
                                 >

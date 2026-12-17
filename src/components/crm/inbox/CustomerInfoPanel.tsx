@@ -8,6 +8,7 @@ import { createFollowUp } from "@/lib/crmFollowUpsService";
 import { linkWhatsAppConversationToLead } from "@/lib/crmWhatsAppIntelligenceService";
 import { useToast } from "@/hooks/use-toast";
 import { formatWhatsAppHref } from "@/components/crm/leads/leadConstants";
+import { crmLeadUrl, crmPropertyUrl, crmReminderUrl } from "@/lib/crmNavigation";
 import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import {
   User,
@@ -238,12 +239,21 @@ export const CustomerInfoPanel: React.FC<CustomerInfoPanelProps> = ({
 
           {lead ? (
             <div className="space-y-3 bg-[#F8FAFC] p-3.5 rounded-xl border border-[#E2E8F0] text-xs">
-              {lead.looking_for && (
+              {(lead.project_name || lead.looking_for) && (
                 <div className="flex items-start gap-2.5">
                   <Building className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-[10px] text-[#64748B] block uppercase">Project of Interest</span>
-                    <span className="text-[#172033] font-medium">{lead.looking_for}</span>
+                    {lead.project_id || lead.project_name ? (
+                      <Link
+                        to={crmPropertyUrl({ id: lead.project_id, name: lead.project_name })}
+                        className="text-[#172033] font-medium hover:text-amber-700 hover:underline block truncate"
+                      >
+                        {lead.project_name || lead.looking_for}
+                      </Link>
+                    ) : (
+                      <span className="text-[#172033] font-medium">{lead.looking_for}</span>
+                    )}
                   </div>
                 </div>
               )}
@@ -332,15 +342,16 @@ export const CustomerInfoPanel: React.FC<CustomerInfoPanelProps> = ({
                 )}
 
                 {pendingFollowUps.map((fu) => (
-                  <div
+                  <Link
                     key={fu.id}
-                    className="p-2 rounded bg-white border border-[#E2E8F0] text-[11px]"
+                    to={crmReminderUrl({ followUpId: fu.id })}
+                    className="block p-2 rounded bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[11px] transition-colors"
                   >
                     <div className="text-[#172033] font-medium truncate">{fu.purpose}</div>
                     <div className="text-[10px] text-amber-800 font-mono mt-0.5">
                       {formatConversationDate(fu.scheduled_at)}
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
 
@@ -355,8 +366,8 @@ export const CustomerInfoPanel: React.FC<CustomerInfoPanelProps> = ({
 
               <div className="pt-2">
                 <Link
-                  to={`/crm/leads?leadId=${encodeURIComponent(lead.id)}&search=${encodeURIComponent(lead.phone || lead.full_name || "")}`}
-                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-50 border border-amber-200 text-xs font-semibold transition-colors"
+                  to={crmLeadUrl(lead.id, { search: lead.phone || lead.full_name || "" })}
+                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 text-xs font-semibold transition-colors"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   Open Lead Profile &amp; Timeline

@@ -4,12 +4,19 @@ import { crmSupabase } from "@/integrations/supabase/crmClient";
 import { supabase } from "@/integrations/supabase/client";
 import { useCrmAuth } from "@/contexts/CrmAuthContext";
 import type {
+  CrmLead,
   CrmPublishingProject,
+  CrmSiteVisit,
   ProjectPublishLifecycleStatus,
   ProjectPublishingAuditLog
 } from "@/types/crm";
+import type { PropertyBookingRow } from "@/lib/financeCrmService";
+import { crmFinanceUrl, crmLeadUrl, crmSiteVisitUrl } from "@/lib/crmNavigation";
+import { formatInrCompact } from "@/lib/salesAnalyticsEngine";
 import {
+  BadgeIndianRupee,
   Building2,
+  CalendarClock,
   CheckCircle2,
   Clock,
   AlertTriangle,
@@ -27,7 +34,8 @@ import {
   History,
   Eye,
   Check,
-  AlertCircle
+  AlertCircle,
+  Users
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,7 +58,11 @@ export const CrmProjectReviewPage: React.FC = () => {
   const [project, setProject] = useState<CrmPublishingProject | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"rera" | "specs" | "preview" | "audit">("rera");
+  const [activeTab, setActiveTab] = useState<"rera" | "specs" | "preview" | "audit" | "crm">("crm");
+  const [interestedLeads, setInterestedLeads] = useState<CrmLead[]>([]);
+  const [relatedVisits, setRelatedVisits] = useState<CrmSiteVisit[]>([]);
+  const [relatedBookings, setRelatedBookings] = useState<PropertyBookingRow[]>([]);
+  const [loadingCrmLinks, setLoadingCrmLinks] = useState(false);
 
   // Form State
   const [verifiedPromoter, setVerifiedPromoter] = useState<string>("");
@@ -228,6 +240,67 @@ export const CrmProjectReviewPage: React.FC = () => {
   useEffect(() => {
     loadProject();
   }, [slug]);
+
+  useEffect(() => {
+    if (!project) return;
+    let active = true;
+    const loadPropertyCrmLinks = async () => {
+      setLoadingCrmLinks(true);
+      try {
+        const [propLinksRes, directLeadsRes, visitsRes, bookingsRes] = await Promise.all([
+          crmSupabase.from("crm_lead_properties").select("lead_id").eq("project_id", project.id),
+          crmSupabase
+            .from("crm_leads")
+            .select("*")
+            .eq("project_id", project.id)
+            .order("updated_at", { ascending: false }),
+          crmSupabase
+            .from("crm_site_visits")
+            .select("*")
+            .eq("project_id", project.id)
+            .order("visit_date", { ascending: false }),
+          crmSupabase
+            .from("crm_property_bookings")
+            .select("*")
+            .eq("project_id", project.id)
+            .order("created_at", { ascending: false }),
+        ]);
+
+        const linkedLeadIds = Array.from(
+          new Set((propLinksRes.data ?? []).map((r: { lead_id: string }) => r.lead_id))
+        );
+        let extraLeads: CrmLead[] = [];
+        if (linkedLeadIds.length > 0) {
+          const { data: assocLeadRows } = await crmSupabase
+            .from("crm_leads")
+            .select("*")
+            .in("id", linkedLeadIds);
+          extraLeads = (assocLeadRows ?? []) as CrmLead[];
+        }
+
+        const mergedLeadsMap = new Map<string, CrmLead>();
+        for (const l of (directLeadsRes.data ?? []) as CrmLead[]) {
+          mergedLeadsMap.set(l.id, l);
+        }
+        for (const l of extraLeads) {
+          mergedLeadsMap.set(l.id, l);
+        }
+
+        if (!active) return;
+        setInterestedLeads(Array.from(mergedLeadsMap.values()));
+        setRelatedVisits((visitsRes.data ?? []) as CrmSiteVisit[]);
+        setRelatedBookings((bookingsRes.data ?? []) as PropertyBookingRow[]);
+      } catch {
+        // Silent fallback if empty
+      } finally {
+        if (active) setLoadingCrmLinks(false);
+      }
+    };
+    void loadPropertyCrmLinks();
+    return () => {
+      active = false;
+    };
+  }, [project]);
 
   const isCasagrandEvon = project?.slug === "casagrand-evon-kompally";
 
@@ -428,6 +501,43 @@ export const CrmProjectReviewPage: React.FC = () => {
           </div>
         </div>
 
+        {/* CRM Connectivity Strip */}
+        <div className="mt-4 pt-4 border-t border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setActiveTab("crm")}
+            className="text-left p-3 rounded-lg bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] transition-colors flex items-center justify-between"
+          >
+            <div>
+              <div className="text-[#64748B]">Interested Leads</div>
+              <div className="text-lg font-bold text-[#172033]">{interestedLeads.length}</div>
+            </div>
+            <Users className="w-5 h-5 text-blue-600" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("crm")}
+            className="text-left p-3 rounded-lg bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] transition-colors flex items-center justify-between"
+          >
+            <div>
+              <div className="text-[#64748B]">Related Site Visits</div>
+              <div className="text-lg font-bold text-[#172033]">{relatedVisits.length}</div>
+            </div>
+            <CalendarClock className="w-5 h-5 text-purple-600" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("crm")}
+            className="text-left p-3 rounded-lg bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] transition-colors flex items-center justify-between"
+          >
+            <div>
+              <div className="text-[#64748B]">Related Bookings</div>
+              <div className="text-lg font-bold text-emerald-700">{relatedBookings.length}</div>
+            </div>
+            <BadgeIndianRupee className="w-5 h-5 text-emerald-600" />
+          </button>
+        </div>
+
         {/* Feedback Alert Message */}
         {feedbackMessage && (
           <div
@@ -449,6 +559,18 @@ export const CrmProjectReviewPage: React.FC = () => {
 
       {/* Tabs Navigation */}
       <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-2 text-sm overflow-x-auto scrollbar-none">
+        <button
+          onClick={() => setActiveTab("crm")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shrink-0 ${
+            activeTab === "crm"
+              ? "bg-amber-500 text-slate-950 font-semibold"
+              : "text-[#64748B] hover:text-[#172033] hover:bg-white"
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span>CRM Leads, Visits &amp; Bookings ({interestedLeads.length + relatedVisits.length + relatedBookings.length})</span>
+        </button>
+
         <button
           onClick={() => setActiveTab("rera")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shrink-0 ${
@@ -497,6 +619,142 @@ export const CrmProjectReviewPage: React.FC = () => {
           <span>4. Audit History ({auditLogs.length})</span>
         </button>
       </div>
+
+      {/* TAB 0: INTERCONNECTED CRM LEADS, VISITS & BOOKINGS */}
+      {activeTab === "crm" && (
+        <div className="space-y-6">
+          {/* Interested Leads */}
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
+                <Users className="w-4 h-4 text-blue-600" />
+                Interested Customer Leads ({interestedLeads.length})
+              </h3>
+              <Link
+                to={`/crm/leads?search=${encodeURIComponent(project.name)}`}
+                className="text-xs font-semibold text-amber-700 hover:underline"
+              >
+                Search in Leads Directory →
+              </Link>
+            </div>
+            {loadingCrmLinks ? (
+              <p className="text-xs text-[#64748B]">Loading connected CRM records...</p>
+            ) : interestedLeads.length === 0 ? (
+              <p className="text-xs text-[#64748B]">
+                No CRM leads currently linked to {project.name}.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {interestedLeads.map((lead) => (
+                  <Link
+                    key={lead.id}
+                    to={crmLeadUrl(lead.id)}
+                    className="block p-3.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] transition-colors space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-sm text-[#172033] truncate">
+                        {lead.full_name || "Unnamed Lead"}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
+                        {lead.status.replace(/_/g, " ")}
+                      </span>
+                    </div>
+                    <div className="text-xs font-mono text-[#64748B]">{lead.phone}</div>
+                    {lead.budget && (
+                      <div className="text-[11px] text-emerald-700 font-medium">Budget: {lead.budget}</div>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Related Site Visits */}
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
+                  <CalendarClock className="w-4 h-4 text-purple-600" />
+                  Related Site Visits ({relatedVisits.length})
+                </h3>
+                <Link to="/crm/site-visits" className="text-xs font-semibold text-amber-700 hover:underline">
+                  All Site Visits →
+                </Link>
+              </div>
+              {relatedVisits.length === 0 ? (
+                <p className="text-xs text-[#64748B]">No site visits logged for this property yet.</p>
+              ) : (
+                <div className="space-y-2">
+                  {relatedVisits.map((sv) => {
+                    const matchedLead = interestedLeads.find((l) => l.id === sv.lead_id);
+                    return (
+                      <Link
+                        key={sv.id}
+                        to={crmSiteVisitUrl({ visitId: sv.id, leadId: sv.lead_id })}
+                        className="flex items-center justify-between gap-2 p-3 rounded-lg bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[#172033] truncate">
+                            {matchedLead?.full_name || matchedLead?.phone || "Customer Visit"}
+                          </div>
+                          <div className="text-[11px] text-[#64748B]">
+                            {sv.visit_date} at {sv.visit_time}
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-semibold uppercase shrink-0">
+                          {sv.status.replace(/_/g, " ")}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Related Bookings */}
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
+                  <BadgeIndianRupee className="w-4 h-4 text-emerald-600" />
+                  Related Property Bookings ({relatedBookings.length})
+                </h3>
+                <Link
+                  to={crmFinanceUrl({ tab: "bookings", projectId: project.id })}
+                  className="text-xs font-semibold text-amber-700 hover:underline"
+                >
+                  Open Finance →
+                </Link>
+              </div>
+              {relatedBookings.length === 0 ? (
+                <p className="text-xs text-[#64748B]">No bookings recorded for this property yet.</p>
+              ) : (
+                <div className="space-y-2">
+                  {relatedBookings.map((bk) => (
+                    <Link
+                      key={bk.id}
+                      to={crmFinanceUrl({ tab: "bookings", bookingId: bk.id, leadId: bk.lead_id })}
+                      className="flex items-center justify-between gap-2 p-3 rounded-lg bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] text-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[#172033] truncate">
+                          {bk.booking_reference} · Unit {bk.unit_number}
+                        </div>
+                        <div className="text-[11px] text-[#64748B]">
+                          {formatInrCompact(Number(bk.final_booking_value_inr || bk.agreement_value_inr || 0))} ·{" "}
+                          {bk.booking_date}
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold uppercase shrink-0">
+                        {bk.status.replace(/_/g, " ")}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* TAB 1: RERA & LEGAL VERIFICATION */}
       {activeTab === "rera" && (

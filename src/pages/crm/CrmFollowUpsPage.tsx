@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { crmPropertyUrl } from "@/lib/crmNavigation";
 import type {
   CrmFollowUp,
   CrmLead,
@@ -93,6 +95,7 @@ type DashboardTab =
 export const CrmFollowUpsPage: React.FC = () => {
   const { user, canAssignLeads, role } = useCrmAuth();
   const { toast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [loading, setLoading] = useState(true);
   const [leads, setLeads] = useState<CrmLead[]>([]);
@@ -104,7 +107,16 @@ export const CrmFollowUpsPage: React.FC = () => {
   const [staffDirectory, setStaffDirectory] = useState<StaffProfile[]>([]);
   const [projectsCatalog, setProjectsCatalog] = useState<CrmProjectCatalogItem[]>([]);
 
-  const [activeTab, setActiveTab] = useState<DashboardTab>("today");
+  const paramTab = searchParams.get("tab") as DashboardTab | null;
+  const focusLeadId = searchParams.get("leadId");
+  const focusFollowUpId = searchParams.get("followUpId");
+  const focusVisitId = searchParams.get("visitId");
+
+  const [activeTab, setActiveTab] = useState<DashboardTab>(
+    paramTab && ["today", "overdue", "upcoming", "completed", "rescheduled", "visits", "alerts", "all"].includes(paramTab)
+      ? paramTab
+      : "today"
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -187,6 +199,51 @@ export const CrmFollowUpsPage: React.FC = () => {
   useEffect(() => {
     void loadDataset();
   }, [loadDataset]);
+
+  useEffect(() => {
+    const nextTab = searchParams.get("tab") as DashboardTab | null;
+    if (
+      nextTab &&
+      ["today", "overdue", "upcoming", "completed", "rescheduled", "visits", "alerts", "all"].includes(
+        nextTab
+      )
+    ) {
+      setActiveTab(nextTab);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (focusVisitId && !paramTab) {
+      setActiveTab("visits");
+    } else if (focusFollowUpId && followUps.length > 0 && !paramTab) {
+      const target = followUps.find((f) => f.id === focusFollowUpId);
+      if (target) {
+        const b = classifyFollowUpBucket(target);
+        if (b === "overdue" || b === "today" || b === "upcoming" || b === "completed" || b === "rescheduled") {
+          setActiveTab(b);
+        } else {
+          setActiveTab("all");
+        }
+      }
+    }
+  }, [focusVisitId, focusFollowUpId, followUps, paramTab]);
+
+  useEffect(() => {
+    if (!focusLeadId || leads.length === 0) return;
+    const targetLead = leads.find((l) => l.id === focusLeadId);
+    if (targetLead) {
+      setSelectedLead(targetLead);
+      setDetailOpen(true);
+    }
+  }, [focusLeadId, leads]);
+
+  const handleSelectTab = (tabId: DashboardTab) => {
+    setActiveTab(tabId);
+    setStatusFilter("all");
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", tabId);
+    setSearchParams(next, { replace: true });
+  };
 
   const leadMap = useMemo(() => new Map(leads.map((l) => [l.id, l])), [leads]);
   const staffMap = useMemo(
@@ -641,10 +698,7 @@ export const CrmFollowUpsPage: React.FC = () => {
             <button
               key={kpi.id}
               type="button"
-              onClick={() => {
-                setActiveTab(kpi.id);
-                setStatusFilter("all");
-              }}
+              onClick={() => handleSelectTab(kpi.id)}
               className={`text-left p-3.5 rounded-xl border transition-all bg-white hover:bg-slate-100 ${kpi.tone} ${
                 isSelected ? "ring-2 ring-amber-500/60" : ""
               }`}
@@ -709,10 +763,7 @@ export const CrmFollowUpsPage: React.FC = () => {
             <button
               key={t.id}
               type="button"
-              onClick={() => {
-                setActiveTab(t.id);
-                setStatusFilter("all");
-              }}
+              onClick={() => handleSelectTab(t.id)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 activeTab === t.id
                   ? "bg-amber-500 text-slate-950 font-semibold"
@@ -962,9 +1013,18 @@ export const CrmFollowUpsPage: React.FC = () => {
                     const staff = sv.assigned_to ? staffMap.get(sv.assigned_to) : null;
                     const statusMeta = SITE_VISIT_STATUS_OPTIONS.find((s) => s.value === sv.status);
                     const isOpen = sv.status === "scheduled" || sv.status === "confirmed";
+                    const catalogProj = projectsCatalog.find(
+                      (p) =>
+                        p.id === sv.project_id ||
+                        (sv.project_name && p.name.toLowerCase() === sv.project_name.toLowerCase())
+                    );
+                    const isFocused = Boolean(focusVisitId && sv.id === focusVisitId);
 
                     return (
-                      <tr key={sv.id} className="hover:bg-slate-100">
+                      <tr
+                        key={sv.id}
+                        className={`hover:bg-slate-100 ${isFocused ? "bg-amber-50/70" : ""}`}
+                      >
                         <td className="py-3 px-4">
                           <button
                             type="button"
@@ -977,9 +1037,20 @@ export const CrmFollowUpsPage: React.FC = () => {
                         </td>
 
                         <td className="py-3 px-4">
-                          <div className="text-xs font-medium text-amber-800">
-                            {sv.project_name || "Project"}
-                          </div>
+                          {sv.project_name || sv.project_id ? (
+                            <Link
+                              to={crmPropertyUrl({
+                                id: sv.project_id || catalogProj?.id,
+                                slug: catalogProj?.slug,
+                                name: sv.project_name || catalogProj?.name,
+                              })}
+                              className="text-xs font-medium text-amber-800 hover:text-amber-700 hover:underline inline-block"
+                            >
+                              {sv.project_name || catalogProj?.name || "Project"}
+                            </Link>
+                          ) : (
+                            <div className="text-xs font-medium text-amber-800">Project</div>
+                          )}
                           {sv.meeting_point && (
                             <div className="text-[11px] text-[#64748B] mt-0.5">
                               {sv.meeting_point}
@@ -1162,9 +1233,13 @@ export const CrmFollowUpsPage: React.FC = () => {
                     const staff = fu.assigned_to ? staffMap.get(fu.assigned_to) : null;
                     const bucket = classifyFollowUpBucket(fu);
                     const prioMeta = FOLLOW_UP_PRIORITY_OPTIONS.find((p) => p.value === fu.priority);
+                    const isFocused = Boolean(focusFollowUpId && fu.id === focusFollowUpId);
 
                     return (
-                      <tr key={fu.id} className="hover:bg-slate-100">
+                      <tr
+                        key={fu.id}
+                        className={`hover:bg-slate-100 ${isFocused ? "bg-amber-50/70" : ""}`}
+                      >
                         <td className="py-3 px-4">
                           <button
                             type="button"

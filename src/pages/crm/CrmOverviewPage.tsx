@@ -230,22 +230,22 @@ export const CrmOverviewPage: React.FC = () => {
     { label: "New", count: stats.newLeads, icon: UserPlus, to: "/crm/leads?status=new", tone: "text-blue-700", iconBg: "bg-blue-50 text-blue-600" },
     { label: "Contacted", count: stats.contactedLeads, icon: PhoneCall, to: "/crm/leads?status=contacted", tone: "text-indigo-700", iconBg: "bg-indigo-50 text-indigo-600" },
     { label: "Interested", count: stats.interestedLeads, icon: CheckCircle2, to: "/crm/leads?status=qualified", tone: "text-amber-700", iconBg: "bg-amber-50 text-amber-600" },
-    { label: "Site Visit Scheduled", count: stats.visitScheduledLeads, icon: MapPin, to: "/crm/leads?status=site_visit_scheduled", tone: "text-purple-700", iconBg: "bg-purple-50 text-purple-600" },
-    { label: "Site Visit Completed", count: stats.visitCompletedLeads, icon: CalendarCheck, to: "/crm/leads?status=site_visit_completed", tone: "text-cyan-700", iconBg: "bg-cyan-50 text-cyan-600" },
+    { label: "Site Visit Scheduled", count: stats.visitScheduledLeads, icon: MapPin, to: "/crm/site-visits?tab=scheduled", tone: "text-purple-700", iconBg: "bg-purple-50 text-purple-600" },
+    { label: "Site Visit Completed", count: stats.visitCompletedLeads, icon: CalendarCheck, to: "/crm/site-visits?tab=completed", tone: "text-cyan-700", iconBg: "bg-cyan-50 text-cyan-600" },
     { label: "Negotiation", count: stats.negotiationLeads, icon: Handshake, to: "/crm/leads?status=negotiation", tone: "text-orange-700", iconBg: "bg-orange-50 text-orange-600" },
-    { label: "Booked", count: stats.bookedDeals, icon: Award, to: "/crm/leads?status=closed_won", tone: "text-emerald-700", iconBg: "bg-emerald-50 text-emerald-600" },
-    { label: "Looking for Property", count: stats.lookingForProperty, icon: Home, to: "/crm/leads", tone: "text-sky-700", iconBg: "bg-sky-50 text-sky-600" },
+    { label: "Booked", count: stats.bookedDeals, icon: Award, to: "/crm/finance?tab=bookings", tone: "text-emerald-700", iconBg: "bg-emerald-50 text-emerald-600" },
+    { label: "Looking for Property", count: stats.lookingForProperty, icon: Home, to: "/crm/leads?hasReq=yes", tone: "text-sky-700", iconBg: "bg-sky-50 text-sky-600" },
     { label: "Lost / Dead", count: stats.lostDeadLeads, icon: XCircle, to: "/crm/leads?status=closed_lost", tone: "text-rose-700", iconBg: "bg-rose-50 text-rose-600" },
   ];
 
   const pipelineStages = [
-    { label: "New Enquiry", count: stats.newLeads, color: "bg-blue-500" },
-    { label: "Contacted", count: stats.contactedLeads, color: "bg-indigo-500" },
-    { label: "Interested / Qualified", count: stats.interestedLeads, color: "bg-amber-500" },
-    { label: "Site Visit Scheduled", count: stats.visitScheduledLeads, color: "bg-purple-500" },
-    { label: "Site Visit Completed", count: stats.visitCompletedLeads, color: "bg-cyan-500" },
-    { label: "Negotiation", count: stats.negotiationLeads, color: "bg-orange-500" },
-    { label: "Booked (Won)", count: stats.bookedDeals, color: "bg-emerald-500" },
+    { label: "New Enquiry", status: "new", count: stats.newLeads, color: "bg-blue-500" },
+    { label: "Contacted", status: "contacted", count: stats.contactedLeads, color: "bg-indigo-500" },
+    { label: "Interested / Qualified", status: "qualified", count: stats.interestedLeads, color: "bg-amber-500" },
+    { label: "Site Visit Scheduled", status: "site_visit_scheduled", count: stats.visitScheduledLeads, color: "bg-purple-500" },
+    { label: "Site Visit Completed", status: "site_visit_completed", count: stats.visitCompletedLeads, color: "bg-cyan-500" },
+    { label: "Negotiation", status: "negotiation", count: stats.negotiationLeads, color: "bg-orange-500" },
+    { label: "Booked (Won)", status: "closed_won", count: stats.bookedDeals, color: "bg-emerald-500" },
   ];
 
   return (
@@ -295,20 +295,32 @@ export const CrmOverviewPage: React.FC = () => {
               Follow-Up Alerts:
             </div>
             {stats.overdueFollowUps > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 font-medium">
+              <Link
+                to="/crm/reminders?bucket=overdue"
+                className="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 font-medium hover:bg-red-100 transition-colors"
+              >
                 {stats.overdueFollowUps} Overdue
-              </span>
+              </Link>
             )}
-            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">
+            <Link
+              to="/crm/reminders?bucket=today"
+              className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium hover:bg-amber-100 transition-colors"
+            >
               {stats.dueTodayFollowUps} Due Today
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">
+            </Link>
+            <Link
+              to="/crm/site-visits?tab=scheduled"
+              className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium hover:bg-blue-100 transition-colors"
+            >
               {stats.upcomingSiteVisits} Upcoming Site Visits
-            </span>
+            </Link>
             {stats.unreadMessages > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+              <Link
+                to="/crm/inbox"
+                className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium hover:bg-emerald-100 transition-colors"
+              >
                 {stats.unreadMessages} Unread WhatsApp
-              </span>
+              </Link>
             )}
           </div>
           <div className="flex items-center gap-2">
@@ -324,26 +336,26 @@ export const CrmOverviewPage: React.FC = () => {
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
+            <Link
               key={card.label}
-              className="min-w-0 bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col justify-between hover:border-slate-300 transition-colors shadow-2xs"
+              to={card.to}
+              className="group min-w-0 bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col justify-between hover:border-slate-400 hover:shadow-sm transition-all shadow-2xs"
             >
               <div className="flex items-start justify-between gap-1.5 min-w-0">
-                <span className="text-[11px] sm:text-xs font-medium text-slate-500 break-words leading-snug">{card.label}</span>
+                <span className="text-[11px] sm:text-xs font-medium text-slate-500 break-words leading-snug group-hover:text-slate-800">
+                  {card.label}
+                </span>
                 <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${card.iconBg}`}>
                   <Icon className="w-3.5 h-3.5" />
                 </span>
               </div>
               <div className={`text-2xl font-bold mt-2 ${card.tone}`}>{card.count}</div>
               <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
-                <Link
-                  to={card.to}
-                  className="text-[11px] font-semibold text-slate-600 hover:text-[#0F172A] inline-flex items-center gap-1"
-                >
-                  View <ArrowRight className="w-3 h-3" />
-                </Link>
+                <span className="text-[11px] font-semibold text-slate-600 group-hover:text-[#0F172A] inline-flex items-center gap-1">
+                  View <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+                </span>
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>
@@ -364,13 +376,17 @@ export const CrmOverviewPage: React.FC = () => {
               Open Pipeline →
             </Link>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {pipelineStages.map((st) => {
               const pct = stats.totalLeads > 0 ? Math.round((st.count / stats.totalLeads) * 100) : 0;
               return (
-                <div key={st.label} className="space-y-1">
+                <Link
+                  key={st.label}
+                  to={`/crm/leads?status=${encodeURIComponent(st.status)}`}
+                  className="block p-1.5 -mx-1.5 rounded-lg hover:bg-slate-50 transition-colors space-y-1 group"
+                >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-700">{st.label}</span>
+                    <span className="font-medium text-slate-700 group-hover:text-slate-900">{st.label}</span>
                     <span className="font-semibold text-slate-900">
                       {st.count} <span className="text-slate-400 font-normal">({pct}%)</span>
                     </span>
@@ -378,7 +394,7 @@ export const CrmOverviewPage: React.FC = () => {
                   <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                     <div className={`h-full rounded-full ${st.color}`} style={{ width: `${pct}%` }} />
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>
@@ -455,18 +471,27 @@ export const CrmOverviewPage: React.FC = () => {
                 return (
                   <div key={fu.id} className="py-2.5 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-slate-900 truncate">
+                      <Link
+                        to={`/crm/leads?leadId=${encodeURIComponent(fu.lead_id)}`}
+                        className="text-xs font-semibold text-slate-900 hover:text-amber-700 hover:underline truncate block"
+                      >
                         {lead?.full_name || lead?.phone || "Customer"}
-                      </div>
-                      <div className="text-[11px] text-slate-500 truncate">{fu.purpose || "Follow-up call"}</div>
+                      </Link>
+                      <Link
+                        to={`/crm/reminders?bucket=${isOver ? "overdue" : "today"}&followUpId=${encodeURIComponent(fu.id)}`}
+                        className="text-[11px] text-slate-500 hover:text-slate-800 truncate block"
+                      >
+                        {fu.purpose || "Follow-up call"}
+                      </Link>
                     </div>
-                    <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                    <Link
+                      to={`/crm/reminders?bucket=${isOver ? "overdue" : "today"}&followUpId=${encodeURIComponent(fu.id)}`}
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 hover:opacity-80 ${
                         isOver ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"
                       }`}
                     >
                       {isOver ? "Overdue" : "Today"}
-                    </span>
+                    </Link>
                   </div>
                 );
               })}
@@ -494,16 +519,25 @@ export const CrmOverviewPage: React.FC = () => {
                 return (
                   <div key={sv.id} className="py-2.5 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-slate-900 truncate">
+                      <Link
+                        to={`/crm/leads?leadId=${encodeURIComponent(sv.lead_id)}`}
+                        className="text-xs font-semibold text-slate-900 hover:text-amber-700 hover:underline truncate block"
+                      >
                         {lead?.full_name || lead?.phone || "Customer"}
-                      </div>
-                      <div className="text-[11px] text-slate-500 truncate">
+                      </Link>
+                      <Link
+                        to={`/crm/site-visits?tab=scheduled&visitId=${encodeURIComponent(sv.id)}`}
+                        className="text-[11px] text-slate-500 hover:text-slate-800 truncate block"
+                      >
                         {sv.project_name || "Property Visit"} · {sv.visit_date} {sv.visit_time}
-                      </div>
+                      </Link>
                     </div>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 capitalize shrink-0">
+                    <Link
+                      to={`/crm/site-visits?tab=scheduled&visitId=${encodeURIComponent(sv.id)}`}
+                      className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 capitalize shrink-0"
+                    >
                       {sv.status}
-                    </span>
+                    </Link>
                   </div>
                 );
               })}

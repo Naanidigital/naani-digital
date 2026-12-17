@@ -111,7 +111,7 @@ export const CrmLeadsPage: React.FC = () => {
   const [searchInput, setSearchInput] = useState(searchParams.get("search") || "");
   const [debouncedSearch, setDebouncedSearch] = useState(searchParams.get("search") || "");
   const [statusFilter, setStatusFilter] = useState<CrmLeadStatus | "all">(initialStatus);
-  const [priorityFilter, setPriorityFilter] = useState<string>("all");
+  const [priorityFilter, setPriorityFilter] = useState<string>(searchParams.get("priority") || "all");
   const [sourceFilter, setSourceFilter] = useState<string>("all");
   const [ownerFilter, setOwnerFilter] = useState<string>("all");
   const [dateFrom, setDateFrom] = useState<string>("");
@@ -129,8 +129,11 @@ export const CrmLeadsPage: React.FC = () => {
   const [budgetMaxLakhs, setBudgetMaxLakhs] = useState<string>("");
   const [debouncedBudgetMinLakhs, setDebouncedBudgetMinLakhs] = useState<string>("");
   const [debouncedBudgetMaxLakhs, setDebouncedBudgetMaxLakhs] = useState<string>("");
+  const initialHasReq = searchParams.get("hasReq");
   const [timelineFilter, setTimelineFilter] = useState<string>("all");
-  const [hasReqFilter, setHasReqFilter] = useState<"all" | "yes" | "no">("all");
+  const [hasReqFilter, setHasReqFilter] = useState<"all" | "yes" | "no">(
+    initialHasReq === "yes" || initialHasReq === "no" ? initialHasReq : "all"
+  );
 
   const [staffDirectory, setStaffDirectory] = useState<StaffProfile[]>([]);
   const [projects, setProjects] = useState<CrmProjectOption[]>([]);
@@ -148,6 +151,15 @@ export const CrmLeadsPage: React.FC = () => {
     const paramView = searchParams.get("view");
     if (paramView === "pipeline" || paramView === "table" || paramView === "cards") {
       setViewMode(paramView);
+    }
+    const paramHasReq = searchParams.get("hasReq");
+    setHasReqFilter(paramHasReq === "yes" || paramHasReq === "no" ? paramHasReq : "all");
+    const paramPriority = searchParams.get("priority");
+    if (paramPriority) setPriorityFilter(paramPriority);
+    const paramSearch = searchParams.get("search");
+    if (paramSearch != null) {
+      setSearchInput(paramSearch);
+      setDebouncedSearch(paramSearch);
     }
     setPage(1);
   }, [searchParams]);
@@ -1474,7 +1486,14 @@ export const CrmLeadsPage: React.FC = () => {
       <LeadDetailSheet
         lead={selectedLead}
         open={detailOpen}
-        onOpenChange={setDetailOpen}
+        onOpenChange={(nextOpen) => {
+          setDetailOpen(nextOpen);
+          if (!nextOpen && searchParams.has("leadId")) {
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.delete("leadId");
+            setSearchParams(nextParams, { replace: true });
+          }
+        }}
         staffDirectory={staffDirectory}
         staffLookup={staffLookup}
         canAssignLeads={canAssignLeads}

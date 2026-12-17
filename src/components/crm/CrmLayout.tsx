@@ -19,6 +19,7 @@ import {
   Menu,
   MessageSquare,
   Paintbrush,
+  Search,
   Send,
   Settings,
   Shield,
@@ -26,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { CrmInstallAppControl } from "./CrmInstallAppCard";
+import { CrmGlobalSearchDialog } from "./CrmGlobalSearchDialog";
 
 interface NavItem {
   label: string;
@@ -81,6 +83,7 @@ const NAV_GROUPS: NavGroup[] = [
 export const CrmLayout: React.FC = () => {
   const { user, role, signOut } = useCrmAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [dueFollowUpCount, setDueFollowUpCount] = useState(0);
   const location = useLocation();
@@ -138,6 +141,17 @@ export const CrmLayout: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const isActive = (item: NavItem) => {
     if (item.path.includes("?")) {
       return `${location.pathname}${location.search}` === item.path;
@@ -180,15 +194,25 @@ export const CrmLayout: React.FC = () => {
             )}
           </div>
         </Link>
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 shrink-0"
-          aria-label="Toggle menu"
-          aria-expanded={mobileMenuOpen}
-        >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 shrink-0"
+            aria-label="Global CRM Search"
+          >
+            <Search className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 shrink-0"
+            aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </header>
 
       {/* Fixed Left Sidebar (Desktop) / Slide-over Drawer (Mobile) */}
@@ -225,6 +249,26 @@ export const CrmLayout: React.FC = () => {
                 </div>
               </div>
             </Link>
+          </div>
+
+          {/* Global Search Trigger */}
+          <div className="px-3 pt-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setSearchOpen(true);
+              }}
+              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] text-xs text-[#64748B] hover:text-[#172033] transition-colors"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Search className="w-3.5 h-3.5 shrink-0 text-[#64748B]" />
+                <span>Quick Search CRM...</span>
+              </span>
+              <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-white border border-[#E2E8F0] rounded text-[#64748B]">
+                Ctrl K
+              </kbd>
+            </button>
           </div>
 
           {/* Grouped Navigation */}
@@ -332,6 +376,8 @@ export const CrmLayout: React.FC = () => {
       >
         <Outlet />
       </main>
+
+      <CrmGlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   );
 };
