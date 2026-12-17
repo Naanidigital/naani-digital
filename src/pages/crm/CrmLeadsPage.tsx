@@ -4,12 +4,14 @@ import type { CrmLead, CrmLeadRequirement, CrmLeadStatus, StaffProfile } from "@
 import { useCrmAuth } from "@/contexts/CrmAuthContext";
 import { useToast } from "@/hooks/use-toast";
 import {
+  archiveCrmLead,
   exportLeadsToCsv,
   fetchDistinctLeadSources,
   fetchLeadById,
   fetchPaginatedLeads,
   fetchProjectsDirectory,
   fetchStaffDirectory,
+  restoreCrmLead,
   updateCrmLead,
   type CrmProjectOption,
 } from "@/lib/crmLeadsService";
@@ -36,6 +38,7 @@ import {
 } from "@/components/ui/sheet";
 import {
   AlertTriangle,
+  Archive,
   CalendarClock,
   ChevronLeft,
   ChevronRight,
@@ -51,6 +54,7 @@ import {
   Phone,
   Plus,
   RefreshCw,
+  RotateCcw,
   Search,
   SlidersHorizontal,
   Table2,
@@ -291,10 +295,29 @@ export const CrmLeadsPage: React.FC = () => {
     const previous = leads.find((l) => l.id === leadId)?.status;
     setLeads((prev) => prev.map((l) => (l.id === leadId ? { ...l, status: newStatus } : l)));
     try {
-      const updated = await updateCrmLead(leadId, { status: newStatus });
-      setLeads((prev) => prev.map((l) => (l.id === leadId ? updated : l)));
+      const updated =
+        newStatus === "archived"
+          ? await archiveCrmLead(leadId)
+          : previous === "archived"
+            ? await restoreCrmLead(leadId, newStatus)
+            : await updateCrmLead(leadId, { status: newStatus });
+
       if (selectedLead?.id === leadId) setSelectedLead(updated);
-      toast({ title: "Status updated", description: `Lead marked as ${newStatus.replace(/_/g, " ")}.` });
+      toast({
+        title:
+          newStatus === "archived"
+            ? "Lead archived"
+            : previous === "archived"
+              ? "Lead restored"
+              : "Status updated",
+        description:
+          newStatus === "archived"
+            ? "Hidden from active Leads. Select Status: Archived anytime to view or restore."
+            : previous === "archived"
+              ? `Restored as ${updated.status.replace(/_/g, " ")}.`
+              : `Lead marked as ${newStatus.replace(/_/g, " ")}.`,
+      });
+      await loadLeads();
     } catch (err: unknown) {
       if (previous) {
         setLeads((prev) => prev.map((l) => (l.id === leadId ? { ...l, status: previous } : l)));
@@ -302,6 +325,42 @@ export const CrmLeadsPage: React.FC = () => {
       toast({
         title: "Status update failed",
         description: err instanceof Error ? err.message : "Permission denied or network error.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleQuickArchive = async (lead: CrmLead) => {
+    try {
+      const updated = await archiveCrmLead(lead.id);
+      if (selectedLead?.id === lead.id) setSelectedLead(updated);
+      toast({
+        title: "Lead archived",
+        description: `${lead.full_name || lead.phone} moved to Archived. All history is preserved.`,
+      });
+      await loadLeads();
+    } catch (err: unknown) {
+      toast({
+        title: "Archive failed",
+        description: err instanceof Error ? err.message : "Could not archive lead.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleQuickRestore = async (lead: CrmLead) => {
+    try {
+      const restored = await restoreCrmLead(lead.id);
+      if (selectedLead?.id === lead.id) setSelectedLead(restored);
+      toast({
+        title: "Lead restored",
+        description: `${restored.full_name || restored.phone} is back in Active Leads (${restored.status.replace(/_/g, " ")}).`,
+      });
+      await loadLeads();
+    } catch (err: unknown) {
+      toast({
+        title: "Restore failed",
+        description: err instanceof Error ? err.message : "Could not restore lead.",
         variant: "destructive",
       });
     }
@@ -324,6 +383,9 @@ export const CrmLeadsPage: React.FC = () => {
   const handleLeadUpdatedInDrawer = (updated: CrmLead) => {
     setSelectedLead(updated);
     setLeads((prev) => prev.map((l) => (l.id === updated.id ? updated : l)));
+    if ((updated.status === "archived") !== (statusFilter === "archived")) {
+      void loadLeads();
+    }
   };
 
   const handleExportCsv = async () => {
@@ -410,10 +472,17 @@ export const CrmLeadsPage: React.FC = () => {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              {viewMode === "pipeline" ? "Lead Pipeline" : statusFilter === "closed_won" ? "Closed Deals" : "Leads"}
+              {viewMode === "pipeline"
+                ? "Lead Pipeline"
+                : statusFilter === "closed_won"
+                  ? "Closed Deals"
+                  : statusFilter === "archived"
+                    ? "Archived Leads"
+                    : "Leads"}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              {totalCount} total {totalCount === 1 ? "lead" : "leads"} · priorities, requirements &amp; follow-ups
+              {totalCount} {statusFilter === "archived" ? "archived" : "active"}{" "}
+              {totalCount === 1 ? "lead" : "leads"} · priorities, requirements &amp; follow-ups
             </p>
           </div>
 
@@ -520,7 +589,7 @@ export const CrmLeadsPage: React.FC = () => {
             }}
             className="hidden md:block h-9 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs text-slate-700 outline-none"
           >
-            <option value="all">All Statuses</option>
+            <option value="all">Active Leads (All Statuses)</option>
             {LEAD_STATUS_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -607,7 +676,7 @@ export const CrmLeadsPage: React.FC = () => {
             }}
             className="shrink-0 h-10 py-0 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs font-medium text-slate-700 outline-none max-w-[150px]"
           >
-            <option value="all">All Statuses</option>
+            <option value="all">Active Leads (All)</option>
             {LEAD_STATUS_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -823,6 +892,29 @@ export const CrmLeadsPage: React.FC = () => {
         )}
       </div>
 
+      {statusFilter === "archived" && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+          <div className="flex items-center gap-2">
+            <Archive className="w-4 h-4 text-amber-700 shrink-0" />
+            <span>
+              Viewing <strong>Archived</strong> leads. All notes, activities, WhatsApp chats, follow-ups, and bookings are preserved. Click <strong>Restore</strong> to bring a customer back to Active Leads.
+            </span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setStatusFilter("all");
+              setPage(1);
+            }}
+            className="h-7 bg-white border-amber-300 text-amber-900 hover:bg-amber-100"
+          >
+            Back to Active Leads
+          </Button>
+        </div>
+      )}
+
       {/* Main Content: Mobile always uses Full-Width Cards (unless Pipeline); Desktop uses Cards | Pipeline | Table */}
       {loading ? (
         <div className="bg-white border border-slate-200 rounded-xl py-16 text-center text-slate-500 text-sm">
@@ -1030,6 +1122,28 @@ export const CrmLeadsPage: React.FC = () => {
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
+                        {lead.status === "archived" ? (
+                          <button
+                            type="button"
+                            title="Restore Lead"
+                            aria-label="Restore Lead"
+                            onClick={() => void handleQuickRestore(lead)}
+                            className="min-h-[40px] sm:min-h-[36px] px-2.5 inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 shrink-0"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Restore</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            title="Archive Lead"
+                            aria-label="Archive Lead"
+                            onClick={() => void handleQuickArchive(lead)}
+                            className="min-h-[40px] min-w-[40px] sm:min-h-[36px] sm:min-w-[36px] inline-flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-200 shrink-0"
+                          >
+                            <Archive className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           title="Details & Requirements"
@@ -1480,6 +1594,22 @@ export const CrmLeadsPage: React.FC = () => {
         canAssignLeads={canAssignLeads}
         defaultOwnerId={defaultOwnerId}
         onSaved={handleLeadSaved}
+        onOpenExistingLead={(existingLeadId) => {
+          void fetchLeadById(existingLeadId).then((found) => {
+            if (found) {
+              setSelectedLead(found);
+              setDetailOpen(true);
+            }
+          });
+        }}
+        onSwitchToEditLead={(existingLeadId) => {
+          void fetchLeadById(existingLeadId).then((found) => {
+            if (found) {
+              setEditingLead(found);
+              setFormOpen(true);
+            }
+          });
+        }}
       />
 
       {/* Lead Detail & Append-Only Activity Timeline Sheet */}

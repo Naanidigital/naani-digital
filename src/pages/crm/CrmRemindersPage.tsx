@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { crmFollowUpUrl, crmLeadUrl } from "@/lib/crmNavigation";
+import { isArchivedLeadStatus } from "@/lib/crmCountsEngine";
 import {
   AlertTriangle,
   CalendarClock,
@@ -100,6 +101,10 @@ export const CrmRemindersPage: React.FC = () => {
   };
 
   const leadMap = useMemo(() => new Map(leads.map((l) => [l.id, l])), [leads]);
+  const activeLeadIdSet = useMemo(
+    () => new Set(leads.filter((l) => !isArchivedLeadStatus(l.status)).map((l) => l.id)),
+    [leads]
+  );
 
   const buckets = useMemo(() => {
     const overdue: CrmFollowUp[] = [];
@@ -107,6 +112,7 @@ export const CrmRemindersPage: React.FC = () => {
     const upcoming: CrmFollowUp[] = [];
     const completed: CrmFollowUp[] = [];
     for (const fu of followUps) {
+      if (!activeLeadIdSet.has(fu.lead_id)) continue;
       const b = classifyFollowUpBucket(fu);
       if (b === "overdue") overdue.push(fu);
       else if (b === "today") today.push(fu);
@@ -114,7 +120,7 @@ export const CrmRemindersPage: React.FC = () => {
       else if (b === "completed") completed.push(fu);
     }
     return { overdue, today, upcoming, completed };
-  }, [followUps]);
+  }, [followUps, activeLeadIdSet]);
 
   const handleMarkDone = async (fu: CrmFollowUp) => {
     setBusyId(fu.id);

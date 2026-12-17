@@ -24,12 +24,16 @@ import type {
 } from "@/types/crm";
 import {
   addLeadActivity,
+  archiveCrmLead,
   assignCrmLead,
+  checkLeadLinkedRecordCounts,
   fetchFullProjectsCatalog,
   fetchLeadActivities,
   fetchLeadById,
   fetchLeadProperties,
   fetchLeadRequirement,
+  permanentlyDeleteLeadIfSafe,
+  restoreCrmLead,
   updateCrmLead,
 } from "@/lib/crmLeadsService";
 import { fetchFollowUpsForLead, fetchSiteVisitsForLead } from "@/lib/crmFollowUpsService";
@@ -58,6 +62,8 @@ import {
   toDateTimeLocalValue,
 } from "./leadConstants";
 import {
+  AlertTriangle,
+  Archive,
   BadgeIndianRupee,
   Building2,
   CalendarClock,
@@ -76,9 +82,11 @@ import {
   Paintbrush,
   Phone,
   RefreshCw,
+  RotateCcw,
   Send,
   ShieldCheck,
   SlidersHorizontal,
+  Trash2,
   User,
   UserCheck,
   UserPlus,
@@ -213,6 +221,9 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
   const [assignReason, setAssignReason] = useState("");
   const [assigning, setAssigning] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [archivingBusy, setArchivingBusy] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deletingBusy, setDeletingBusy] = useState(false);
 
   const loadActivities = useCallback(async (leadId: string) => {
     setLoadingActivities(true);
@@ -298,11 +309,61 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
   const handleStatusChange = async (newStatus: CrmLeadStatus) => {
     setFeedbackError(null);
     try {
-      const updated = await updateCrmLead(lead.id, { status: newStatus });
+      const updated =
+        newStatus === "archived"
+          ? await archiveCrmLead(lead.id)
+          : lead.status === "archived"
+            ? await restoreCrmLead(lead.id, newStatus)
+            : await updateCrmLead(lead.id, { status: newStatus });
       onLeadUpdated(updated);
       await loadActivities(lead.id);
     } catch (err: unknown) {
       setFeedbackError(err instanceof Error ? err.message : "Failed to update status.");
+    }
+  };
+
+  const handleArchiveToggle = async () => {
+    setFeedbackError(null);
+    setArchivingBusy(true);
+    try {
+      const updated =
+        lead.status === "archived"
+          ? await restoreCrmLead(lead.id)
+          : await archiveCrmLead(lead.id);
+      onLeadUpdated(updated);
+      await loadActivities(lead.id);
+    } catch (err: unknown) {
+      setFeedbackError(err instanceof Error ? err.message : "Could not update archive status.");
+    } finally {
+      setArchivingBusy(false);
+    }
+  };
+
+  const handleSafeAdminDelete = async () => {
+    setFeedbackError(null);
+    setDeletingBusy(true);
+    try {
+      const linked = await checkLeadLinkedRecordCounts(lead.id);
+      if (
+        linked.bookings > 0 ||
+        linked.interiorEnquiries > 0 ||
+        linked.conversations > 0 ||
+        linked.followUps > 0 ||
+        linked.siteVisits > 0
+      ) {
+        setFeedbackError(
+          `Cannot delete: customer has ${linked.followUps} follow-up(s), ${linked.siteVisits} site visit(s), ${linked.conversations} WhatsApp thread(s), and ${linked.bookings} booking(s). Use Archive instead to preserve history.`
+        );
+        setDeleteConfirmOpen(false);
+        return;
+      }
+      await permanentlyDeleteLeadIfSafe(lead.id);
+      setDeleteConfirmOpen(false);
+      onOpenChange(false);
+    } catch (err: unknown) {
+      setFeedbackError(err instanceof Error ? err.message : "Could not delete lead.");
+    } finally {
+      setDeletingBusy(false);
     }
   };
 
@@ -428,6 +489,42 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               >
                 Open Inbox
               </Link>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={archivingBusy}
+                onClick={() => void handleArchiveToggle()}
+                className={`h-8 text-xs ${
+                  lead.status === "archived"
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
+                    : "bg-white border-[#E2E8F0] text-slate-700 hover:bg-amber-50 hover:text-amber-800"
+                }`}
+              >
+                {lead.status === "archived" ? (
+                  <>
+                    <RotateCcw className="w-3.5 h-3.5 mr-1" />
+                    Restore
+                  </>
+                ) : (
+                  <>
+                    <Archive className="w-3.5 h-3.5 mr-1" />
+                    Archive
+                  </>
+                )}
+              </Button>
+              {canAssignLeads && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setDeleteConfirmOpen((v) => !v)}
+                  className="h-8 px-2 text-xs bg-white border-[#E2E8F0] text-red-600 hover:bg-red-50"
+                  title="Admin Safe Delete Check"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              )}
               <select
                 aria-label="Lead Status"
                 value={lead.status}
@@ -441,6 +538,66 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                 ))}
               </select>
             </div>
+
+            {lead.status === "archived" && (
+              <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 text-xs text-amber-900">
+                <div className="flex items-center gap-1.5">
+                  <Archive className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                  <span>Archived customer — hidden from active Leads. History is preserved.</span>
+                </div>
+                <button
+                  type="button"
+                  disabled={archivingBusy}
+                  onClick={() => void handleArchiveToggle()}
+                  className="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold hover:bg-emerald-700 shrink-0"
+                >
+                  Restore
+                </button>
+              </div>
+            )}
+
+            {deleteConfirmOpen && canAssignLeads && (
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900 space-y-2">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                  <div>
+                    <div className="font-semibold">Archive recommended instead of Delete</div>
+                    <div className="text-[11px] text-red-800 mt-0.5">
+                      Permanent deletion is blocked if this customer has follow-ups, visits, chats, or bookings. Confirm only to delete an unused empty lead.
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => void handleArchiveToggle()}
+                    className="h-7 text-xs bg-amber-600 hover:bg-amber-700 text-white"
+                  >
+                    Archive Instead
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    disabled={deletingBusy}
+                    onClick={() => void handleSafeAdminDelete()}
+                    className="h-7 text-xs"
+                  >
+                    {deletingBusy ? "Checking..." : "Confirm Permanent Delete"}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setDeleteConfirmOpen(false)}
+                    className="h-7 text-xs bg-white border-red-200 text-slate-700 ml-auto"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
           </SheetHeader>
         </div>
 

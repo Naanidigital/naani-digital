@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { crmSupabase, CRM_PROJECT_REF } from "@/integrations/supabase/crmClient";
+import { computeSharedCrmCounts, isArchivedLeadStatus } from "@/lib/crmCountsEngine";
 import { formatTelHref, formatWhatsAppHref } from "@/components/crm/leads/leadConstants";
 import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import { useToast } from "@/hooks/use-toast";
@@ -61,11 +62,14 @@ interface OverviewSiteVisit {
 
 interface DashboardStats {
   totalLeads: number;
+  archivedLeads: number;
   newLeads: number;
   contactedLeads: number;
   interestedLeads: number;
-  visitScheduledLeads: number;
-  visitCompletedLeads: number;
+  visitStageLeads: number;
+  scheduledSiteVisits: number;
+  awaitingVisitBooking: number;
+  visitCompletedCount: number;
   negotiationLeads: number;
   bookedDeals: number;
   lookingForProperty: number;
@@ -82,11 +86,14 @@ export const CrmOverviewPage: React.FC = () => {
   const { toast } = useToast();
   const [stats, setStats] = useState<DashboardStats>({
     totalLeads: 0,
+    archivedLeads: 0,
     newLeads: 0,
     contactedLeads: 0,
     interestedLeads: 0,
-    visitScheduledLeads: 0,
-    visitCompletedLeads: 0,
+    visitStageLeads: 0,
+    scheduledSiteVisits: 0,
+    awaitingVisitBooking: 0,
+    visitCompletedCount: 0,
     negotiationLeads: 0,
     bookedDeals: 0,
     lookingForProperty: 0,
@@ -126,7 +133,6 @@ export const CrmOverviewPage: React.FC = () => {
         crmSupabase
           .from("crm_site_visits")
           .select("id, lead_id, project_name, visit_date, visit_time, status")
-          .in("status", ["scheduled", "confirmed"])
           .order("visit_date", { ascending: true }),
         crmSupabase.from("crm_conversations").select("unread_count").gt("unread_count", 0),
         crmSupabase
@@ -140,71 +146,69 @@ export const CrmOverviewPage: React.FC = () => {
       if (leadsRes.error) throw new Error(leadsRes.error.message);
 
       const allLeads = (leadsRes.data ?? []) as OverviewLead[];
-      const map = new Map(allLeads.map((l) => [l.id, l]));
+      const activeLeads = allLeads.filter((l) => !isArchivedLeadStatus(l.status));
+      const activeLeadIds = new Set(activeLeads.map((l) => l.id));
+      const map = new Map(activeLeads.map((l) => [l.id, l]));
       setLeadLookup(map);
 
-      const countStatus = (st: string) => allLeads.filter((l) => l.status === st).length;
       const reqLeadSet = new Set((reqRes.data ?? []).map((r) => r.lead_id));
-      const activeLookingSet = new Set(["new", "contacted", "qualified", "site_visit_scheduled", "site_visit_completed", "negotiation"]);
-      const lookingCount = allLeads.filter(
-        (l) => reqLeadSet.has(l.id) || (activeLookingSet.has(l.status) && Boolean(l.looking_for || l.project_name || l.preferred_location))
-      ).length;
+      const followUpRows = (fuRes.data ?? []) as OverviewFollowUp[];
+      const allSiteVisits = (svRes.data ?? []) as OverviewSiteVisit[];
 
-      const lostDeadCount = allLeads.filter((l) =>
-        ["closed_lost", "lost", "junk", "not_interested"].includes(l.status)
-      ).length;
+      const shared = computeSharedCrmCounts({
+        leads: allLeads,
+        followUps: followUpRows,
+        siteVisits: allSiteVisits,
+        requirementLeadIds: reqLeadSet,
+      });
 
       const nowMs = Date.now();
       const istNow = new Date(nowMs + 5.5 * 60 * 60 * 1000);
       const todayIst = istNow.toISOString().slice(0, 10);
-      let overdue = 0;
-      let dueToday = 0;
       const dueList: OverviewFollowUp[] = [];
-      for (const fu of (fuRes.data ?? []) as OverviewFollowUp[]) {
+      for (const fu of followUpRows) {
+        if (!activeLeadIds.has(fu.lead_id)) continue;
         const ms = new Date(fu.scheduled_at).getTime();
         const istDate = new Date(ms + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
-        if (ms < nowMs) {
-          overdue++;
-          dueList.push(fu);
-        } else if (istDate === todayIst) {
-          dueToday++;
+        if (ms < nowMs || istDate === todayIst) {
           dueList.push(fu);
         }
       }
 
-      const monthPrefix = new Date().toISOString().slice(0, 7);
-      const monthlyClosedActual = allLeads.filter(
-        (l) => l.status === "closed_won" && l.created_at.startsWith(monthPrefix)
-      ).length;
-
+      const openVisitsList = allSiteVisits.filter(
+        (sv) => activeLeadIds.has(sv.lead_id) && (sv.status === "scheduled" || sv.status === "confirmed")
+      );
       const unreadTotal = (convRes.data ?? []).reduce((s, c) => s + (c.unread_count || 0), 0);
 
       setStats({
-        totalLeads: allLeads.length,
-        newLeads: countStatus("new"),
-        contactedLeads: countStatus("contacted"),
-        interestedLeads: countStatus("qualified"),
-        visitScheduledLeads: countStatus("site_visit_scheduled"),
-        visitCompletedLeads: countStatus("site_visit_completed"),
-        negotiationLeads: countStatus("negotiation"),
-        bookedDeals: countStatus("closed_won"),
-        lookingForProperty: lookingCount,
-        lostDeadLeads: lostDeadCount,
-        dueTodayFollowUps: dueToday,
-        overdueFollowUps: overdue,
-        upcomingSiteVisits: (svRes.data ?? []).length,
+        totalLeads: shared.activeLeadsCount,
+        archivedLeads: shared.archivedLeadsCount,
+        newLeads: shared.newLeads,
+        contactedLeads: shared.contactedLeads,
+        interestedLeads: shared.qualifiedLeads,
+        visitStageLeads: shared.visitStageLeads,
+        scheduledSiteVisits: shared.scheduledSiteVisitsCount,
+        awaitingVisitBooking: shared.leadsAwaitingVisitSchedulingCount,
+        visitCompletedCount: shared.completedSiteVisitsCount,
+        negotiationLeads: shared.negotiationLeads,
+        bookedDeals: shared.closedWonLeads,
+        lookingForProperty: shared.lookingForProperty,
+        lostDeadLeads: shared.closedLostLeads,
+        dueTodayFollowUps: shared.dueTodayFollowUpsCount,
+        overdueFollowUps: shared.overdueFollowUpsCount,
+        upcomingSiteVisits: shared.scheduledSiteVisitsCount,
         unreadMessages: unreadTotal,
         monthlyTarget: targetRes.data?.target_closures ?? 5,
-        monthlyClosedActual,
+        monthlyClosedActual: shared.monthlyClosedActual,
       });
 
       setHotLeads(
-        allLeads
-          .filter((l) => l.status === "negotiation" || l.status === "qualified" || l.status === "site_visit_completed")
+        activeLeads
+          .filter((l) => l.status === "negotiation" || l.status === "qualified")
           .slice(0, 5)
       );
       setTodayFollowUps(dueList.slice(0, 5));
-      setUpcomingVisits(((svRes.data ?? []) as OverviewSiteVisit[]).slice(0, 5));
+      setUpcomingVisits(openVisitsList.slice(0, 5));
       setLastRefreshed(new Date());
     } catch (err: unknown) {
       setFetchError(err instanceof Error ? err.message : String(err));
@@ -219,6 +223,7 @@ export const CrmOverviewPage: React.FC = () => {
       .channel("crm-overview-realtime")
       .on("postgres_changes", { event: "*", schema: "public", table: "crm_leads" }, () => void loadDashboardData())
       .on("postgres_changes", { event: "*", schema: "public", table: "crm_follow_ups" }, () => void loadDashboardData())
+      .on("postgres_changes", { event: "*", schema: "public", table: "crm_site_visits" }, () => void loadDashboardData())
       .subscribe();
     return () => {
       void crmSupabase.removeChannel(channel);
@@ -226,12 +231,30 @@ export const CrmOverviewPage: React.FC = () => {
   }, []);
 
   const kpiCards = [
-    { label: "Total Leads", count: stats.totalLeads, icon: Users, to: "/crm/leads", tone: "text-slate-900", iconBg: "bg-slate-100 text-slate-700" },
+    {
+      label: "Active Leads",
+      count: stats.totalLeads,
+      icon: Users,
+      to: "/crm/leads",
+      tone: "text-slate-900",
+      iconBg: "bg-slate-100 text-slate-700",
+      subLabel: stats.archivedLeads > 0 ? `${stats.archivedLeads} archived →` : undefined,
+      subTo: stats.archivedLeads > 0 ? "/crm/leads?status=archived" : undefined,
+    },
     { label: "New", count: stats.newLeads, icon: UserPlus, to: "/crm/leads?status=new", tone: "text-blue-700", iconBg: "bg-blue-50 text-blue-600" },
     { label: "Contacted", count: stats.contactedLeads, icon: PhoneCall, to: "/crm/leads?status=contacted", tone: "text-indigo-700", iconBg: "bg-indigo-50 text-indigo-600" },
     { label: "Interested", count: stats.interestedLeads, icon: CheckCircle2, to: "/crm/leads?status=qualified", tone: "text-amber-700", iconBg: "bg-amber-50 text-amber-600" },
-    { label: "Site Visit Scheduled", count: stats.visitScheduledLeads, icon: MapPin, to: "/crm/site-visits?tab=scheduled", tone: "text-purple-700", iconBg: "bg-purple-50 text-purple-600" },
-    { label: "Site Visit Completed", count: stats.visitCompletedLeads, icon: CalendarCheck, to: "/crm/site-visits?tab=completed", tone: "text-cyan-700", iconBg: "bg-cyan-50 text-cyan-600" },
+    {
+      label: "Site Visits Booked",
+      count: stats.scheduledSiteVisits,
+      icon: MapPin,
+      to: "/crm/site-visits?tab=scheduled",
+      tone: "text-purple-700",
+      iconBg: "bg-purple-50 text-purple-600",
+      subLabel: stats.awaitingVisitBooking > 0 ? `${stats.awaitingVisitBooking} awaiting slot` : undefined,
+      subTo: stats.awaitingVisitBooking > 0 ? "/crm/site-visits?tab=needs_scheduling" : undefined,
+    },
+    { label: "Site Visit Completed", count: stats.visitCompletedCount, icon: CalendarCheck, to: "/crm/site-visits?tab=completed", tone: "text-cyan-700", iconBg: "bg-cyan-50 text-cyan-600" },
     { label: "Negotiation", count: stats.negotiationLeads, icon: Handshake, to: "/crm/leads?status=negotiation", tone: "text-orange-700", iconBg: "bg-orange-50 text-orange-600" },
     { label: "Booked", count: stats.bookedDeals, icon: Award, to: "/crm/finance?tab=bookings", tone: "text-emerald-700", iconBg: "bg-emerald-50 text-emerald-600" },
     { label: "Looking for Property", count: stats.lookingForProperty, icon: Home, to: "/crm/leads?hasReq=yes", tone: "text-sky-700", iconBg: "bg-sky-50 text-sky-600" },
@@ -242,8 +265,12 @@ export const CrmOverviewPage: React.FC = () => {
     { label: "New Enquiry", status: "new", count: stats.newLeads, color: "bg-blue-500" },
     { label: "Contacted", status: "contacted", count: stats.contactedLeads, color: "bg-indigo-500" },
     { label: "Interested / Qualified", status: "qualified", count: stats.interestedLeads, color: "bg-amber-500" },
-    { label: "Site Visit Scheduled", status: "site_visit_scheduled", count: stats.visitScheduledLeads, color: "bg-purple-500" },
-    { label: "Site Visit Completed", status: "site_visit_completed", count: stats.visitCompletedLeads, color: "bg-cyan-500" },
+    {
+      label: `Site Visit Stage (${stats.scheduledSiteVisits} booked)`,
+      status: "site_visit_scheduled",
+      count: stats.visitStageLeads,
+      color: "bg-purple-500",
+    },
     { label: "Negotiation", status: "negotiation", count: stats.negotiationLeads, color: "bg-orange-500" },
     { label: "Booked (Won)", status: "closed_won", count: stats.bookedDeals, color: "bg-emerald-500" },
   ];
@@ -312,8 +339,16 @@ export const CrmOverviewPage: React.FC = () => {
               to="/crm/site-visits?tab=scheduled"
               className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium hover:bg-blue-100 transition-colors"
             >
-              {stats.upcomingSiteVisits} Upcoming Site Visits
+              {stats.upcomingSiteVisits} Booked Site Visits
             </Link>
+            {stats.awaitingVisitBooking > 0 && (
+              <Link
+                to="/crm/site-visits?tab=needs_scheduling"
+                className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-medium hover:bg-purple-100 transition-colors"
+              >
+                {stats.awaitingVisitBooking} Awaiting Visit Slot
+              </Link>
+            )}
             {stats.unreadMessages > 0 && (
               <Link
                 to="/crm/inbox"
@@ -336,26 +371,38 @@ export const CrmOverviewPage: React.FC = () => {
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
-            <Link
+            <div
               key={card.label}
-              to={card.to}
               className="group min-w-0 bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col justify-between hover:border-slate-400 hover:shadow-sm transition-all shadow-2xs"
             >
-              <div className="flex items-start justify-between gap-1.5 min-w-0">
-                <span className="text-[11px] sm:text-xs font-medium text-slate-500 break-words leading-snug group-hover:text-slate-800">
-                  {card.label}
-                </span>
-                <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${card.iconBg}`}>
-                  <Icon className="w-3.5 h-3.5" />
-                </span>
-              </div>
-              <div className={`text-2xl font-bold mt-2 ${card.tone}`}>{card.count}</div>
-              <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-slate-600 group-hover:text-[#0F172A] inline-flex items-center gap-1">
+              <Link to={card.to} className="block">
+                <div className="flex items-start justify-between gap-1.5 min-w-0">
+                  <span className="text-[11px] sm:text-xs font-medium text-slate-500 break-words leading-snug group-hover:text-slate-800">
+                    {card.label}
+                  </span>
+                  <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${card.iconBg}`}>
+                    <Icon className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+                <div className={`text-2xl font-bold mt-2 ${card.tone}`}>{card.count}</div>
+              </Link>
+              <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-1 flex-wrap">
+                <Link
+                  to={card.to}
+                  className="text-[11px] font-semibold text-slate-600 hover:text-[#0F172A] inline-flex items-center gap-1"
+                >
                   View <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
-                </span>
+                </Link>
+                {card.subLabel && card.subTo && (
+                  <Link
+                    to={card.subTo}
+                    className="text-[10px] font-semibold text-amber-700 hover:underline"
+                  >
+                    {card.subLabel}
+                  </Link>
+                )}
               </div>
-            </Link>
+            </div>
           );
         })}
       </div>

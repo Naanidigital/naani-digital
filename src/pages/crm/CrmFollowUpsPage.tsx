@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { crmPropertyUrl } from "@/lib/crmNavigation";
+import { computeSharedCrmCounts, isArchivedLeadStatus } from "@/lib/crmCountsEngine";
 import type {
   CrmFollowUp,
   CrmLead,
@@ -246,6 +247,29 @@ export const CrmFollowUpsPage: React.FC = () => {
   };
 
   const leadMap = useMemo(() => new Map(leads.map((l) => [l.id, l])), [leads]);
+  const activeLeads = useMemo(
+    () => leads.filter((l) => !isArchivedLeadStatus(l.status)),
+    [leads]
+  );
+  const activeLeadIdSet = useMemo(() => new Set(activeLeads.map((l) => l.id)), [activeLeads]);
+  const activeFollowUps = useMemo(
+    () => followUps.filter((f) => activeLeadIdSet.has(f.lead_id)),
+    [followUps, activeLeadIdSet]
+  );
+  const activeSiteVisits = useMemo(
+    () => siteVisits.filter((v) => activeLeadIdSet.has(v.lead_id)),
+    [siteVisits, activeLeadIdSet]
+  );
+  const leadsAwaitingVisit = useMemo(() => {
+    const visitLeadIds = new Set(
+      activeSiteVisits
+        .filter((v) => v.status !== "cancelled" && v.status !== "no_show")
+        .map((v) => v.lead_id)
+    );
+    return activeLeads.filter(
+      (l) => (l.status === "qualified" || l.status === "site_visit_scheduled") && !visitLeadIds.has(l.id)
+    );
+  }, [activeLeads, activeSiteVisits]);
   const staffMap = useMemo(
     () => new Map(staffDirectory.map((s) => [s.user_id, s])),
     [staffDirectory]
@@ -259,48 +283,40 @@ export const CrmFollowUpsPage: React.FC = () => {
     return def?.user_id ?? (role === "admin" ? user?.id ?? null : null);
   }, [staffDirectory, role, user]);
 
-  // Rule-based Intelligence Alerts
+  // Rule-based Intelligence Alerts (active leads only)
   const alerts = useMemo(
     () =>
       evaluateCrmIntelligenceAlerts({
-        leads,
-        followUps,
-        siteVisits,
+        leads: activeLeads,
+        followUps: activeFollowUps,
+        siteVisits: activeSiteVisits,
         alertStates,
       }),
-    [leads, followUps, siteVisits, alertStates]
+    [activeLeads, activeFollowUps, activeSiteVisits, alertStates]
   );
 
-  // KPI Counts
+  // KPI Counts (synced with Dashboard & Site Visits via computeSharedCrmCounts)
   const kpiCounts = useMemo(() => {
-    const now = new Date();
-    let today = 0;
-    let overdue = 0;
-    let upcoming = 0;
-    let completed = 0;
-    let rescheduled = 0;
-
-    for (const fu of followUps) {
-      const bucket = classifyFollowUpBucket(fu, now);
-      if (bucket === "today") today++;
-      else if (bucket === "overdue") overdue++;
-      else if (bucket === "upcoming") upcoming++;
-      else if (bucket === "completed") completed++;
-      else if (bucket === "rescheduled") rescheduled++;
-    }
+    const shared = computeSharedCrmCounts({
+      leads: activeLeads,
+      followUps: activeFollowUps,
+      siteVisits: activeSiteVisits,
+    });
 
     return {
-      today,
-      overdue,
-      upcoming,
-      completed,
-      rescheduled,
-      visits: siteVisits.length,
-      openVisits: siteVisits.filter((v) => v.status === "scheduled" || v.status === "confirmed").length,
+      today: shared.dueTodayFollowUpsCount,
+      overdue: shared.overdueFollowUpsCount,
+      upcoming: shared.upcomingFollowUpsCount,
+      completed: shared.completedFollowUpsCount,
+      rescheduled: shared.rescheduledFollowUpsCount,
+      visits: shared.scheduledSiteVisitsCount,
+      allVisitsCount: activeSiteVisits.length,
+      awaitingVisitCount: shared.leadsAwaitingVisitSchedulingCount,
+      openVisits: shared.scheduledSiteVisitsCount,
       alerts: alerts.length,
-      allFollowUps: followUps.length,
+      allFollowUps: activeFollowUps.length,
     };
-  }, [followUps, siteVisits, alerts]);
+  }, [activeLeads, activeFollowUps, activeSiteVisits, alerts]);
 
   // Owner-wise Workload
   const ownerWorkload = useMemo(() => {
@@ -326,7 +342,7 @@ export const CrmFollowUpsPage: React.FC = () => {
       return map.get(key)!;
     };
 
-    for (const fu of followUps) {
+    for (const fu of activeFollowUps) {
       if (fu.status !== "pending") continue;
       const bucket = classifyFollowUpBucket(fu, now);
       const entry = ensure(fu.assigned_to);
@@ -335,7 +351,7 @@ export const CrmFollowUpsPage: React.FC = () => {
       else if (bucket === "upcoming") entry.upcoming++;
     }
 
-    for (const sv of siteVisits) {
+    for (const sv of activeSiteVisits) {
       if (sv.status !== "scheduled" && sv.status !== "confirmed") continue;
       const entry = ensure(sv.assigned_to);
       entry.visits++;
@@ -344,14 +360,14 @@ export const CrmFollowUpsPage: React.FC = () => {
     return Array.from(map.values()).sort(
       (a, b) => b.overdue + b.today - (a.overdue + a.today)
     );
-  }, [followUps, siteVisits, staffMap]);
+  }, [activeFollowUps, activeSiteVisits, staffMap]);
 
   // Filtered Follow-Ups for active tab
   const filteredFollowUps = useMemo(() => {
     const now = new Date();
     const q = searchQuery.trim().toLowerCase();
 
-    return followUps.filter((fu) => {
+    return activeFollowUps.filter((fu) => {
       const bucket = classifyFollowUpBucket(fu, now);
       if (activeTab === "today" && bucket !== "today") return false;
       if (activeTab === "overdue" && bucket !== "overdue") return false;
@@ -390,7 +406,7 @@ export const CrmFollowUpsPage: React.FC = () => {
       return true;
     });
   }, [
-    followUps,
+    activeFollowUps,
     activeTab,
     priorityFilter,
     ownerFilter,
@@ -404,7 +420,7 @@ export const CrmFollowUpsPage: React.FC = () => {
   // Filtered Site Visits
   const filteredVisits = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return siteVisits.filter((sv) => {
+    return activeSiteVisits.filter((sv) => {
       if (ownerFilter !== "all") {
         if (ownerFilter === "unassigned" ? sv.assigned_to !== null : sv.assigned_to !== ownerFilter) {
           return false;
@@ -432,7 +448,7 @@ export const CrmFollowUpsPage: React.FC = () => {
 
       return true;
     });
-  }, [siteVisits, ownerFilter, statusFilter, dateFrom, dateTo, searchQuery, leadMap]);
+  }, [activeSiteVisits, ownerFilter, statusFilter, dateFrom, dateTo, searchQuery, leadMap]);
 
   // Filtered Alerts
   const filteredAlerts = useMemo(() => {
@@ -866,11 +882,11 @@ export const CrmFollowUpsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Phase 7D Intelligent Follow-Up Queue & Next Best Action */}
+      {/* Phase 7D Intelligent Follow-Up Queue & Next Best Action (Active leads only) */}
       <FollowUpAutomationPanel
-        leads={leads}
-        followUps={followUps}
-        siteVisits={siteVisits}
+        leads={activeLeads}
+        followUps={activeFollowUps}
+        siteVisits={activeSiteVisits}
         rules={automationRules}
         isAdmin={role === "admin"}
         onRefresh={loadDataset}
@@ -987,8 +1003,59 @@ export const CrmFollowUpsPage: React.FC = () => {
           )}
         </div>
       ) : activeTab === "visits" ? (
-        <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="space-y-4">
+          {leadsAwaitingVisit.length > 0 && (
+            <div className="rounded-xl border border-purple-200 bg-purple-50/70 p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs text-purple-900 font-semibold flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-purple-700" />
+                  {leadsAwaitingVisit.length} Lead{leadsAwaitingVisit.length === 1 ? "" : "s"} Awaiting Visit Appointment Details
+                </div>
+                <span className="text-[11px] text-purple-700">
+                  Booked site visits: {kpiCounts.visits}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {leadsAwaitingVisit.map((wl) => (
+                  <div
+                    key={wl.id}
+                    className={`p-3 rounded-lg bg-white border flex items-center justify-between gap-2 text-xs ${
+                      focusLeadId === wl.id ? "border-amber-500 ring-2 ring-amber-300/60" : "border-purple-200"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => openLeadDrawer(wl.id)}
+                        className="font-semibold text-[#172033] hover:text-amber-700 hover:underline truncate block text-left"
+                      >
+                        {wl.full_name || wl.phone}
+                      </button>
+                      <div className="text-[11px] text-[#64748B] truncate">
+                        {wl.status.replace(/_/g, " ")} {wl.project_name ? `· ${wl.project_name}` : ""}
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setSvLeadId(wl.id);
+                        setSvProjectId(wl.project_id ?? "");
+                        setSvProjectName(wl.project_name ?? "");
+                        setCreateVisitOpen(true);
+                      }}
+                      className="h-7 px-2.5 text-[11px] bg-[#0F172A] hover:bg-slate-800 text-white shrink-0"
+                    >
+                      Book Visit Slot
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
@@ -1204,6 +1271,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                 )}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       ) : (

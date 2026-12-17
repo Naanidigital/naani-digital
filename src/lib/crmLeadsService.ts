@@ -406,82 +406,165 @@ export const removeLeadProperty = async (associationId: string): Promise<void> =
   if (error) throw error;
 };
 
+export interface DuplicateLeadMatch {
+  lead_id: string;
+  full_name: string | null;
+  phone: string;
+  normalized_phone: string | null;
+  status: CrmLeadStatus | string;
+  is_archived: boolean;
+  assigned_to: string | null;
+  owner_name: string | null;
+  created_at: string;
+  can_open: boolean;
+}
+
+export class DuplicateLeadError extends Error {
+  readonly existingLeadId: string;
+  readonly existingName: string | null;
+  readonly matches: DuplicateLeadMatch[];
+
+  constructor(existingLeadId: string, existingName: string | null, matches: DuplicateLeadMatch[] = []) {
+    super("Customer already exists in your CRM.");
+    this.name = "DuplicateLeadError";
+    this.existingLeadId = existingLeadId;
+    this.existingName = existingName;
+    this.matches = matches;
+  }
+}
+
+export const checkLeadPhoneExists = async (phone: string): Promise<DuplicateLeadMatch[]> => {
+  const clean = phone.trim();
+  if (!clean) return [];
+  const { data, error } = await (crmSupabase.rpc as (
+    fn: string,
+    args?: Record<string, unknown>
+  ) => Promise<{ data: unknown; error: { message?: string } | null }>)(
+    "check_crm_lead_phone_exists",
+    { p_phone: clean }
+  );
+  if (error) throw new Error(error.message || "Failed to verify phone number.");
+  return (Array.isArray(data) ? data : []) as DuplicateLeadMatch[];
+};
+
 export const createCrmLead = async (
   input: CreateCrmLeadInput,
   options: { canAssignLeads?: boolean } = {}
 ): Promise<{ lead: CrmLead; action: string }> => {
-  const { data: rpcRows, error: rpcErr } = await crmSupabase.rpc("upsert_crm_lead", {
-    p_phone: input.phone.trim(),
-    p_full_name: input.full_name.trim() || null,
-    p_email: input.email?.trim() || null,
-    p_looking_for: input.looking_for?.trim() || null,
-    p_budget: input.budget?.trim() || null,
-    p_preferred_location: input.preferred_location?.trim() || null,
-    p_source: input.source?.trim() || "manual",
-    p_notes: input.notes?.trim() || null,
-    p_project_name: input.project_name?.trim() || null,
-    p_project_id: input.project_id || null,
-    p_landing_page: null,
-    p_utm_source: null,
-    p_utm_medium: null,
-    p_utm_campaign: null,
-    p_utm_term: null,
-    p_utm_content: null,
-    p_metadata: { created_via: "crm_ui" },
-    p_channel: "manual",
-    p_idempotency_key: null,
-    p_ip_hash: null,
-    p_contacted_at: null,
-  });
-
-  if (rpcErr) throw rpcErr;
-  const result = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
-  const leadId = result?.lead_id as string | undefined;
-  if (!leadId) {
-    throw new Error("Lead creation did not return a valid lead ID.");
-  }
-
-  // Apply explicit post-creation attributes (status, follow-up, optional admin assignment)
-  const updatePatch: UpdateCrmLeadInput = {};
-  if (input.status && input.status !== "new") {
-    updatePatch.status = input.status;
-  }
-  if (input.follow_up_at) {
-    updatePatch.follow_up_at = input.follow_up_at;
-  }
-  if (input.follow_up_notes?.trim()) {
-    updatePatch.follow_up_notes = input.follow_up_notes.trim();
-  }
-  if (input.estimated_deal_value_inr !== undefined) {
-    updatePatch.estimated_deal_value_inr = input.estimated_deal_value_inr;
-  }
-  if (input.booking_value_inr !== undefined) {
-    updatePatch.booking_value_inr = input.booking_value_inr;
-  }
-  if (input.expected_revenue_inr !== undefined) {
-    updatePatch.expected_revenue_inr = input.expected_revenue_inr;
-  }
-  if (input.realized_revenue_inr !== undefined) {
-    updatePatch.realized_revenue_inr = input.realized_revenue_inr;
-  }
-
-  if (Object.keys(updatePatch).length > 0) {
-    await updateCrmLead(leadId, updatePatch);
-  }
-
-  if (options.canAssignLeads && input.assigned_to) {
-    const current = await fetchLeadById(leadId);
-    if (current && current.assigned_to !== input.assigned_to) {
-      await assignCrmLead(leadId, input.assigned_to, "Assigned during lead creation");
+  const cleanPhone = input.phone.trim();
+  const { data: createdRow, error: rpcErr } = await (crmSupabase.rpc as (
+    fn: string,
+    args?: Record<string, unknown>
+  ) => Promise<{ data: unknown; error: { message?: string; code?: string } | null }>)(
+    "create_manual_crm_lead",
+    {
+      p_phone: cleanPhone,
+      p_full_name: input.full_name.trim() || null,
+      p_email: input.email?.trim() || null,
+      p_status: input.status || "new",
+      p_source: input.source?.trim() || "manual",
+      p_looking_for: input.looking_for?.trim() || null,
+      p_budget: input.budget?.trim() || null,
+      p_preferred_location: input.preferred_location?.trim() || null,
+      p_project_name: input.project_name?.trim() || null,
+      p_project_id: input.project_id || null,
+      p_follow_up_at: input.follow_up_at || null,
+      p_follow_up_notes: input.follow_up_notes?.trim() || null,
+      p_notes: input.notes?.trim() || null,
+      p_assigned_to: options.canAssignLeads && input.assigned_to ? input.assigned_to : null,
+      p_estimated_deal_value_inr: input.estimated_deal_value_inr ?? null,
+      p_booking_value_inr: input.booking_value_inr ?? null,
+      p_expected_revenue_inr: input.expected_revenue_inr ?? null,
+      p_realized_revenue_inr: input.realized_revenue_inr ?? null,
     }
+  );
+
+  if (rpcErr) {
+    const msg = rpcErr.message || "";
+    if (msg.includes("DUPLICATE_PHONE:") || rpcErr.code === "23505") {
+      const existingMatches = await checkLeadPhoneExists(cleanPhone).catch(() => []);
+      const parts = msg.split("DUPLICATE_PHONE:")[1]?.split(":") ?? [];
+      const fallbackId = parts[0] || existingMatches[0]?.lead_id || "";
+      const fallbackName = parts.slice(1).join(":") || existingMatches[0]?.full_name || null;
+      throw new DuplicateLeadError(fallbackId, fallbackName, existingMatches);
+    }
+    throw new Error(msg || "Failed to create lead.");
   }
 
-  const finalLead = await fetchLeadById(leadId);
-  if (!finalLead) {
-    throw new Error("Lead created but could not be loaded.");
+  const finalLead = createdRow as CrmLead | null;
+  if (!finalLead?.id) {
+    throw new Error("Lead creation did not return a valid lead record.");
   }
 
-  return { lead: finalLead, action: String(result?.action ?? "created") };
+  return { lead: finalLead, action: "created" };
+};
+
+export const archiveCrmLead = async (leadId: string, reason?: string): Promise<CrmLead> => {
+  const { data, error } = await (crmSupabase.rpc as (
+    fn: string,
+    args?: Record<string, unknown>
+  ) => Promise<{ data: unknown; error: { message?: string } | null }>)(
+    "archive_crm_lead",
+    { p_lead_id: leadId, p_reason: reason?.trim() || null }
+  );
+  if (error) throw new Error(error.message || "Failed to archive lead.");
+  return data as CrmLead;
+};
+
+export const restoreCrmLead = async (
+  leadId: string,
+  targetStatus?: CrmLeadStatus
+): Promise<CrmLead> => {
+  const { data, error } = await (crmSupabase.rpc as (
+    fn: string,
+    args?: Record<string, unknown>
+  ) => Promise<{ data: unknown; error: { message?: string } | null }>)(
+    "restore_crm_lead",
+    { p_lead_id: leadId, p_target_status: targetStatus || null }
+  );
+  if (error) throw new Error(error.message || "Failed to restore lead.");
+  return data as CrmLead;
+};
+
+export interface LeadLinkedRecordSummary {
+  activities: number;
+  followUps: number;
+  siteVisits: number;
+  bookings: number;
+  conversations: number;
+  interiorEnquiries: number;
+}
+
+export const checkLeadLinkedRecordCounts = async (
+  leadId: string
+): Promise<LeadLinkedRecordSummary> => {
+  const [act, fu, sv, bk, conv, intEnq] = await Promise.all([
+    crmSupabase.from("crm_lead_activities").select("*", { count: "exact", head: true }).eq("lead_id", leadId),
+    crmSupabase.from("crm_follow_ups").select("*", { count: "exact", head: true }).eq("lead_id", leadId),
+    crmSupabase.from("crm_site_visits").select("*", { count: "exact", head: true }).eq("lead_id", leadId),
+    crmSupabase.from("crm_property_bookings").select("*", { count: "exact", head: true }).eq("lead_id", leadId),
+    crmSupabase.from("crm_conversations").select("*", { count: "exact", head: true }).eq("lead_id", leadId),
+    crmSupabase.from("crm_interior_enquiries").select("*", { count: "exact", head: true }).eq("source_lead_id", leadId),
+  ]);
+  return {
+    activities: act.count ?? 0,
+    followUps: fu.count ?? 0,
+    siteVisits: sv.count ?? 0,
+    bookings: bk.count ?? 0,
+    conversations: conv.count ?? 0,
+    interiorEnquiries: intEnq.count ?? 0,
+  };
+};
+
+export const permanentlyDeleteLeadIfSafe = async (leadId: string): Promise<void> => {
+  const linked = await checkLeadLinkedRecordCounts(leadId);
+  if (linked.bookings > 0 || linked.interiorEnquiries > 0 || linked.conversations > 0 || linked.followUps > 0 || linked.siteVisits > 0) {
+    throw new Error(
+      "This customer has historical bookings, follow-ups, visits, or WhatsApp conversations. Archive the lead instead of permanently deleting it."
+    );
+  }
+  const { error } = await crmSupabase.from("crm_leads").delete().eq("id", leadId);
+  if (error) throw error;
 };
 
 export const updateCrmLead = async (

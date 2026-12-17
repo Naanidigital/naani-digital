@@ -132,9 +132,10 @@ export const buildGroupedSearchResults = (
   const q = query.trim();
   if (q.length < 2) return EMPTY_GLOBAL_SEARCH_RESULTS;
 
-  const leadMap = new Map(data.leads.map((l) => [l.id, l]));
+  const activeLeadList = data.leads.filter((l) => l.status !== "archived" && l.status !== "junk");
+  const leadMap = new Map(activeLeadList.map((l) => [l.id, l]));
 
-  const leads: GlobalSearchItem[] = data.leads
+  const leads: GlobalSearchItem[] = activeLeadList
     .filter((l) =>
       matchesQueryText(q, [
         l.full_name,
@@ -170,7 +171,8 @@ export const buildGroupedSearchResults = (
   const followUps: GlobalSearchItem[] = data.followUps
     .filter((f) => {
       const lead = leadMap.get(f.lead_id);
-      return matchesQueryText(q, [f.purpose, f.follow_up_type, f.status, lead?.full_name, lead?.phone]);
+      if (!lead) return false;
+      return matchesQueryText(q, [f.purpose, f.follow_up_type, f.status, lead.full_name, lead.phone]);
     })
     .slice(0, limitPerGroup)
     .map((f) => {
@@ -192,7 +194,8 @@ export const buildGroupedSearchResults = (
   const siteVisits: GlobalSearchItem[] = data.siteVisits
     .filter((v) => {
       const lead = leadMap.get(v.lead_id);
-      return matchesQueryText(q, [v.project_name, v.status, v.visit_date, lead?.full_name, lead?.phone]);
+      if (!lead) return false;
+      return matchesQueryText(q, [v.project_name, v.status, v.visit_date, lead.full_name, lead.phone]);
     })
     .slice(0, limitPerGroup)
     .map((v) => {

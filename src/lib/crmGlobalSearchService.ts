@@ -30,6 +30,7 @@ export const executeCrmGlobalSearch = async (rawQuery: string): Promise<GlobalSe
     crmSupabase
       .from("crm_leads")
       .select("id, full_name, phone, normalized_phone, email, status, project_name, preferred_location")
+      .neq("status", "archived")
       .order("updated_at", { ascending: false })
       .limit(250),
     crmSupabase

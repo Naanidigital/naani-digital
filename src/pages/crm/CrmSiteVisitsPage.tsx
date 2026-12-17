@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { CrmLead, CrmProjectCatalogItem, CrmSiteVisit, InterestLevelAfterVisit, StaffProfile } from "@/types/crm";
 import { crmLeadUrl, crmPropertyUrl, crmFollowUpUrl } from "@/lib/crmNavigation";
+import { isArchivedLeadStatus } from "@/lib/crmCountsEngine";
 import {
   cancelSiteVisit,
   completeSiteVisit,
@@ -118,23 +119,40 @@ export const CrmSiteVisitsPage: React.FC = () => {
     setSearchParams(nextParams, { replace: true });
   };
 
+  const activeLeads = useMemo(
+    () => leads.filter((l) => !isArchivedLeadStatus(l.status)),
+    [leads]
+  );
+  const activeLeadIdSet = useMemo(() => new Set(activeLeads.map((l) => l.id)), [activeLeads]);
   const leadMap = useMemo(() => new Map(leads.map((l) => [l.id, l])), [leads]);
   const staffMap = useMemo(() => new Map(staffDirectory.map((s) => [s.user_id, s])), [staffDirectory]);
 
   const scheduled = useMemo(
-    () => siteVisits.filter((v) => v.status === "scheduled" || v.status === "confirmed"),
-    [siteVisits]
+    () => siteVisits.filter((v) => activeLeadIdSet.has(v.lead_id) && (v.status === "scheduled" || v.status === "confirmed")),
+    [siteVisits, activeLeadIdSet]
   );
   const needsScheduling = useMemo(() => {
-    const visitLeadIds = new Set(siteVisits.filter((v) => v.status !== "cancelled").map((v) => v.lead_id));
-    return leads.filter(
+    const visitLeadIds = new Set(
+      siteVisits
+        .filter((v) => activeLeadIdSet.has(v.lead_id) && v.status !== "cancelled" && v.status !== "no_show")
+        .map((v) => v.lead_id)
+    );
+    return activeLeads.filter(
       (l) => (l.status === "qualified" || l.status === "site_visit_scheduled") && !visitLeadIds.has(l.id)
     );
-  }, [leads, siteVisits]);
-  const completed = useMemo(() => siteVisits.filter((v) => v.status === "completed"), [siteVisits]);
+  }, [activeLeads, siteVisits, activeLeadIdSet]);
+  const completed = useMemo(
+    () => siteVisits.filter((v) => activeLeadIdSet.has(v.lead_id) && v.status === "completed"),
+    [siteVisits, activeLeadIdSet]
+  );
   const cancelled = useMemo(
-    () => siteVisits.filter((v) => v.status === "cancelled" || v.status === "no_show" || v.status === "rescheduled"),
-    [siteVisits]
+    () =>
+      siteVisits.filter(
+        (v) =>
+          activeLeadIdSet.has(v.lead_id) &&
+          (v.status === "cancelled" || v.status === "no_show" || v.status === "rescheduled")
+      ),
+    [siteVisits, activeLeadIdSet]
   );
 
   const handleReschedule = async () => {

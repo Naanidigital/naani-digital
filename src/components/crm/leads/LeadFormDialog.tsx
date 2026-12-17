@@ -12,10 +12,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { CrmLead, CrmLeadStatus, StaffProfile } from "@/types/crm";
-import type { CrmProjectOption } from "@/lib/crmLeadsService";
-import { createCrmLead, updateCrmLead } from "@/lib/crmLeadsService";
-import { LEAD_SOURCE_OPTIONS, LEAD_STATUS_OPTIONS, toDateTimeLocalValue } from "./leadConstants";
-import { Loader2 } from "lucide-react";
+import type { CrmProjectOption, DuplicateLeadMatch } from "@/lib/crmLeadsService";
+import {
+  checkLeadPhoneExists,
+  createCrmLead,
+  DuplicateLeadError,
+  restoreCrmLead,
+  updateCrmLead,
+} from "@/lib/crmLeadsService";
+import { normalizeLeadPhoneKey } from "@/lib/crmCountsEngine";
+import {
+  formatDisplayDateTime,
+  LEAD_SOURCE_OPTIONS,
+  LEAD_STATUS_OPTIONS,
+  toDateTimeLocalValue,
+} from "./leadConstants";
+import { AlertTriangle, ExternalLink, Loader2, RotateCcw, UserCheck } from "lucide-react";
 
 interface LeadFormDialogProps {
   open: boolean;
@@ -26,6 +38,8 @@ interface LeadFormDialogProps {
   canAssignLeads: boolean;
   defaultOwnerId: string | null;
   onSaved: (savedLead: CrmLead, mode: "created" | "merged" | "updated") => void;
+  onOpenExistingLead?: (leadId: string) => void;
+  onSwitchToEditLead?: (leadId: string) => void;
 }
 
 export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
@@ -37,6 +51,8 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
   canAssignLeads,
   defaultOwnerId,
   onSaved,
+  onOpenExistingLead,
+  onSwitchToEditLead,
 }) => {
   const isEdit = Boolean(lead);
 
@@ -60,10 +76,15 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
   const [realizedRevenue, setRealizedRevenue] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [duplicateMatches, setDuplicateMatches] = useState<DuplicateLeadMatch[]>([]);
+  const [checkingPhone, setCheckingPhone] = useState(false);
+  const [restoringDuplicate, setRestoringDuplicate] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setErrorMsg(null);
+    setDuplicateMatches([]);
+    setCheckingPhone(false);
     if (lead) {
       setFullName(lead.full_name ?? "");
       setPhone(lead.phone ?? "");
@@ -107,6 +128,43 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
     }
   }, [open, lead, defaultOwnerId]);
 
+  useEffect(() => {
+    if (!open) return;
+    const normKey = normalizeLeadPhoneKey(phone);
+    if (!normKey) {
+      setDuplicateMatches([]);
+      setCheckingPhone(false);
+      return;
+    }
+    if (isEdit && lead) {
+      const existingKey = normalizeLeadPhoneKey(lead.normalized_phone || lead.phone);
+      if (existingKey === normKey) {
+        setDuplicateMatches([]);
+        return;
+      }
+    }
+    let active = true;
+    setCheckingPhone(true);
+    const timer = setTimeout(() => {
+      checkLeadPhoneExists(phone)
+        .then((rows) => {
+          if (!active) return;
+          const conflicts = isEdit && lead ? rows.filter((r) => r.lead_id !== lead.id) : rows;
+          setDuplicateMatches(conflicts);
+        })
+        .catch(() => {
+          if (active) setDuplicateMatches([]);
+        })
+        .finally(() => {
+          if (active) setCheckingPhone(false);
+        });
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [open, phone, isEdit, lead]);
+
   const handleProjectSelect = (selectedId: string) => {
     setProjectId(selectedId);
     const match = projects.find((p) => p.id === selectedId);
@@ -118,6 +176,8 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setDuplicateMatches([]);
+    setCheckingPhone(false);
 
     const trimmedPhone = phone.trim();
     const digits = trimmedPhone.replace(/\D/g, "");
@@ -151,6 +211,14 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
 
     setSubmitting(true);
     try {
+      const existingCheck = await checkLeadPhoneExists(trimmedPhone);
+      const conflicts = isEdit && lead ? existingCheck.filter((r) => r.lead_id !== lead.id) : existingCheck;
+      if (conflicts.length > 0) {
+        setDuplicateMatches(conflicts);
+        setSubmitting(false);
+        return;
+      }
+
       if (isEdit && lead) {
         const updated = await updateCrmLead(lead.id, {
           full_name: fullName,
@@ -200,12 +268,33 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
       }
       onOpenChange(false);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to save lead.";
-      setErrorMsg(msg);
+      if (err instanceof DuplicateLeadError) {
+        setDuplicateMatches(err.matches);
+        setErrorMsg("Customer already exists in your CRM.");
+      } else {
+        const msg = err instanceof Error ? err.message : "Failed to save lead.";
+        setErrorMsg(msg);
+      }
     } finally {
       setSubmitting(false);
     }
   };
+
+  const handleRestoreDuplicate = async (match: DuplicateLeadMatch) => {
+    setRestoringDuplicate(true);
+    setErrorMsg(null);
+    try {
+      const restored = await restoreCrmLead(match.lead_id);
+      onSaved(restored, "updated");
+      onOpenChange(false);
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not restore archived customer.");
+    } finally {
+      setRestoringDuplicate(false);
+    }
+  };
+
+  const primaryConflict = duplicateMatches[0] ?? null;
 
   const activeStaff = staffDirectory.filter((s) => s.is_active);
 
@@ -228,6 +317,117 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
             {errorMsg && (
               <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-700">
                 {errorMsg}
+              </div>
+            )}
+
+            {primaryConflict && (
+              <div
+                data-testid="duplicate-lead-warning"
+                className={`p-3.5 sm:p-4 rounded-xl border space-y-2.5 text-xs ${
+                  primaryConflict.is_archived
+                    ? "bg-amber-50 border-amber-300 text-amber-950"
+                    : "bg-red-50 border-red-300 text-red-950"
+                }`}
+              >
+                <div className="flex items-start gap-2">
+                  <AlertTriangle
+                    className={`w-4 h-4 shrink-0 mt-0.5 ${
+                      primaryConflict.is_archived ? "text-amber-700" : "text-red-600"
+                    }`}
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="font-bold text-sm">
+                      {primaryConflict.is_archived
+                        ? "This phone number belongs to an archived customer."
+                        : "Customer already exists in your CRM."}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 pt-1 text-[11px]">
+                      <div>
+                        <span className="opacity-75">Existing Name:</span>{" "}
+                        <span className="font-semibold">{primaryConflict.full_name || "Unnamed Lead"}</span>
+                      </div>
+                      <div>
+                        <span className="opacity-75">Phone:</span>{" "}
+                        <span className="font-mono font-semibold">{primaryConflict.phone}</span>
+                      </div>
+                      <div>
+                        <span className="opacity-75">Status:</span>{" "}
+                        <span className="font-semibold uppercase">
+                          {primaryConflict.is_archived ? "Archived" : primaryConflict.status.replace(/_/g, " ")}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="opacity-75">Assigned Owner:</span>{" "}
+                        <span className="font-semibold">{primaryConflict.owner_name || "Unassigned"}</span>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <span className="opacity-75">Date Created:</span>{" "}
+                        <span>{formatDisplayDateTime(primaryConflict.created_at)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {primaryConflict.can_open ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        onOpenChange(false);
+                        onOpenExistingLead?.(primaryConflict.lead_id);
+                      }}
+                      className="h-8 text-xs bg-[#0F172A] hover:bg-slate-800 text-white"
+                    >
+                      <ExternalLink className="w-3 h-3 mr-1.5" />
+                      {primaryConflict.is_archived ? "Open Archived Lead" : "Open Existing Lead"}
+                    </Button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded bg-white/70 border border-current/20">
+                      <UserCheck className="w-3 h-3" />
+                      Owned by {primaryConflict.owner_name || "another team member"}
+                    </span>
+                  )}
+
+                  {primaryConflict.is_archived && primaryConflict.can_open && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={restoringDuplicate}
+                      onClick={() => void handleRestoreDuplicate(primaryConflict)}
+                      className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                      {restoringDuplicate ? (
+                        <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
+                      ) : (
+                        <RotateCcw className="w-3 h-3 mr-1.5" />
+                      )}
+                      Restore Existing Lead
+                    </Button>
+                  )}
+
+                  {!primaryConflict.is_archived && primaryConflict.can_open && !isEdit && onSwitchToEditLead && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => onSwitchToEditLead(primaryConflict.lead_id)}
+                      className="h-8 text-xs bg-white border-slate-300 text-slate-800 hover:bg-slate-100"
+                    >
+                      Update Existing Lead
+                    </Button>
+                  )}
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onOpenChange(false)}
+                    className="h-8 text-xs bg-white border-slate-300 text-slate-700 hover:bg-slate-100 ml-auto"
+                  >
+                    {primaryConflict.is_archived ? "Cancel" : "Cancel New Lead"}
+                  </Button>
+                </div>
               </div>
             )}
 
@@ -261,6 +461,11 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
                   placeholder="+91 98765 43210"
                   className="h-11 sm:h-10 bg-slate-50 border-slate-200 focus:border-[#0F172A] text-slate-900 font-mono text-base sm:text-sm"
                 />
+                {checkingPhone && (
+                  <p className="text-[11px] text-slate-500 flex items-center gap-1">
+                    <Loader2 className="w-3 h-3 animate-spin" /> Checking normalized phone against CRM records...
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -533,8 +738,8 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
             </Button>
             <Button
               type="submit"
-              disabled={submitting}
-              className="flex-1 sm:flex-initial h-11 sm:h-10 bg-[#0F172A] hover:bg-slate-800 text-white font-semibold"
+              disabled={submitting || checkingPhone || duplicateMatches.length > 0}
+              className="flex-1 sm:flex-initial h-11 sm:h-10 bg-[#0F172A] hover:bg-slate-800 text-white font-semibold disabled:opacity-50"
             >
               {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               {isEdit ? "Save Changes" : "Create Lead"}
