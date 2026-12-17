@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import type {
   BuyingTimeline,
   CrmLeadRequirement,
@@ -34,6 +34,7 @@ import {
 
 interface CustomerRequirementsSectionProps {
   leadId: string;
+  leadPropertyType?: string | null;
   requirement: CrmLeadRequirement | null;
   loading: boolean;
   projectsCatalog: CrmProjectCatalogItem[];
@@ -44,6 +45,7 @@ const BHK_CHOICES = [1, 2, 3, 4, 5];
 
 export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionProps> = ({
   leadId,
+  leadPropertyType,
   requirement,
   loading,
   projectsCatalog,
@@ -72,9 +74,9 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
   const [sizeMaxSqft, setSizeMaxSqft] = useState("");
   const [additionalReq, setAdditionalReq] = useState("");
 
-  const syncFormFromRecord = (rec: CrmLeadRequirement | null) => {
+  const syncFormFromRecord = useCallback((rec: CrmLeadRequirement | null) => {
     setRequirementType(rec?.requirement_type ?? "");
-    setPropertyType(rec?.property_type ?? "");
+    setPropertyType(rec?.property_type ?? leadPropertyType ?? "");
     setBhkConfigs(rec?.bhk_configs ?? []);
     setBudgetMinLakhs(rec?.budget_min_inr != null ? String(rec.budget_min_inr / 100000) : "");
     setBudgetMaxLakhs(rec?.budget_max_inr != null ? String(rec.budget_max_inr / 100000) : "");
@@ -90,13 +92,13 @@ export const CustomerRequirementsSection: React.FC<CustomerRequirementsSectionPr
     setSizeMinSqft(rec?.size_min_sqft != null ? String(rec.size_min_sqft) : "");
     setSizeMaxSqft(rec?.size_max_sqft != null ? String(rec.size_max_sqft) : "");
     setAdditionalReq(rec?.additional_requirements ?? "");
-  };
+  }, [leadPropertyType]);
 
   useEffect(() => {
     setEditing(false);
     setErrorMsg(null);
     syncFormFromRecord(requirement);
-  }, [leadId, requirement]);
+  }, [leadId, requirement, syncFormFromRecord]);
 
   const toggleBhk = (bhk: number) => {
     setBhkConfigs((prev) =>

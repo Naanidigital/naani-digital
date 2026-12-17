@@ -627,12 +627,12 @@ export const CrmAnalyticsPage: React.FC = () => {
             <div className="text-[11px] text-[#64748B] mt-0.5">Active closing stage</div>
           </div>
           <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
-            <div className="text-[11px] uppercase text-emerald-700 font-semibold">Closed Won</div>
+            <div className="text-[11px] uppercase text-emerald-700 font-semibold">Closing Won</div>
             <div className="text-2xl font-black text-emerald-700 mt-1">
               {report.salesPerformance.closuresWon}
             </div>
             <div className="text-[11px] text-[#64748B] mt-0.5">
-              {report.salesPerformance.closedLost} closed lost
+              {report.salesPerformance.closedLost} closing lost
             </div>
           </div>
           <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">

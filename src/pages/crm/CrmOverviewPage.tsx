@@ -67,6 +67,7 @@ interface DashboardStats {
   contactedLeads: number;
   interestedLeads: number;
   visitStageLeads: number;
+  visitDoneLeads: number;
   scheduledSiteVisits: number;
   awaitingVisitBooking: number;
   visitCompletedCount: number;
@@ -91,6 +92,7 @@ export const CrmOverviewPage: React.FC = () => {
     contactedLeads: 0,
     interestedLeads: 0,
     visitStageLeads: 0,
+    visitDoneLeads: 0,
     scheduledSiteVisits: 0,
     awaitingVisitBooking: 0,
     visitCompletedCount: 0,
@@ -187,6 +189,7 @@ export const CrmOverviewPage: React.FC = () => {
         contactedLeads: shared.contactedLeads,
         interestedLeads: shared.qualifiedLeads,
         visitStageLeads: shared.visitStageLeads,
+        visitDoneLeads: shared.visitDoneLeads,
         scheduledSiteVisits: shared.scheduledSiteVisitsCount,
         awaitingVisitBooking: shared.leadsAwaitingVisitSchedulingCount,
         visitCompletedCount: shared.completedSiteVisitsCount,
@@ -204,7 +207,7 @@ export const CrmOverviewPage: React.FC = () => {
 
       setHotLeads(
         activeLeads
-          .filter((l) => l.status === "negotiation" || l.status === "qualified")
+          .filter((l) => l.status === "negotiation" || l.status === "qualified" || l.status === "site_visit_done")
           .slice(0, 5)
       );
       setTodayFollowUps(dueList.slice(0, 5));
@@ -271,8 +274,14 @@ export const CrmOverviewPage: React.FC = () => {
       count: stats.visitStageLeads,
       color: "bg-purple-500",
     },
+    {
+      label: "Site Visit Done",
+      status: "site_visit_done",
+      count: stats.visitDoneLeads,
+      color: "bg-cyan-500",
+    },
     { label: "Negotiation", status: "negotiation", count: stats.negotiationLeads, color: "bg-orange-500" },
-    { label: "Booked (Won)", status: "closed_won", count: stats.bookedDeals, color: "bg-emerald-500" },
+    { label: "Closing Won", status: "closed_won", count: stats.bookedDeals, color: "bg-emerald-500" },
   ];
 
   return (

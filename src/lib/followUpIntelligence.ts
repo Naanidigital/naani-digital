@@ -182,7 +182,7 @@ export const evaluateCrmIntelligenceAlerts = ({
 
   // Lead-level Inactivity & Repeated Rescheduling Rules (strictly factual)
   for (const lead of leads) {
-    if (lead.status === "closed_won" || lead.status === "closed_lost" || lead.status === "archived") {
+    if (lead.status === "closed_won" || lead.status === "closed_lost" || lead.status === "archived" || lead.status === "channel_partner") {
       continue;
     }
 
@@ -192,6 +192,7 @@ export const evaluateCrmIntelligenceAlerts = ({
     if (
       (lead.status === "qualified" ||
         lead.status === "site_visit_scheduled" ||
+        lead.status === "site_visit_done" ||
         urgentLeadIds.has(lead.id)) &&
       nowMs - lastTouchMs > HOURS_72_MS
     ) {

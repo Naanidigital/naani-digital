@@ -200,9 +200,11 @@ const evaluatePropertyType = (
   const projNorm = normalizeToken(proj.property_type);
   if (
     projNorm === reqNorm ||
-    (reqNorm === "apartment" && (projNorm.includes("apartment") || projNorm.includes("flat"))) ||
+    ((reqNorm === "apartment" || reqNorm === "flat") &&
+      (projNorm.includes("apartment") || projNorm.includes("flat"))) ||
     (reqNorm === "villa" && projNorm.includes("villa")) ||
-    (reqNorm === "plot" && (projNorm.includes("plot") || projNorm.includes("land"))) ||
+    ((reqNorm === "plot" || reqNorm === "open_plot") &&
+      (projNorm.includes("plot") || projNorm.includes("land"))) ||
     (reqNorm === "independent_house" && (projNorm.includes("house") || projNorm.includes("duplex"))) ||
     (reqNorm === "commercial" && projNorm.includes("commercial"))
   ) {

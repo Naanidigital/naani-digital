@@ -45,9 +45,11 @@ export const FORECAST_STAGE_WEIGHTS: Array<{
   weight: number;
 }> = [
   { stage: "negotiation", label: "Negotiation", weight: 0.6 },
+  { stage: "site_visit_done", label: "Site Visit Done", weight: 0.45 },
   { stage: "site_visit_scheduled", label: "Site Visit Scheduled", weight: 0.35 },
   { stage: "qualified", label: "Qualified", weight: 0.2 },
   { stage: "contacted", label: "Contacted", weight: 0.1 },
+  { stage: "not_lifting", label: "Not Lifting", weight: 0.06 },
   { stage: "new", label: "New", weight: 0.05 },
 ];
 
@@ -304,18 +306,22 @@ export function computeSalesAnalytics(
   // 1. Sales Performance
   const isContactedOrBeyond = (st: CrmLeadStatus) =>
     st === "contacted" ||
+    st === "not_lifting" ||
     st === "qualified" ||
     st === "site_visit_scheduled" ||
+    st === "site_visit_done" ||
     st === "negotiation" ||
     st === "closed_won";
   const isQualifiedOrBeyond = (st: CrmLeadStatus) =>
     st === "qualified" ||
     st === "site_visit_scheduled" ||
+    st === "site_visit_done" ||
     st === "negotiation" ||
     st === "closed_won";
   const hasSiteVisitOrBeyond = (lead: CrmLead): boolean => {
     if (
       lead.status === "site_visit_scheduled" ||
+      lead.status === "site_visit_done" ||
       lead.status === "negotiation" ||
       lead.status === "closed_won"
     ) {

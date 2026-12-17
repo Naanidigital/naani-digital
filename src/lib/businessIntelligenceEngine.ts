@@ -65,6 +65,7 @@ export function computeSalesForecast(input: {
     contacted: input.assumptions.contacted_weight,
     qualified: input.assumptions.qualified_weight,
     site_visit_scheduled: input.assumptions.site_visit_weight,
+    site_visit_done: input.assumptions.site_visit_weight,
     site_visit_completed: input.assumptions.site_visit_weight,
     negotiation: input.assumptions.negotiation_weight,
   };

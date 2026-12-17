@@ -23,6 +23,7 @@ import {
 import { normalizeLeadPhoneKey } from "@/lib/crmCountsEngine";
 import {
   formatDisplayDateTime,
+  LEAD_PROPERTY_TYPE_OPTIONS,
   LEAD_SOURCE_OPTIONS,
   LEAD_STATUS_OPTIONS,
   toDateTimeLocalValue,
@@ -40,7 +41,15 @@ interface LeadFormDialogProps {
   onSaved: (savedLead: CrmLead, mode: "created" | "merged" | "updated") => void;
   onOpenExistingLead?: (leadId: string) => void;
   onSwitchToEditLead?: (leadId: string) => void;
+  onWorkflowStatusRequested?: (lead: CrmLead, targetStatus: CrmLeadStatus) => void;
 }
+
+const WORKFLOW_TRIGGER_STATUSES = new Set<CrmLeadStatus>([
+  "site_visit_scheduled",
+  "site_visit_done",
+  "closed_won",
+  "closed_lost",
+]);
 
 export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
   open,
@@ -53,6 +62,7 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
   onSaved,
   onOpenExistingLead,
   onSwitchToEditLead,
+  onWorkflowStatusRequested,
 }) => {
   const isEdit = Boolean(lead);
 
@@ -61,6 +71,7 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<CrmLeadStatus>("new");
   const [source, setSource] = useState("manual");
+  const [propertyType, setPropertyType] = useState<string>("");
   const [lookingFor, setLookingFor] = useState("");
   const [budget, setBudget] = useState("");
   const [preferredLocation, setPreferredLocation] = useState("");
@@ -70,10 +81,6 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
   const [followUpNotes, setFollowUpNotes] = useState("");
   const [notes, setNotes] = useState("");
   const [assignedTo, setAssignedTo] = useState<string>("");
-  const [estimatedDealValue, setEstimatedDealValue] = useState("");
-  const [bookingValue, setBookingValue] = useState("");
-  const [expectedRevenue, setExpectedRevenue] = useState("");
-  const [realizedRevenue, setRealizedRevenue] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [duplicateMatches, setDuplicateMatches] = useState<DuplicateLeadMatch[]>([]);
@@ -91,6 +98,7 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
       setEmail(lead.email ?? "");
       setStatus(lead.status);
       setSource(lead.source || "manual");
+      setPropertyType(lead.property_type ?? "");
       setLookingFor(lead.looking_for ?? "");
       setBudget(lead.budget ?? "");
       setPreferredLocation(lead.preferred_location ?? "");
@@ -100,18 +108,13 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
       setFollowUpNotes(lead.follow_up_notes ?? "");
       setNotes(lead.notes ?? "");
       setAssignedTo(lead.assigned_to ?? "");
-      setEstimatedDealValue(
-        lead.estimated_deal_value_inr != null ? String(lead.estimated_deal_value_inr) : ""
-      );
-      setBookingValue(lead.booking_value_inr != null ? String(lead.booking_value_inr) : "");
-      setExpectedRevenue(lead.expected_revenue_inr != null ? String(lead.expected_revenue_inr) : "");
-      setRealizedRevenue(lead.realized_revenue_inr != null ? String(lead.realized_revenue_inr) : "");
     } else {
       setFullName("");
       setPhone("");
       setEmail("");
       setStatus("new");
       setSource("manual");
+      setPropertyType("");
       setLookingFor("");
       setBudget("");
       setPreferredLocation("");
@@ -121,10 +124,6 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
       setFollowUpNotes("");
       setNotes("");
       setAssignedTo(defaultOwnerId ?? "");
-      setEstimatedDealValue("");
-      setBookingValue("");
-      setExpectedRevenue("");
-      setRealizedRevenue("");
     }
   }, [open, lead, defaultOwnerId]);
 
@@ -186,28 +185,11 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
       return;
     }
 
-    const parseOptionalInr = (raw: string): number | null => {
-      const clean = raw.trim().replace(/,/g, "");
-      if (!clean) return null;
-      const n = Number(clean);
-      if (!Number.isFinite(n) || n < 0) return NaN;
-      return Math.round(n);
-    };
-
-    const parsedEstimated = parseOptionalInr(estimatedDealValue);
-    const parsedBooking = parseOptionalInr(bookingValue);
-    const parsedExpectedRev = parseOptionalInr(expectedRevenue);
-    const parsedRealizedRev = parseOptionalInr(realizedRevenue);
-    if (
-      [parsedEstimated, parsedBooking, parsedExpectedRev, parsedRealizedRev].some((v) =>
-        Number.isNaN(v)
-      )
-    ) {
-      setErrorMsg("Deal & revenue values must be valid non-negative numbers in INR.");
-      return;
-    }
-
     const followUpIso = followUpAt ? new Date(followUpAt).toISOString() : null;
+    const statusChangedToWorkflow =
+      onWorkflowStatusRequested &&
+      WORKFLOW_TRIGGER_STATUSES.has(status) &&
+      (!isEdit || (lead && lead.status !== status));
 
     setSubmitting(true);
     try {
@@ -224,8 +206,9 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
           full_name: fullName,
           phone: trimmedPhone,
           email: email || null,
-          status,
+          status: statusChangedToWorkflow ? lead.status : status,
           source,
+          property_type: propertyType || null,
           looking_for: lookingFor || null,
           budget: budget || null,
           preferred_location: preferredLocation || null,
@@ -234,20 +217,23 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
           follow_up_at: followUpIso,
           follow_up_notes: followUpNotes || null,
           notes: notes || null,
-          estimated_deal_value_inr: parsedEstimated,
-          booking_value_inr: parsedBooking,
-          expected_revenue_inr: parsedExpectedRev,
-          realized_revenue_inr: parsedRealizedRev,
         });
         onSaved(updated, "updated");
+        onOpenChange(false);
+        if (statusChangedToWorkflow) {
+          onWorkflowStatusRequested(updated, status);
+        }
+        return;
       } else {
+        const initialStatus = statusChangedToWorkflow ? "qualified" : status;
         const res = await createCrmLead(
           {
             full_name: fullName,
             phone: trimmedPhone,
             email: email || null,
-            status,
+            status: initialStatus,
             source,
+            property_type: propertyType || null,
             looking_for: lookingFor || null,
             budget: budget || null,
             preferred_location: preferredLocation || null,
@@ -257,16 +243,16 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
             follow_up_notes: followUpNotes || null,
             notes: notes || null,
             assigned_to: canAssignLeads && assignedTo ? assignedTo : null,
-            estimated_deal_value_inr: parsedEstimated,
-            booking_value_inr: parsedBooking,
-            expected_revenue_inr: parsedExpectedRev,
-            realized_revenue_inr: parsedRealizedRev,
           },
           { canAssignLeads }
         );
         onSaved(res.lead, res.action === "merged" ? "merged" : "created");
+        onOpenChange(false);
+        if (statusChangedToWorkflow) {
+          onWorkflowStatusRequested(res.lead, status);
+        }
+        return;
       }
-      onOpenChange(false);
     } catch (err: unknown) {
       if (err instanceof DuplicateLeadError) {
         setDuplicateMatches(err.matches);
@@ -537,14 +523,33 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
               </div>
 
               <div className="space-y-1.5">
+                <Label htmlFor="lead-property-type" className="text-slate-700 text-xs font-semibold">
+                  Property Type
+                </Label>
+                <select
+                  id="lead-property-type"
+                  value={propertyType}
+                  onChange={(e) => setPropertyType(e.target.value)}
+                  className="w-full h-11 sm:h-10 rounded-md border border-slate-200 bg-slate-50 px-3 text-base sm:text-sm text-slate-900 outline-none focus:border-[#0F172A]"
+                >
+                  <option value="">Select Property Type</option>
+                  {LEAD_PROPERTY_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
                 <Label htmlFor="lead-looking-for" className="text-slate-700 text-xs font-semibold">
-                  Looking For
+                  Looking For (Configuration)
                 </Label>
                 <Input
                   id="lead-looking-for"
                   value={lookingFor}
                   onChange={(e) => setLookingFor(e.target.value)}
-                  placeholder="e.g. 3 BHK Apartment"
+                  placeholder="e.g. 3 BHK / Corner Plot"
                   className="h-11 sm:h-10 bg-slate-50 border-slate-200 focus:border-[#0F172A] text-slate-900 text-base sm:text-sm"
                 />
               </div>
@@ -654,75 +659,6 @@ export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
                 placeholder="Requirements, conversation summary, preferences..."
                 className="bg-slate-50 border-slate-200 focus:border-[#0F172A] text-slate-900 text-base sm:text-sm"
               />
-            </div>
-
-            {/* Optional Deal & Revenue Tracking (Phase 6 Analytics) */}
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-              <div className="text-xs font-semibold text-slate-700">
-                Deal Value &amp; Revenue Tracking (Optional · INR)
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label htmlFor="lead-est-deal" className="text-slate-600 text-[11px]">
-                    Estimated Deal Value (INR)
-                  </Label>
-                  <Input
-                    id="lead-est-deal"
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    value={estimatedDealValue}
-                    onChange={(e) => setEstimatedDealValue(e.target.value)}
-                    placeholder="e.g. 15000000"
-                    className="h-11 sm:h-9 bg-white border-slate-200 text-slate-900 text-base sm:text-xs"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="lead-booking-val" className="text-slate-600 text-[11px]">
-                    Closed Booking Value (INR)
-                  </Label>
-                  <Input
-                    id="lead-booking-val"
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    value={bookingValue}
-                    onChange={(e) => setBookingValue(e.target.value)}
-                    placeholder="e.g. 14500000"
-                    className="h-11 sm:h-9 bg-white border-slate-200 text-slate-900 text-base sm:text-xs"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="lead-exp-rev" className="text-slate-600 text-[11px]">
-                    Expected Revenue / Brokerage (INR)
-                  </Label>
-                  <Input
-                    id="lead-exp-rev"
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    value={expectedRevenue}
-                    onChange={(e) => setExpectedRevenue(e.target.value)}
-                    placeholder="e.g. 290000"
-                    className="h-11 sm:h-9 bg-white border-slate-200 text-slate-900 text-base sm:text-xs"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="lead-real-rev" className="text-slate-600 text-[11px]">
-                    Realized Revenue Collected (INR)
-                  </Label>
-                  <Input
-                    id="lead-real-rev"
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    value={realizedRevenue}
-                    onChange={(e) => setRealizedRevenue(e.target.value)}
-                    placeholder="e.g. 290000"
-                    className="h-11 sm:h-9 bg-white border-slate-200 text-slate-900 text-base sm:text-xs"
-                  />
-                </div>
-              </div>
             </div>
           </div>
 

@@ -8,6 +8,7 @@ import type {
   FollowUpType,
   FundingPreference,
   InterestLevelAfterVisit,
+  LeadPropertyType,
   PossessionRequirement,
   PropertyInterestLevel,
   PropertyTypePreference,
@@ -21,14 +22,38 @@ export const LEAD_STATUS_OPTIONS: Array<{
   badgeClass: string;
 }> = [
   { value: "new", label: "New", badgeClass: "bg-blue-50 text-blue-700 border-blue-200" },
-  { value: "contacted", label: "Contacted", badgeClass: "bg-amber-50 text-amber-800 border-amber-200" },
-  { value: "qualified", label: "Qualified", badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  { value: "site_visit_scheduled", label: "Site Visit", badgeClass: "bg-purple-50 text-purple-700 border-purple-200" },
+  { value: "contacted", label: "Contacted", badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+  { value: "not_lifting", label: "Not Lifting", badgeClass: "bg-slate-100 text-slate-700 border-slate-300" },
+  { value: "qualified", label: "Qualified", badgeClass: "bg-amber-50 text-amber-800 border-amber-200" },
+  { value: "site_visit_scheduled", label: "Site Visit Scheduled", badgeClass: "bg-purple-50 text-purple-700 border-purple-200" },
+  { value: "site_visit_done", label: "Site Visit Done", badgeClass: "bg-cyan-50 text-cyan-800 border-cyan-200" },
   { value: "negotiation", label: "Negotiation", badgeClass: "bg-orange-50 text-orange-800 border-orange-200" },
-  { value: "closed_won", label: "Closed Won", badgeClass: "bg-green-50 text-green-700 border-green-200" },
-  { value: "closed_lost", label: "Closed Lost", badgeClass: "bg-red-50 text-red-700 border-red-200" },
+  { value: "closed_won", label: "Closing Won", badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  { value: "closed_lost", label: "Closing Lost", badgeClass: "bg-red-50 text-red-700 border-red-200" },
+  { value: "channel_partner", label: "Channel Partner", badgeClass: "bg-teal-50 text-teal-800 border-teal-200" },
   { value: "archived", label: "Archived", badgeClass: "bg-slate-100 text-slate-600 border-slate-200" },
 ];
+
+export const LEAD_PROPERTY_TYPE_OPTIONS: Array<{
+  value: LeadPropertyType;
+  label: string;
+}> = [
+  { value: "flat", label: "Flat" },
+  { value: "villa", label: "Villa" },
+  { value: "open_plot", label: "Open Plot" },
+  { value: "commercial", label: "Commercial" },
+];
+
+export const formatLeadPropertyTypeLabel = (value?: string | null): string | null => {
+  if (!value) return null;
+  const norm = value.trim().toLowerCase();
+  const match = LEAD_PROPERTY_TYPE_OPTIONS.find((o) => o.value === norm);
+  if (match) return match.label;
+  if (norm === "apartment") return "Flat";
+  if (norm === "plot") return "Open Plot";
+  if (norm === "independent_house") return "Independent House";
+  return value.replace(/_/g, " ");
+};
 
 export const LEAD_SOURCE_OPTIONS: Array<{ value: string; label: string }> = [
   { value: "manual", label: "Manual Entry" },
@@ -48,11 +73,13 @@ export const REQUIREMENT_TYPE_OPTIONS: Array<{ value: RequirementType; label: st
 ];
 
 export const PROPERTY_TYPE_OPTIONS: Array<{ value: PropertyTypePreference; label: string }> = [
-  { value: "apartment", label: "Apartment" },
+  { value: "flat", label: "Flat" },
   { value: "villa", label: "Villa" },
-  { value: "plot", label: "Plot" },
-  { value: "independent_house", label: "Independent House" },
+  { value: "open_plot", label: "Open Plot" },
   { value: "commercial", label: "Commercial" },
+  { value: "apartment", label: "Apartment (Legacy)" },
+  { value: "plot", label: "Plot (Legacy)" },
+  { value: "independent_house", label: "Independent House" },
 ];
 
 export const BUYING_TIMELINE_OPTIONS: Array<{ value: BuyingTimeline; label: string }> = [

@@ -64,11 +64,14 @@ export interface SharedCrmCounts {
   archivedLeadsCount: number;
   newLeads: number;
   contactedLeads: number;
+  notLiftingLeads: number;
   qualifiedLeads: number;
   visitStageLeads: number;
+  visitDoneLeads: number;
   negotiationLeads: number;
   closedWonLeads: number;
   closedLostLeads: number;
+  channelPartnerLeads: number;
   lookingForProperty: number;
   scheduledSiteVisitsCount: number;
   completedSiteVisitsCount: number;
@@ -105,8 +108,10 @@ export const computeSharedCrmCounts = (input: {
   const activeLookingStatuses = new Set([
     "new",
     "contacted",
+    "not_lifting",
     "qualified",
     "site_visit_scheduled",
+    "site_visit_done",
     "negotiation",
   ]);
   const lookingForProperty = activeLeads.filter(
@@ -173,13 +178,16 @@ export const computeSharedCrmCounts = (input: {
     archivedLeadsCount,
     newLeads: countStatus("new"),
     contactedLeads: countStatus("contacted"),
+    notLiftingLeads: countStatus("not_lifting"),
     qualifiedLeads: countStatus("qualified"),
     visitStageLeads: countStatus("site_visit_scheduled"),
+    visitDoneLeads: countStatus("site_visit_done"),
     negotiationLeads: countStatus("negotiation"),
     closedWonLeads: countStatus("closed_won"),
     closedLostLeads: activeLeads.filter((l) =>
       ["closed_lost", "lost", "not_interested"].includes(l.status)
     ).length,
+    channelPartnerLeads: countStatus("channel_partner"),
     lookingForProperty,
     scheduledSiteVisitsCount,
     completedSiteVisitsCount,

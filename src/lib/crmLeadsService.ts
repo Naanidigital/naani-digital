@@ -9,6 +9,7 @@ import type {
   CrmLeadRequirement,
   CrmLeadStatus,
   CrmProjectCatalogItem,
+  LeadPropertyType,
   PropertyInterestLevel,
   StaffProfile,
 } from "@/types/crm";
@@ -57,6 +58,7 @@ export interface CreateCrmLeadInput {
   phone: string;
   email?: string | null;
   looking_for?: string | null;
+  property_type?: LeadPropertyType | string | null;
   budget?: string | null;
   preferred_location?: string | null;
   status?: CrmLeadStatus;
@@ -78,6 +80,7 @@ export interface UpdateCrmLeadInput {
   phone?: string;
   email?: string | null;
   looking_for?: string | null;
+  property_type?: LeadPropertyType | string | null;
   budget?: string | null;
   preferred_location?: string | null;
   status?: CrmLeadStatus;
@@ -95,7 +98,7 @@ export interface UpdateCrmLeadInput {
 }
 
 const LEAD_SELECT_COLUMNS =
-  "id, full_name, phone, normalized_phone, email, looking_for, budget, preferred_location, status, source, notes, assigned_to, assigned_at, assigned_by, follow_up_at, follow_up_notes, project_name, project_id, landing_page, utm_source, utm_medium, utm_campaign, utm_term, utm_content, lead_metadata, estimated_deal_value_inr, booking_value_inr, expected_revenue_inr, realized_revenue_inr, closed_at, last_contacted_at, last_submission_at, created_at, updated_at";
+  "id, full_name, phone, normalized_phone, email, looking_for, property_type, budget, preferred_location, status, source, notes, assigned_to, assigned_at, assigned_by, follow_up_at, follow_up_notes, project_name, project_id, landing_page, utm_source, utm_medium, utm_campaign, utm_term, utm_content, lead_metadata, estimated_deal_value_inr, booking_value_inr, expected_revenue_inr, realized_revenue_inr, closed_at, last_contacted_at, last_submission_at, created_at, updated_at";
 
 const escapeIlikeTerm = (raw: string): string =>
   raw.trim().replace(/[%_(),]/g, (ch) => (ch === "," || ch === "(" || ch === ")" ? " " : `\\${ch}`)).trim();
@@ -476,6 +479,7 @@ export const createCrmLead = async (
       p_booking_value_inr: input.booking_value_inr ?? null,
       p_expected_revenue_inr: input.expected_revenue_inr ?? null,
       p_realized_revenue_inr: input.realized_revenue_inr ?? null,
+      p_property_type: input.property_type?.trim() || null,
     }
   );
 
@@ -576,6 +580,9 @@ export const updateCrmLead = async (
   if (patch.phone !== undefined) cleanPatch.phone = patch.phone.trim();
   if (patch.email !== undefined) cleanPatch.email = patch.email?.trim() || null;
   if (patch.looking_for !== undefined) cleanPatch.looking_for = patch.looking_for?.trim() || null;
+  if (patch.property_type !== undefined) {
+    (cleanPatch as Record<string, unknown>).property_type = patch.property_type?.trim() || null;
+  }
   if (patch.budget !== undefined) cleanPatch.budget = patch.budget?.trim() || null;
   if (patch.preferred_location !== undefined) {
     cleanPatch.preferred_location = patch.preferred_location?.trim() || null;
@@ -707,6 +714,7 @@ export const exportLeadsToCsv = async (
     "Source",
     "Owner",
     "Project",
+    "Property Type",
     "Looking For",
     "Budget",
     "Preferred Location",
@@ -733,6 +741,7 @@ export const exportLeadsToCsv = async (
         lead.source,
         owner ? `${owner.full_name} (${owner.email})` : lead.assigned_to ?? "Unassigned",
         lead.project_name ?? "",
+        lead.property_type ?? "",
         lead.looking_for ?? "",
         lead.budget ?? "",
         lead.preferred_location ?? "",

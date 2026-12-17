@@ -36,7 +36,11 @@ import {
   restoreCrmLead,
   updateCrmLead,
 } from "@/lib/crmLeadsService";
-import { fetchFollowUpsForLead, fetchSiteVisitsForLead } from "@/lib/crmFollowUpsService";
+import {
+  createFollowUp,
+  fetchFollowUpsForLead,
+  fetchSiteVisitsForLead,
+} from "@/lib/crmFollowUpsService";
 import { fetchLeadWhatsAppSummary } from "@/lib/crmWhatsAppIntelligenceService";
 import { getCustomerServiceWindow } from "@/lib/crmWhatsApp";
 import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
@@ -54,7 +58,12 @@ import { CustomerRequirementsSection } from "./CustomerRequirementsSection";
 import { LeadPropertiesAndMatchesSection } from "./LeadPropertiesAndMatchesSection";
 import { LeadFollowUpsAndVisitsSection } from "./LeadFollowUpsAndVisitsSection";
 import {
+  LeadStatusActionModals,
+  type LeadWorkflowActionRequest,
+} from "./LeadStatusActionModals";
+import {
   formatDisplayDateTime,
+  formatLeadPropertyTypeLabel,
   formatTelHref,
   formatWhatsAppHref,
   getStatusBadgeClass,
@@ -224,6 +233,14 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
   const [archivingBusy, setArchivingBusy] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deletingBusy, setDeletingBusy] = useState(false);
+  const [workflowRequest, setWorkflowRequest] = useState<LeadWorkflowActionRequest | null>(null);
+
+  const WORKFLOW_TRIGGER_STATUSES = new Set<CrmLeadStatus>([
+    "site_visit_scheduled",
+    "site_visit_done",
+    "closed_won",
+    "closed_lost",
+  ]);
 
   const loadActivities = useCallback(async (leadId: string) => {
     setLoadingActivities(true);
@@ -308,6 +325,13 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
 
   const handleStatusChange = async (newStatus: CrmLeadStatus) => {
     setFeedbackError(null);
+    if (WORKFLOW_TRIGGER_STATUSES.has(newStatus) && lead.status !== newStatus) {
+      setWorkflowRequest({
+        type: newStatus as "site_visit_scheduled" | "site_visit_done" | "closed_won" | "closed_lost",
+        lead,
+      });
+      return;
+    }
     try {
       const updated =
         newStatus === "archived"
@@ -412,12 +436,22 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
         onLeadUpdated(updated);
         setInteractionSummary("");
       } else if (activityTab === "followup") {
-        const iso = followUpInput ? new Date(followUpInput).toISOString() : null;
-        const updated = await updateCrmLead(lead.id, {
-          follow_up_at: iso,
-          follow_up_notes: followUpNoteInput.trim() || null,
+        if (!followUpInput) {
+          throw new Error("Please select a follow-up date and time.");
+        }
+        const iso = new Date(followUpInput).toISOString();
+        await createFollowUp({
+          lead_id: lead.id,
+          assigned_to: lead.assigned_to || null,
+          scheduled_at: iso,
+          follow_up_type: "call",
+          priority: "medium",
+          purpose: followUpNoteInput.trim() || "Follow-up call",
+          notes: followUpNoteInput.trim() || null,
         });
-        onLeadUpdated(updated);
+        const fresh = await fetchLeadById(lead.id);
+        if (fresh) onLeadUpdated(fresh);
+        await loadIntelligenceData(lead.id);
       }
       await loadActivities(lead.id);
     } catch (err: unknown) {
@@ -489,6 +523,16 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               >
                 Open Inbox
               </Link>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setWorkflowRequest({ type: "schedule_followup", lead })}
+                className="h-8 text-xs bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100"
+              >
+                <CalendarClock className="w-3.5 h-3.5 mr-1" />
+                Schedule Follow-up
+              </Button>
               <Button
                 type="button"
                 size="sm"
@@ -701,6 +745,12 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                 </dd>
               </div>
               <div>
+                <dt className="text-[#64748B]">Property Type</dt>
+                <dd className="text-[#172033] font-medium mt-0.5">
+                  {formatLeadPropertyTypeLabel(lead.property_type) || "—"}
+                </dd>
+              </div>
+              <div>
                 <dt className="text-[#64748B]">Looking For</dt>
                 <dd className="text-[#172033] font-medium mt-0.5">{lead.looking_for || "—"}</dd>
               </div>
@@ -751,6 +801,7 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           {/* Phase 3: Customer Requirement Profile */}
           <CustomerRequirementsSection
             leadId={lead.id}
+            leadPropertyType={lead.property_type}
             requirement={requirement}
             loading={loadingReq}
             projectsCatalog={projectsCatalog}
@@ -1158,6 +1209,28 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           </div>
         </div>
       </SheetContent>
+
+      <LeadStatusActionModals
+        request={workflowRequest}
+        onClose={() => setWorkflowRequest(null)}
+        staffDirectory={staffDirectory}
+        projects={projectsCatalog}
+        defaultOwnerId={lead.assigned_to}
+        onWorkflowCompleted={(updatedLead, _msg, followUpNextLead) => {
+          if (updatedLead) onLeadUpdated(updatedLead);
+          void loadIntelligenceData(lead.id);
+          void loadActivities(lead.id);
+          if (followUpNextLead) {
+            setTimeout(() => {
+              setWorkflowRequest({
+                type: "schedule_followup",
+                lead: followUpNextLead,
+                defaultPurpose: "Post-site-visit follow-up",
+              });
+            }, 120);
+          }
+        }}
+      />
     </Sheet>
   );
 };

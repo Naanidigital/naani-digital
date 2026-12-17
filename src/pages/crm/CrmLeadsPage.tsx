@@ -20,8 +20,13 @@ import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import { LeadFormDialog } from "@/components/crm/leads/LeadFormDialog";
 import { LeadDetailSheet } from "@/components/crm/leads/LeadDetailSheet";
 import {
+  LeadStatusActionModals,
+  type LeadWorkflowActionRequest,
+} from "@/components/crm/leads/LeadStatusActionModals";
+import {
   BUYING_TIMELINE_OPTIONS,
   formatDisplayDateTime,
+  formatLeadPropertyTypeLabel,
   formatTelHref,
   formatWhatsAppHref,
   LEAD_STATUS_OPTIONS,
@@ -67,18 +72,37 @@ const PAGE_SIZE = 20;
 const LIGHT_STATUS_BADGE: Record<string, string> = {
   new: "bg-blue-50 text-blue-700 border-blue-200",
   contacted: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  not_lifting: "bg-slate-100 text-slate-700 border-slate-300",
   qualified: "bg-amber-50 text-amber-800 border-amber-200",
   site_visit_scheduled: "bg-purple-50 text-purple-700 border-purple-200",
+  site_visit_done: "bg-cyan-50 text-cyan-800 border-cyan-200",
   site_visit_completed: "bg-cyan-50 text-cyan-800 border-cyan-200",
   negotiation: "bg-orange-50 text-orange-800 border-orange-200",
   closed_won: "bg-emerald-50 text-emerald-700 border-emerald-200",
   closed_lost: "bg-red-50 text-red-700 border-red-200",
+  channel_partner: "bg-teal-50 text-teal-800 border-teal-200",
+  archived: "bg-slate-100 text-slate-600 border-slate-200",
   lost: "bg-red-50 text-red-700 border-red-200",
   junk: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
+const STATUS_LABEL_LOOKUP = new Map<string, string>(
+  LEAD_STATUS_OPTIONS.map((o) => [o.value, o.label])
+);
+
+const getLeadStatusLabel = (status: string): string =>
+  STATUS_LABEL_LOOKUP.get(status) ??
+  (status === "site_visit_completed" ? "Site Visit Done" : status.replace(/_/g, " "));
+
 const getLeadTemperature = (status: string): "hot" | "warm" | "cold" => {
-  if (status === "negotiation" || status === "site_visit_completed" || status === "qualified") return "hot";
+  if (
+    status === "negotiation" ||
+    status === "site_visit_done" ||
+    status === "site_visit_completed" ||
+    status === "qualified"
+  ) {
+    return "hot";
+  }
   if (status === "contacted" || status === "site_visit_scheduled") return "warm";
   return "cold";
 };
@@ -148,6 +172,7 @@ export const CrmLeadsPage: React.FC = () => {
   const [editingLead, setEditingLead] = useState<CrmLead | null>(null);
   const [selectedLead, setSelectedLead] = useState<CrmLead | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [workflowRequest, setWorkflowRequest] = useState<LeadWorkflowActionRequest | null>(null);
 
   useEffect(() => {
     const paramStatus = searchParams.get("status") as CrmLeadStatus | null;
@@ -292,7 +317,21 @@ export const CrmLeadsPage: React.FC = () => {
   }, [leads, priorityFilter]);
 
   const handleInlineStatusChange = async (leadId: string, newStatus: CrmLeadStatus) => {
-    const previous = leads.find((l) => l.id === leadId)?.status;
+    const currentLead = leads.find((l) => l.id === leadId);
+    const previous = currentLead?.status;
+    if (previous === newStatus) return;
+
+    if (
+      currentLead &&
+      (newStatus === "site_visit_scheduled" ||
+        newStatus === "site_visit_done" ||
+        newStatus === "closed_won" ||
+        newStatus === "closed_lost")
+    ) {
+      setWorkflowRequest({ type: newStatus, lead: currentLead });
+      return;
+    }
+
     setLeads((prev) => prev.map((l) => (l.id === leadId ? { ...l, status: newStatus } : l)));
     try {
       const updated =
@@ -314,8 +353,8 @@ export const CrmLeadsPage: React.FC = () => {
           newStatus === "archived"
             ? "Hidden from active Leads. Select Status: Archived anytime to view or restore."
             : previous === "archived"
-              ? `Restored as ${updated.status.replace(/_/g, " ")}.`
-              : `Lead marked as ${newStatus.replace(/_/g, " ")}.`,
+              ? `Restored as ${getLeadStatusLabel(updated.status)}.`
+              : `Lead marked as ${getLeadStatusLabel(newStatus)}.`,
       });
       await loadLeads();
     } catch (err: unknown) {
@@ -927,14 +966,25 @@ export const CrmLeadsPage: React.FC = () => {
         </div>
       ) : viewMode === "pipeline" ? (
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 w-full min-w-0">
-          {["new", "contacted", "qualified", "site_visit_scheduled", "site_visit_completed", "negotiation", "closed_won"].map(
+          {[
+            "new",
+            "contacted",
+            "not_lifting",
+            "qualified",
+            "site_visit_scheduled",
+            "site_visit_done",
+            "negotiation",
+            "closed_won",
+            "closed_lost",
+            "channel_partner",
+          ].map(
             (stage) => {
               const stageLeads = visibleLeads.filter((l) => l.status === stage);
               return (
                 <div key={stage} className="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5 min-w-0">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                     <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                      {stage.replace(/_/g, " ")}
+                      {getLeadStatusLabel(stage)}
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-slate-100 text-xs font-semibold text-slate-700">
                       {stageLeads.length}
@@ -979,6 +1029,7 @@ export const CrmLeadsPage: React.FC = () => {
               const isOverdue = lead.follow_up_at && new Date(lead.follow_up_at).getTime() < Date.now();
               const loc = req?.preferred_locations?.length ? req.preferred_locations.join(", ") : lead.preferred_location;
               const bhk = req?.bhk_configs?.length ? `${req.bhk_configs.join("/")} BHK` : lead.looking_for;
+              const propTypeLabel = formatLeadPropertyTypeLabel(lead.property_type || req?.property_type);
               return (
                 <div
                   key={lead.id}
@@ -1014,12 +1065,17 @@ export const CrmLeadsPage: React.FC = () => {
 
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                       <span
-                        className={`px-2 py-0.5 rounded-md border font-medium capitalize ${
+                        className={`px-2 py-0.5 rounded-md border font-medium ${
                           LIGHT_STATUS_BADGE[lead.status] ?? LIGHT_STATUS_BADGE.new
                         }`}
                       >
-                        {lead.status.replace(/_/g, " ")}
+                        {getLeadStatusLabel(lead.status)}
                       </span>
+                      {propTypeLabel && (
+                        <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-medium">
+                          {propTypeLabel}
+                        </span>
+                      )}
                       {bhk && (
                         <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium break-words max-w-full">
                           {bhk}
@@ -1112,6 +1168,15 @@ export const CrmLeadsPage: React.FC = () => {
                         </select>
                         <button
                           type="button"
+                          title="Schedule Follow-Up"
+                          aria-label="Schedule Follow-Up"
+                          onClick={() => setWorkflowRequest({ type: "schedule_followup", lead })}
+                          className="min-h-[40px] min-w-[40px] sm:min-h-[36px] sm:min-w-[36px] inline-flex items-center justify-center rounded-lg border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 shrink-0"
+                        >
+                          <CalendarClock className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
                           title="Edit Lead"
                           aria-label="Edit Lead"
                           onClick={() => {
@@ -1199,7 +1264,14 @@ export const CrmLeadsPage: React.FC = () => {
                             <div className="text-slate-500 font-mono">{lead.phone}</div>
                           </td>
                           <td className="py-3 px-4">
-                            <div className="text-slate-700 font-medium">{lead.project_name || lead.looking_for || "General"}</div>
+                            <div className="text-slate-700 font-medium">
+                              {[
+                                formatLeadPropertyTypeLabel(lead.property_type || req?.property_type),
+                                lead.project_name || lead.looking_for || "General",
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </div>
                             {(req?.budget_min_inr != null || req?.budget_max_inr != null) && (
                               <div className="text-emerald-700 font-medium">
                                 {formatBudgetRange(req.budget_min_inr, req.budget_max_inr)}
@@ -1259,6 +1331,16 @@ export const CrmLeadsPage: React.FC = () => {
                               </a>
                               <button
                                 type="button"
+                                title="Schedule Follow-Up"
+                                aria-label="Schedule Follow-Up"
+                                onClick={() => setWorkflowRequest({ type: "schedule_followup", lead })}
+                                className="p-1.5 rounded border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100"
+                              >
+                                <CalendarClock className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                title="Edit Lead"
                                 onClick={() => {
                                   setEditingLead(lead);
                                   setFormOpen(true);
@@ -1609,6 +1691,41 @@ export const CrmLeadsPage: React.FC = () => {
               setFormOpen(true);
             }
           });
+        }}
+        onWorkflowStatusRequested={(savedLead, targetStatus) => {
+          if (
+            targetStatus === "site_visit_scheduled" ||
+            targetStatus === "site_visit_done" ||
+            targetStatus === "closed_won" ||
+            targetStatus === "closed_lost"
+          ) {
+            setWorkflowRequest({ type: targetStatus, lead: savedLead });
+          }
+        }}
+      />
+
+      <LeadStatusActionModals
+        request={workflowRequest}
+        onClose={() => setWorkflowRequest(null)}
+        staffDirectory={staffDirectory}
+        projects={projects}
+        defaultOwnerId={defaultOwnerId}
+        onWorkflowCompleted={(updatedLead, message, followUpNext) => {
+          toast({ title: "Workflow completed", description: message });
+          if (updatedLead) {
+            if (selectedLead?.id === updatedLead.id) setSelectedLead(updatedLead);
+            setLeads((prev) => prev.map((l) => (l.id === updatedLead.id ? updatedLead : l)));
+          }
+          void loadLeads();
+          if (followUpNext) {
+            setWorkflowRequest({
+              type: "schedule_followup",
+              lead: followUpNext,
+              defaultPurpose: "Post-site-visit follow-up",
+            });
+          } else {
+            setWorkflowRequest(null);
+          }
         }}
       />
 

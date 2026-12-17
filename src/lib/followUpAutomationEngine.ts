@@ -94,7 +94,7 @@ export interface FollowUpAutomationResult {
 }
 
 const HOUR_MS = 3_600_000;
-const CLOSED_STATUSES = new Set(["closed_won", "closed_lost", "lost", "junk"]);
+const CLOSED_STATUSES = new Set(["closed_won", "closed_lost", "lost", "junk", "archived", "channel_partner"]);
 
 function tierFromScore(score: number): UrgencyTier {
   if (score >= 85) return "critical";

@@ -33,12 +33,17 @@ export interface CrmMessage {
 export type CrmLeadStatus =
   | "new"
   | "contacted"
+  | "not_lifting"
   | "qualified"
   | "site_visit_scheduled"
+  | "site_visit_done"
   | "negotiation"
   | "closed_won"
   | "closed_lost"
+  | "channel_partner"
   | "archived";
+
+export type LeadPropertyType = "flat" | "villa" | "open_plot" | "commercial";
 
 export interface CrmLead {
   id: string;
@@ -47,6 +52,7 @@ export interface CrmLead {
   normalized_phone?: string | null;
   email: string | null;
   looking_for: string | null;
+  property_type?: LeadPropertyType | string | null;
   budget: string | null;
   preferred_location: string | null;
   status: CrmLeadStatus;
@@ -149,8 +155,10 @@ export interface CrmLeadAssignment {
 
 export type RequirementType = "buy" | "invest" | "rent" | "commercial";
 export type PropertyTypePreference =
+  | "flat"
   | "apartment"
   | "villa"
+  | "open_plot"
   | "plot"
   | "independent_house"
   | "commercial";
