@@ -155,28 +155,28 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
   return (
     <div className="flex flex-col h-full bg-slate-950 min-w-0">
       {/* 1. Conversation Header */}
-      <div className="p-3.5 md:px-5 md:py-3 border-b border-slate-800 bg-slate-900/90 backdrop-blur flex items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="p-3.5 md:px-4 md:py-3 border-b border-slate-800 bg-slate-900/90 backdrop-blur flex items-center justify-between gap-2 shrink-0 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
             onClick={onBackMobile}
-            className="md:hidden p-1.5 -ml-1 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-lg"
+            className="md:hidden p-1.5 -ml-1 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-lg shrink-0"
             title="Back to conversation list"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
 
-          <div className="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold text-sm shrink-0">
+          <div className="w-9 h-9 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold text-sm shrink-0">
             {(conversation.customer_name || "W")[0].toUpperCase()}
           </div>
 
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1 overflow-hidden">
+            <div className="flex items-center gap-2 min-w-0">
               <h3 className="text-sm font-bold text-slate-100 truncate">
                 {conversation.customer_name || "WhatsApp Customer"}
               </h3>
               <Badge
                 variant="outline"
-                className={`text-[10px] px-1.5 py-0 uppercase font-mono ${
+                className={`text-[10px] px-1.5 py-0 uppercase font-mono shrink-0 ${
                   conversation.status === "open"
                     ? "border-emerald-500/30 text-emerald-400 bg-emerald-500/10"
                     : "border-slate-700 text-slate-400 bg-slate-800"
@@ -185,14 +185,14 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
                 {conversation.status}
               </Badge>
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <span className="font-mono">{formatPhone(conversation.wa_id)}</span>
-              <span>&bull;</span>
+            <div className="flex items-center gap-2 text-xs text-slate-400 min-w-0">
+              <span className="font-mono truncate">{formatPhone(conversation.wa_id)}</span>
+              <span className="hidden 2xl:inline shrink-0">&bull;</span>
               <a
                 href={`https://wa.me/${conversation.wa_id}`}
                 target="_blank"
                 rel="noreferrer"
-                className="text-emerald-400/80 hover:text-emerald-300 flex items-center gap-1 text-[11px]"
+                className="text-emerald-400/80 hover:text-emerald-300 hidden 2xl:inline-flex items-center gap-1 text-[11px] shrink-0"
               >
                 Direct WhatsApp
                 <ExternalLink className="w-3 h-3" />
@@ -202,25 +202,25 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {conversation.status === "open" ? (
             <Button
               variant="outline"
               size="sm"
               onClick={() => onToggleStatus("resolved")}
-              className="text-xs h-8 border-slate-700 hover:bg-slate-800 text-slate-300"
+              className="text-xs h-8 px-2.5 border-slate-700 hover:bg-slate-800 text-slate-300 whitespace-nowrap"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 mr-1.5 text-emerald-400" />
-              <span className="hidden sm:inline">Mark</span> Resolved
+              <CheckCircle2 className="w-3.5 h-3.5 mr-1.5 text-emerald-400 shrink-0" />
+              <span className="hidden 2xl:inline mr-1">Mark</span>Resolved
             </Button>
           ) : (
             <Button
               variant="outline"
               size="sm"
               onClick={() => onToggleStatus("open")}
-              className="text-xs h-8 border-slate-700 hover:bg-slate-800 text-slate-300"
+              className="text-xs h-8 px-2.5 border-slate-700 hover:bg-slate-800 text-slate-300 whitespace-nowrap"
             >
-              <RotateCcw className="w-3.5 h-3.5 mr-1.5 text-blue-400" />
+              <RotateCcw className="w-3.5 h-3.5 mr-1.5 text-blue-400 shrink-0" />
               Reopen
             </Button>
           )}
@@ -229,7 +229,7 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
             variant="ghost"
             size="sm"
             onClick={onToggleInfoPanel}
-            className={`h-8 w-8 p-0 text-slate-400 hover:text-slate-100 hover:bg-slate-800 ${
+            className={`h-8 w-8 p-0 text-slate-400 hover:text-slate-100 hover:bg-slate-800 shrink-0 ${
               showInfoPanel ? "bg-slate-800 text-slate-100" : ""
             }`}
             title="Toggle customer details"
@@ -364,10 +364,9 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
                             ) : msg.status === "sent" ? (
                               <Check className="w-3.5 h-3.5 text-slate-400" />
                             ) : isFailed ? (
-                              <AlertCircle
-                                className="w-3.5 h-3.5 text-red-400"
-                                title={formatMetaError(msg.error_message)}
-                              />
+                              <span title={formatMetaError(msg.error_message)}>
+                                <AlertCircle className="w-3.5 h-3.5 text-red-400" />
+                              </span>
                             ) : (
                               <Clock className="w-3 h-3 text-slate-500" />
                             )}

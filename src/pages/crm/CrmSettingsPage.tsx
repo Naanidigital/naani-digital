@@ -1,5 +1,6 @@
 import React from "react";
 import { useCrmAuth } from "@/contexts/CrmAuthContext";
+import { CRM_PROJECT_REF, CRM_SUPABASE_URL } from "@/integrations/supabase/crmClient";
 import {
   Settings,
   Database,
@@ -12,8 +13,12 @@ import {
   Lock
 } from "lucide-react";
 
+import { GoogleSheetsBackupSection } from "@/components/crm/settings/GoogleSheetsBackupSection";
+
 export const CrmSettingsPage: React.FC = () => {
   const { user, role } = useCrmAuth();
+  const crmUrl = CRM_SUPABASE_URL.replace(/\/$/, "");
+  const projectRef = CRM_PROJECT_REF;
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -62,6 +67,9 @@ export const CrmSettingsPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Google Sheets Backup & CRM-First Sync (Phase 5) */}
+      <GoogleSheetsBackupSection />
+
       {/* Backend Infrastructure */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-sm">
         <div className="flex items-center gap-3 border-b border-slate-800/80 pb-4 mb-5">
@@ -78,10 +86,10 @@ export const CrmSettingsPage: React.FC = () => {
           <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <div>
               <div className="font-semibold text-slate-200">Target Project ID</div>
-              <div className="text-xs text-slate-500">Dedicated primary database for Naani Projects</div>
+              <div className="text-xs text-slate-500">Connected CRM Supabase backend</div>
             </div>
             <code className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">
-              lpbdwmpglwdedqdiovqu
+              {projectRef}
             </code>
           </div>
 
@@ -91,7 +99,7 @@ export const CrmSettingsPage: React.FC = () => {
               <div className="text-xs text-slate-500">Master database property listings</div>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold">
-              <CheckCircle2 className="w-4 h-4" /> 236 Verified Projects
+              <CheckCircle2 className="w-4 h-4" /> Supabase `projects` table
             </div>
           </div>
 
@@ -133,7 +141,7 @@ export const CrmSettingsPage: React.FC = () => {
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <div className="text-xs text-slate-500 uppercase font-semibold">Target Webhook Endpoint</div>
             <code className="text-xs font-mono text-slate-300 block mt-1 break-all select-all">
-              https://lpbdwmpglwdedqdiovqu.supabase.co/functions/v1/whatsapp-webhook
+              {`${crmUrl}/functions/v1/whatsapp-webhook`}
             </code>
           </div>
 

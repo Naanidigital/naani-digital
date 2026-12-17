@@ -22,6 +22,7 @@ import {
   StopCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CRM_PROJECT_REF, IS_CRM_STAGING } from '@/integrations/supabase/crmClient';
 import {
   getStagingCampaigns,
   getStagingCampaignEvents,
@@ -139,7 +140,7 @@ export const CampaignHistoryView: React.FC<CampaignHistoryViewProps> = ({
             Campaign History & Lifecycle Records
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Full audit log of created, running, paused, and completed campaigns in production project <code className="text-slate-300">lpbdwmpglwdedqdiovqu</code>.
+            Full audit log of created, running, paused, and completed campaigns in {IS_CRM_STAGING ? 'staging' : 'production'} project <code className="text-slate-300">{CRM_PROJECT_REF}</code>.
           </p>
         </div>
 

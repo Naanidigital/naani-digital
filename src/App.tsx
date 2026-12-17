@@ -61,6 +61,11 @@ const BlogArticlePage = lazy(() => import("./pages/BlogArticlePage"));
 const CrmLoginPage = lazy(() => import("./pages/crm/CrmLoginPage").then(m => ({ default: m.CrmLoginPage })));
 const CrmOverviewPage = lazy(() => import("./pages/crm/CrmOverviewPage").then(m => ({ default: m.CrmOverviewPage })));
 const CrmLeadsPage = lazy(() => import("./pages/crm/CrmLeadsPage").then(m => ({ default: m.CrmLeadsPage })));
+const CrmFollowUpsPage = lazy(() => import("./pages/crm/CrmFollowUpsPage").then(m => ({ default: m.CrmFollowUpsPage })));
+const CrmInteriorsPage = lazy(() => import("./pages/crm/CrmInteriorsPage").then(m => ({ default: m.CrmInteriorsPage })));
+const CrmFinancePage = lazy(() => import("./pages/crm/CrmFinancePage").then(m => ({ default: m.CrmFinancePage })));
+const CrmBusinessIntelligencePage = lazy(() => import("./pages/crm/CrmBusinessIntelligencePage").then(m => ({ default: m.CrmBusinessIntelligencePage })));
+const CrmAnalyticsPage = lazy(() => import("./pages/crm/CrmAnalyticsPage").then(m => ({ default: m.CrmAnalyticsPage })));
 const CrmInboxPage = lazy(() => import("./pages/crm/CrmInboxPage").then(m => ({ default: m.CrmInboxPage })));
 const CrmCampaignsPage = lazy(() => import("./pages/crm/CrmCampaignsPage").then(m => ({ default: m.CrmCampaignsPage })));
 const CrmSettingsPage = lazy(() => import("./pages/crm/CrmSettingsPage").then(m => ({ default: m.CrmSettingsPage })));
@@ -150,8 +155,11 @@ const App = () => (
             <Route path="leads" element={<CrmLeadsPage />} />
             <Route path="inbox" element={<CrmInboxPage />} />
             <Route path="campaigns" element={<CrmCampaignsPage />} />
-            <Route path="follow-ups" element={<CrmLeadsPage />} />
-            <Route path="analytics" element={<CrmOverviewPage />} />
+            <Route path="follow-ups" element={<CrmFollowUpsPage />} />
+            <Route path="interiors" element={<CrmInteriorsPage />} />
+            <Route path="finance" element={<CrmFinancePage />} />
+            <Route path="business-intelligence" element={<CrmBusinessIntelligencePage />} />
+            <Route path="analytics" element={<CrmAnalyticsPage />} />
             <Route path="publishing" element={<CrmPublishingPage />} />
             <Route path="publishing/:slug" element={<CrmProjectReviewPage />} />
             <Route path="blog" element={<CrmBlogListPage />} />

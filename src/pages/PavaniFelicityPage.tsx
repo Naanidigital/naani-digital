@@ -394,27 +394,36 @@ export const PavaniFelicityPage = () => {
     try {
       const leadProfile: LeadProfile = {
         name: formData.name.trim(),
-        mobile: cleanMobile,
+        phone: `+91${cleanMobile.slice(-10)}`,
         email: formData.email.trim() || undefined,
-        requirements: {
-          bhk: "3 BHK",
-          preferredUnitSize: formData.sizePreference,
-          purpose: formData.purpose as "Self Use" | "Investment",
-          preferredVisitDate: formData.visitDate || undefined,
-        },
+        lookingFor: "3 BHK",
+        purpose: (formData.purpose as LeadProfile["purpose"]) || undefined,
+        capturedAt: new Date().toISOString(),
       };
 
       const pageContext: PageContext = {
+        propertyName: PROJECT_CONFIG.name,
         projectName: PROJECT_CONFIG.name,
+        projectSlug: "pavani-felicity-nizampet",
+        builderName: PROJECT_CONFIG.developer,
         location: PROJECT_CONFIG.location,
-        leadSource: PROJECT_CONFIG.leadSource,
+        propertyType: "Apartment",
         pageUrl: typeof window !== "undefined" ? window.location.href : PROJECT_CONFIG.canonicalUrl,
-        pageTitle: `${PROJECT_CONFIG.name} Nizampet | 3 BHK Flats in Hyderabad`,
-        timestamp: new Date().toISOString(),
+        sourcePage: typeof document !== "undefined" ? document.referrer : "",
       };
 
-      await sendLeadToSheet(leadProfile, pageContext);
-      setFormStatus("success");
+      const result = await sendLeadToSheet({
+        profile: leadProfile,
+        context: pageContext,
+        leadSource: PROJECT_CONFIG.leadSource,
+        notes: `Pavani Felicity Enquiry | Size: ${formData.sizePreference || "Not specified"} | Purpose: ${formData.purpose || "Not specified"} | Visit: ${formData.visitDate || "Not specified"}`,
+      });
+      if (result.success) {
+        setFormStatus("success");
+      } else {
+        setFormStatus("error");
+        setErrorMessage(result.error || "Unable to submit enquiry at this moment. Please call or WhatsApp us directly.");
+      }
     } catch {
       setFormStatus("error");
       setErrorMessage("Unable to submit enquiry at this moment. Please call or WhatsApp us directly.");

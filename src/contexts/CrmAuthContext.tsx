@@ -1,15 +1,27 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { User, Session } from "@supabase/supabase-js";
 import { crmSupabase } from "@/integrations/supabase/crmClient";
+import type { StaffProfile } from "@/types/crm";
 
 export type CrmRole = "admin" | "moderator" | "agent" | "user";
+
+const ROLE_PRIORITY: Record<CrmRole, number> = {
+  admin: 1,
+  moderator: 2,
+  agent: 3,
+  user: 4,
+};
 
 interface CrmAuthContextType {
   user: User | null;
   session: Session | null;
   role: CrmRole | null;
+  staffProfile: StaffProfile | null;
+  isActive: boolean;
   isAdmin: boolean;
   isStaff: boolean;
+  canAssignLeads: boolean;
+  canExportLeads: boolean;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
@@ -24,35 +36,66 @@ export const CrmAuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<CrmRole | null>(null);
+  const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const fetchRole = async (userId: string): Promise<CrmRole | null> => {
-    try {
-      const { data, error } = await crmSupabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId)
-        .maybeSingle();
+  const fetchStaffAccess = useCallback(
+    async (userId: string): Promise<{ role: CrmRole | null; profile: StaffProfile | null }> => {
+      try {
+        const [rolesRes, profileRes] = await Promise.all([
+          crmSupabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", userId),
+          crmSupabase
+            .from("staff_profiles")
+            .select("user_id, email, full_name, phone, role, is_active, is_default_owner, created_at, updated_at")
+            .eq("user_id", userId)
+            .maybeSingle(),
+        ]);
 
-      if (error) {
-        console.warn("[CRM Auth] Error fetching user role:", error.message);
-        return null;
+        if (rolesRes.error) {
+          console.warn("[CRM Auth] Error fetching user role:", rolesRes.error.message);
+        }
+
+        const rows = (rolesRes.data ?? []) as Array<{ role: CrmRole }>;
+        rows.sort((a, b) => (ROLE_PRIORITY[a.role] ?? 99) - (ROLE_PRIORITY[b.role] ?? 99));
+        const primaryRole = rows[0]?.role ?? null;
+
+        if (profileRes.error) {
+          console.warn("[CRM Auth] Error fetching staff_profiles:", profileRes.error.message);
+          return { role: primaryRole, profile: null };
+        }
+
+        const profile = (profileRes.data as StaffProfile | null) ?? null;
+        return { role: primaryRole ?? profile?.role ?? null, profile };
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : String(e);
+        console.warn("[CRM Auth] Failed to query staff access:", msg);
+        return { role: null, profile: null };
       }
-      return (data?.role as CrmRole) || null;
-    } catch (e: any) {
-      console.warn("[CRM Auth] Failed to query user_roles:", e.message);
-      return null;
-    }
-  };
+    },
+    []
+  );
 
-  const refreshRole = async () => {
+  const applyAccess = useCallback(
+    async (userId: string, mountedCheck: () => boolean = () => true) => {
+      const { role: nextRole, profile } = await fetchStaffAccess(userId);
+      if (!mountedCheck()) return;
+      setRole(nextRole);
+      setStaffProfile(profile);
+    },
+    [fetchStaffAccess]
+  );
+
+  const refreshRole = useCallback(async () => {
     if (!user) {
       setRole(null);
+      setStaffProfile(null);
       return;
     }
-    const userRole = await fetchRole(user.id);
-    setRole(userRole);
-  };
+    await applyAccess(user.id);
+  }, [user, applyAccess]);
 
   useEffect(() => {
     let isMounted = true;
@@ -76,8 +119,8 @@ export const CrmAuthProvider: React.FC<{ children: React.ReactNode }> = ({
           if (!signInError && signInData.session) {
             setSession(signInData.session);
             setUser(signInData.session.user);
-            setRole("admin");
-            setIsLoading(false);
+            await applyAccess(signInData.session.user.id, () => isMounted);
+            if (isMounted) setIsLoading(false);
             return;
           }
         } catch {
@@ -85,6 +128,17 @@ export const CrmAuthProvider: React.FC<{ children: React.ReactNode }> = ({
         }
         setUser({ id: "dev-preview-admin", email: "staff@naani.in" } as User);
         setRole("admin");
+        setStaffProfile({
+          user_id: "dev-preview-admin",
+          email: "staff@naani.in",
+          full_name: "Dev Preview Admin",
+          phone: null,
+          role: "admin",
+          is_active: true,
+          is_default_owner: true,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        });
         setIsLoading(false);
         return;
       }
@@ -92,8 +146,7 @@ export const CrmAuthProvider: React.FC<{ children: React.ReactNode }> = ({
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
-        const userRole = await fetchRole(session.user.id);
-        if (isMounted) setRole(userRole);
+        await applyAccess(session.user.id, () => isMounted);
       }
       if (isMounted) setIsLoading(false);
     });
@@ -106,19 +159,19 @@ export const CrmAuthProvider: React.FC<{ children: React.ReactNode }> = ({
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
-        const userRole = await fetchRole(session.user.id);
-        if (isMounted) setRole(userRole);
+        await applyAccess(session.user.id, () => isMounted);
       } else {
         setRole(null);
+        setStaffProfile(null);
       }
-      setIsLoading(false);
+      if (isMounted) setIsLoading(false);
     });
 
     return () => {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [applyAccess]);
 
   const signIn = async (email: string, password: string) => {
     setIsLoading(true);
@@ -133,8 +186,7 @@ export const CrmAuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
 
     if (data.user) {
-      const userRole = await fetchRole(data.user.id);
-      setRole(userRole);
+      await applyAccess(data.user.id);
     }
     setIsLoading(false);
     return { error: null };
@@ -146,11 +198,16 @@ export const CrmAuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setUser(null);
     setSession(null);
     setRole(null);
+    setStaffProfile(null);
     setIsLoading(false);
   };
 
-  const isAdmin = role === "admin";
-  const isStaff = role === "admin" || role === "moderator";
+  // Fail closed if staff_profiles is missing or marked inactive
+  const isActive = Boolean(staffProfile?.is_active);
+  const isAdmin = isActive && role === "admin";
+  const isStaff = isActive && (role === "admin" || role === "moderator" || role === "agent");
+  const canAssignLeads = isAdmin;
+  const canExportLeads = isActive && (role === "admin" || role === "moderator");
 
   return (
     <CrmAuthContext.Provider
@@ -158,8 +215,12 @@ export const CrmAuthProvider: React.FC<{ children: React.ReactNode }> = ({
         user,
         session,
         role,
+        staffProfile,
+        isActive,
         isAdmin,
         isStaff,
+        canAssignLeads,
+        canExportLeads,
         isLoading,
         signIn,
         signOut,

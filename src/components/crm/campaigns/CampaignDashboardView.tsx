@@ -25,6 +25,7 @@ import {
   Server
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CRM_PROJECT_REF, IS_CRM_STAGING } from '@/integrations/supabase/crmClient';
 import {
   getStagingDashboardMetrics,
   getStagingCampaigns,
@@ -116,15 +117,24 @@ export const CampaignDashboardView: React.FC<CampaignDashboardViewProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/40">
-                PRODUCTION CRM — SAFE DISPATCH MODE
+              <span
+                className={`text-xs font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
+                  IS_CRM_STAGING
+                    ? 'text-amber-300 bg-amber-500/20 border-amber-500/40'
+                    : 'text-emerald-300 bg-emerald-500/20 border-emerald-500/40'
+                }`}
+              >
+                {IS_CRM_STAGING ? 'STAGING CRM — SAFE DRY-RUN MODE' : 'PRODUCTION CRM — SAFE DISPATCH MODE'}
               </span>
               <span className="text-xs font-mono text-slate-400">
-                Target: <code className="text-emerald-400 font-bold">lpbdwmpglwdedqdiovqu</code>
+                Target:{' '}
+                <code className={IS_CRM_STAGING ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold'}>
+                  {CRM_PROJECT_REF}
+                </code>
               </span>
             </div>
             <p className="text-xs text-slate-300 mt-1">
-              Production WhatsApp campaign manager with atomic queue leasing, consent verification, suppression enforcement, and 60s recipient pacing.
+              WhatsApp campaign manager with atomic queue leasing, consent verification, suppression enforcement, and 60s recipient pacing.
             </p>
           </div>
         </div>
@@ -158,7 +168,9 @@ export const CampaignDashboardView: React.FC<CampaignDashboardViewProps> = ({
           <div className="text-2xl font-black text-slate-100 font-mono mt-1">
             {metrics?.totalCampaigns ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-0.5 block">Configured in production</span>
+          <span className="text-[10px] text-slate-500 mt-0.5 block">
+            {IS_CRM_STAGING ? 'Configured in staging' : 'Configured in production'}
+          </span>
         </div>
 
         <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-4 shadow-lg">
@@ -301,10 +313,10 @@ export const CampaignDashboardView: React.FC<CampaignDashboardViewProps> = ({
           <div>
             <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
               <Send className="w-4 h-4 text-amber-400" />
-              Recent Production Campaigns
+              {IS_CRM_STAGING ? 'Recent Staging Campaigns' : 'Recent Production Campaigns'}
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Live campaigns persisted in PostgreSQL on project <code className="text-slate-300">lpbdwmpglwdedqdiovqu</code>.
+              Live campaigns persisted in PostgreSQL on project <code className="text-slate-300">{CRM_PROJECT_REF}</code>.
             </p>
           </div>
 

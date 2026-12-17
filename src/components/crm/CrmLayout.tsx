@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useCrmAuth } from "@/contexts/CrmAuthContext";
+import { CRM_PROJECT_REF, IS_CRM_STAGING } from "@/integrations/supabase/crmClient";
 import { crmSupabase } from "@/integrations/supabase/crmClient";
 import {
   LayoutDashboard,
@@ -18,7 +19,10 @@ import {
   CircleDot,
   Send,
   Globe,
-  BookOpen
+  BookOpen,
+  Paintbrush,
+  BadgeIndianRupee,
+  Compass
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -37,6 +41,9 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Campaigns", path: "/crm/campaigns", icon: Send },
   { label: "Leads", path: "/crm/leads", icon: Users },
   { label: "Follow-ups", path: "/crm/follow-ups", icon: CalendarCheck },
+  { label: "Interior CRM", path: "/crm/interiors", icon: Paintbrush },
+  { label: "Finance", path: "/crm/finance", icon: BadgeIndianRupee },
+  { label: "Business Intel", path: "/crm/business-intelligence", icon: Compass },
   { label: "Analytics", path: "/crm/analytics", icon: BarChart3 },
   { label: "Settings", path: "/crm/settings", icon: Settings },
 ];
@@ -45,10 +52,11 @@ export const CrmLayout: React.FC = () => {
   const { user, role, signOut } = useCrmAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [dueFollowUpCount, setDueFollowUpCount] = useState(0);
   const location = useLocation();
   const isInbox = location.pathname.startsWith("/crm/inbox");
 
-  // Fetch total unread conversations count
+  // Fetch total unread conversations count and due/overdue in-app follow-up badge
   useEffect(() => {
     const fetchUnread = async () => {
       try {
@@ -57,11 +65,31 @@ export const CrmLayout: React.FC = () => {
           .select("*", { count: "exact", head: true })
           .gt("unread_count", 0);
         if (typeof count === "number") setUnreadCount(count);
-      } catch (e) {
+      } catch {
         // Silent catch
       }
     };
+
+    const fetchDueFollowUps = async () => {
+      try {
+        // End of today in IST (UTC+05:30)
+        const now = new Date();
+        const ist = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
+        const todayIst = ist.toISOString().slice(0, 10);
+        const endOfTodayIso = `${todayIst}T23:59:59+05:30`;
+        const { count } = await crmSupabase
+          .from("crm_follow_ups")
+          .select("*", { count: "exact", head: true })
+          .eq("status", "pending")
+          .lte("scheduled_at", endOfTodayIso);
+        if (typeof count === "number") setDueFollowUpCount(count);
+      } catch {
+        // Silent catch
+      }
+    };
+
     fetchUnread();
+    fetchDueFollowUps();
 
     const channel = crmSupabase
       .channel("crm-layout-unread")
@@ -69,6 +97,11 @@ export const CrmLayout: React.FC = () => {
         "postgres_changes",
         { event: "*", schema: "public", table: "crm_conversations" },
         () => fetchUnread()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "crm_follow_ups" },
+        () => fetchDueFollowUps()
       )
       .subscribe();
 
@@ -83,9 +116,8 @@ export const CrmLayout: React.FC = () => {
     return location.pathname.startsWith(path);
   };
 
-  const crmUrl = import.meta.env.VITE_CRM_SUPABASE_URL || "https://lpbdwmpglwdedqdiovqu.supabase.co";
-  const isStaging = crmUrl.includes("bhwoenqfxbgkbrsmahjt");
-  const projectRef = isStaging ? "bhwoenqfxbgkbrsmahjt" : "lpbdwmpglwdedqdiovqu";
+  const isStaging = IS_CRM_STAGING;
+  const projectRef = CRM_PROJECT_REF;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row font-sans selection:bg-amber-500 selection:text-slate-950">
@@ -168,6 +200,11 @@ export const CrmLayout: React.FC = () => {
                   {item.path === "/crm/inbox" && unreadCount > 0 && (
                     <span className="px-1.5 py-0.2 rounded-full bg-emerald-500 text-slate-950 font-bold text-[10px]">
                       {unreadCount}
+                    </span>
+                  )}
+                  {item.path === "/crm/follow-ups" && dueFollowUpCount > 0 && (
+                    <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 font-bold text-[10px]">
+                      {dueFollowUpCount}
                     </span>
                   )}
                 </NavLink>

@@ -14,7 +14,8 @@ const ContactContent = () => {
     email: "",
     phone: "",
     subject: "",
-    message: ""
+    message: "",
+    honeypot: ""
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -42,7 +43,13 @@ const ContactContent = () => {
     
     saveLeadProfile(profile);
     const context = detectPageContext({ propertyName: "Contact Form Enquiry" });
-    await sendLeadToSheet({ profile, context, leadSource: "Contact Page Form" });
+    await sendLeadToSheet({
+      profile,
+      context,
+      leadSource: "Contact Page Form",
+      notes: [formData.subject.trim(), formData.message.trim()].filter(Boolean).join(" — "),
+      honeypot: formData.honeypot,
+    });
 
     setIsSubmitting(false);
     setIsSubmitted(true);
@@ -52,7 +59,8 @@ const ContactContent = () => {
       email: "",
       phone: "",
       subject: "",
-      message: ""
+      message: "",
+      honeypot: ""
     });
   };
 
@@ -232,6 +240,18 @@ const ContactContent = () => {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="contact-company-url">Website</label>
+                  <input
+                    id="contact-company-url"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={formData.honeypot}
+                    onChange={(e) => setFormData(prev => ({ ...prev, honeypot: e.target.value }))}
+                  />
+                </div>
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label htmlFor="name" className="text-sm font-medium">Name *</label>

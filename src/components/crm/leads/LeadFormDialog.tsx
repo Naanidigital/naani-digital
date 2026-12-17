@@ -1,0 +1,535 @@
+import React, { useEffect, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import type { CrmLead, CrmLeadStatus, StaffProfile } from "@/types/crm";
+import type { CrmProjectOption } from "@/lib/crmLeadsService";
+import { createCrmLead, updateCrmLead } from "@/lib/crmLeadsService";
+import { LEAD_SOURCE_OPTIONS, LEAD_STATUS_OPTIONS, toDateTimeLocalValue } from "./leadConstants";
+import { Loader2 } from "lucide-react";
+
+interface LeadFormDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  lead: CrmLead | null; // null = create mode, non-null = edit mode
+  staffDirectory: StaffProfile[];
+  projects: CrmProjectOption[];
+  canAssignLeads: boolean;
+  defaultOwnerId: string | null;
+  onSaved: (savedLead: CrmLead, mode: "created" | "merged" | "updated") => void;
+}
+
+export const LeadFormDialog: React.FC<LeadFormDialogProps> = ({
+  open,
+  onOpenChange,
+  lead,
+  staffDirectory,
+  projects,
+  canAssignLeads,
+  defaultOwnerId,
+  onSaved,
+}) => {
+  const isEdit = Boolean(lead);
+
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<CrmLeadStatus>("new");
+  const [source, setSource] = useState("manual");
+  const [lookingFor, setLookingFor] = useState("");
+  const [budget, setBudget] = useState("");
+  const [preferredLocation, setPreferredLocation] = useState("");
+  const [projectId, setProjectId] = useState("");
+  const [projectName, setProjectName] = useState("");
+  const [followUpAt, setFollowUpAt] = useState("");
+  const [followUpNotes, setFollowUpNotes] = useState("");
+  const [notes, setNotes] = useState("");
+  const [assignedTo, setAssignedTo] = useState<string>("");
+  const [estimatedDealValue, setEstimatedDealValue] = useState("");
+  const [bookingValue, setBookingValue] = useState("");
+  const [expectedRevenue, setExpectedRevenue] = useState("");
+  const [realizedRevenue, setRealizedRevenue] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setErrorMsg(null);
+    if (lead) {
+      setFullName(lead.full_name ?? "");
+      setPhone(lead.phone ?? "");
+      setEmail(lead.email ?? "");
+      setStatus(lead.status);
+      setSource(lead.source || "manual");
+      setLookingFor(lead.looking_for ?? "");
+      setBudget(lead.budget ?? "");
+      setPreferredLocation(lead.preferred_location ?? "");
+      setProjectId(lead.project_id ?? "");
+      setProjectName(lead.project_name ?? "");
+      setFollowUpAt(toDateTimeLocalValue(lead.follow_up_at));
+      setFollowUpNotes(lead.follow_up_notes ?? "");
+      setNotes(lead.notes ?? "");
+      setAssignedTo(lead.assigned_to ?? "");
+      setEstimatedDealValue(
+        lead.estimated_deal_value_inr != null ? String(lead.estimated_deal_value_inr) : ""
+      );
+      setBookingValue(lead.booking_value_inr != null ? String(lead.booking_value_inr) : "");
+      setExpectedRevenue(lead.expected_revenue_inr != null ? String(lead.expected_revenue_inr) : "");
+      setRealizedRevenue(lead.realized_revenue_inr != null ? String(lead.realized_revenue_inr) : "");
+    } else {
+      setFullName("");
+      setPhone("");
+      setEmail("");
+      setStatus("new");
+      setSource("manual");
+      setLookingFor("");
+      setBudget("");
+      setPreferredLocation("");
+      setProjectId("");
+      setProjectName("");
+      setFollowUpAt("");
+      setFollowUpNotes("");
+      setNotes("");
+      setAssignedTo(defaultOwnerId ?? "");
+      setEstimatedDealValue("");
+      setBookingValue("");
+      setExpectedRevenue("");
+      setRealizedRevenue("");
+    }
+  }, [open, lead, defaultOwnerId]);
+
+  const handleProjectSelect = (selectedId: string) => {
+    setProjectId(selectedId);
+    const match = projects.find((p) => p.id === selectedId);
+    if (match) {
+      setProjectName(match.name);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    const trimmedPhone = phone.trim();
+    const digits = trimmedPhone.replace(/\D/g, "");
+    if (digits.length < 10) {
+      setErrorMsg("Enter a valid phone number with at least 10 digits.");
+      return;
+    }
+
+    const parseOptionalInr = (raw: string): number | null => {
+      const clean = raw.trim().replace(/,/g, "");
+      if (!clean) return null;
+      const n = Number(clean);
+      if (!Number.isFinite(n) || n < 0) return NaN;
+      return Math.round(n);
+    };
+
+    const parsedEstimated = parseOptionalInr(estimatedDealValue);
+    const parsedBooking = parseOptionalInr(bookingValue);
+    const parsedExpectedRev = parseOptionalInr(expectedRevenue);
+    const parsedRealizedRev = parseOptionalInr(realizedRevenue);
+    if (
+      [parsedEstimated, parsedBooking, parsedExpectedRev, parsedRealizedRev].some((v) =>
+        Number.isNaN(v)
+      )
+    ) {
+      setErrorMsg("Deal & revenue values must be valid non-negative numbers in INR.");
+      return;
+    }
+
+    const followUpIso = followUpAt ? new Date(followUpAt).toISOString() : null;
+
+    setSubmitting(true);
+    try {
+      if (isEdit && lead) {
+        const updated = await updateCrmLead(lead.id, {
+          full_name: fullName,
+          phone: trimmedPhone,
+          email: email || null,
+          status,
+          source,
+          looking_for: lookingFor || null,
+          budget: budget || null,
+          preferred_location: preferredLocation || null,
+          project_id: projectId || null,
+          project_name: projectName || null,
+          follow_up_at: followUpIso,
+          follow_up_notes: followUpNotes || null,
+          notes: notes || null,
+          estimated_deal_value_inr: parsedEstimated,
+          booking_value_inr: parsedBooking,
+          expected_revenue_inr: parsedExpectedRev,
+          realized_revenue_inr: parsedRealizedRev,
+        });
+        onSaved(updated, "updated");
+      } else {
+        const res = await createCrmLead(
+          {
+            full_name: fullName,
+            phone: trimmedPhone,
+            email: email || null,
+            status,
+            source,
+            looking_for: lookingFor || null,
+            budget: budget || null,
+            preferred_location: preferredLocation || null,
+            project_id: projectId || null,
+            project_name: projectName || null,
+            follow_up_at: followUpIso,
+            follow_up_notes: followUpNotes || null,
+            notes: notes || null,
+            assigned_to: canAssignLeads && assignedTo ? assignedTo : null,
+            estimated_deal_value_inr: parsedEstimated,
+            booking_value_inr: parsedBooking,
+            expected_revenue_inr: parsedExpectedRev,
+            realized_revenue_inr: parsedRealizedRev,
+          },
+          { canAssignLeads }
+        );
+        onSaved(res.lead, res.action === "merged" ? "merged" : "created");
+      }
+      onOpenChange(false);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to save lead.";
+      setErrorMsg(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const activeStaff = staffDirectory.filter((s) => s.is_active);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-slate-100">
+            {isEdit ? "Edit Lead" : "Create New Lead"}
+          </DialogTitle>
+          <DialogDescription className="text-slate-400">
+            {isEdit
+              ? "Update customer details, status, property association, or follow-up schedule. All changes are recorded to the audit timeline."
+              : "Add a new lead. Phone numbers are normalized automatically to prevent duplicate lead records."}
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+          {errorMsg && (
+            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+              {errorMsg}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-full-name" className="text-slate-300 text-xs">
+                Full Name
+              </Label>
+              <Input
+                id="lead-full-name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="e.g. Ananya Rao"
+                className="bg-slate-950 border-slate-800 text-slate-100"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-phone" className="text-slate-300 text-xs">
+                Phone Number <span className="text-amber-400">*</span>
+              </Label>
+              <Input
+                id="lead-phone"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+                className="bg-slate-950 border-slate-800 text-slate-100 font-mono"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-email" className="text-slate-300 text-xs">
+                Email
+              </Label>
+              <Input
+                id="lead-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="buyer@example.com"
+                className="bg-slate-950 border-slate-800 text-slate-100"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-status" className="text-slate-300 text-xs">
+                Status
+              </Label>
+              <select
+                id="lead-status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value as CrmLeadStatus)}
+                className="w-full h-10 rounded-md border border-slate-800 bg-slate-950 px-3 text-sm text-slate-100 outline-none focus:border-amber-500"
+              >
+                {LEAD_STATUS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-source" className="text-slate-300 text-xs">
+                Source
+              </Label>
+              <select
+                id="lead-source"
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+                className="w-full h-10 rounded-md border border-slate-800 bg-slate-950 px-3 text-sm text-slate-100 outline-none focus:border-amber-500"
+              >
+                {LEAD_SOURCE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+                {!LEAD_SOURCE_OPTIONS.some((o) => o.value === source) && source && (
+                  <option value={source}>{source}</option>
+                )}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-budget" className="text-slate-300 text-xs">
+                Budget
+              </Label>
+              <Input
+                id="lead-budget"
+                value={budget}
+                onChange={(e) => setBudget(e.target.value)}
+                placeholder="e.g. 1.5 Cr - 2.2 Cr"
+                className="bg-slate-950 border-slate-800 text-slate-100"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-looking-for" className="text-slate-300 text-xs">
+                Looking For
+              </Label>
+              <Input
+                id="lead-looking-for"
+                value={lookingFor}
+                onChange={(e) => setLookingFor(e.target.value)}
+                placeholder="e.g. 3 BHK Apartment"
+                className="bg-slate-950 border-slate-800 text-slate-100"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-location" className="text-slate-300 text-xs">
+                Preferred Location
+              </Label>
+              <Input
+                id="lead-location"
+                value={preferredLocation}
+                onChange={(e) => setPreferredLocation(e.target.value)}
+                placeholder="e.g. Neopolis / Kokapet"
+                className="bg-slate-950 border-slate-800 text-slate-100"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-project-select" className="text-slate-300 text-xs">
+                Associated Project
+              </Label>
+              <select
+                id="lead-project-select"
+                value={projectId}
+                onChange={(e) => handleProjectSelect(e.target.value)}
+                className="w-full h-10 rounded-md border border-slate-800 bg-slate-950 px-3 text-sm text-slate-100 outline-none focus:border-amber-500"
+              >
+                <option value="">None / Custom</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-project-name" className="text-slate-300 text-xs">
+                Project Name (Display)
+              </Label>
+              <Input
+                id="lead-project-name"
+                value={projectName}
+                onChange={(e) => setProjectName(e.target.value)}
+                placeholder="e.g. Pavani Mirai"
+                className="bg-slate-950 border-slate-800 text-slate-100"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-followup" className="text-slate-300 text-xs">
+                Next Follow-Up
+              </Label>
+              <Input
+                id="lead-followup"
+                type="datetime-local"
+                value={followUpAt}
+                onChange={(e) => setFollowUpAt(e.target.value)}
+                className="bg-slate-950 border-slate-800 text-slate-100"
+              />
+            </div>
+
+            {!isEdit && canAssignLeads && (
+              <div className="space-y-1.5">
+                <Label htmlFor="lead-owner" className="text-slate-300 text-xs">
+                  Assign Owner (Defaults to Admin)
+                </Label>
+                <select
+                  id="lead-owner"
+                  value={assignedTo}
+                  onChange={(e) => setAssignedTo(e.target.value)}
+                  className="w-full h-10 rounded-md border border-slate-800 bg-slate-950 px-3 text-sm text-slate-100 outline-none focus:border-amber-500"
+                >
+                  <option value="">Default Admin Owner</option>
+                  {activeStaff.map((staff) => (
+                    <option key={staff.user_id} value={staff.user_id}>
+                      {staff.full_name} ({staff.role})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="lead-followup-notes" className="text-slate-300 text-xs">
+              Follow-Up Plan / Reminder Note
+            </Label>
+            <Input
+              id="lead-followup-notes"
+              value={followUpNotes}
+              onChange={(e) => setFollowUpNotes(e.target.value)}
+              placeholder="e.g. Call after 4 PM to confirm site visit slot"
+              className="bg-slate-950 border-slate-800 text-slate-100"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="lead-notes" className="text-slate-300 text-xs">
+              Lead Notes
+            </Label>
+            <Textarea
+              id="lead-notes"
+              rows={3}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Requirements, conversation summary, preferences..."
+              className="bg-slate-950 border-slate-800 text-slate-100"
+            />
+          </div>
+
+          {/* Optional Deal & Revenue Tracking (Phase 6 Analytics) */}
+          <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-3">
+            <div className="text-xs font-semibold text-slate-300">
+              Deal Value &amp; Revenue Tracking (Optional · INR)
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label htmlFor="lead-est-deal" className="text-slate-400 text-[11px]">
+                  Estimated Deal Value (INR)
+                </Label>
+                <Input
+                  id="lead-est-deal"
+                  type="number"
+                  min={0}
+                  value={estimatedDealValue}
+                  onChange={(e) => setEstimatedDealValue(e.target.value)}
+                  placeholder="e.g. 15000000"
+                  className="bg-slate-950 border-slate-800 text-slate-100 h-9 text-xs"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="lead-booking-val" className="text-slate-400 text-[11px]">
+                  Closed Booking Value (INR)
+                </Label>
+                <Input
+                  id="lead-booking-val"
+                  type="number"
+                  min={0}
+                  value={bookingValue}
+                  onChange={(e) => setBookingValue(e.target.value)}
+                  placeholder="e.g. 14500000"
+                  className="bg-slate-950 border-slate-800 text-slate-100 h-9 text-xs"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="lead-exp-rev" className="text-slate-400 text-[11px]">
+                  Expected Revenue / Brokerage (INR)
+                </Label>
+                <Input
+                  id="lead-exp-rev"
+                  type="number"
+                  min={0}
+                  value={expectedRevenue}
+                  onChange={(e) => setExpectedRevenue(e.target.value)}
+                  placeholder="e.g. 290000"
+                  className="bg-slate-950 border-slate-800 text-slate-100 h-9 text-xs"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="lead-real-rev" className="text-slate-400 text-[11px]">
+                  Realized Revenue Collected (INR)
+                </Label>
+                <Input
+                  id="lead-real-rev"
+                  type="number"
+                  min={0}
+                  value={realizedRevenue}
+                  onChange={(e) => setRealizedRevenue(e.target.value)}
+                  placeholder="e.g. 290000"
+                  className="bg-slate-950 border-slate-800 text-slate-100 h-9 text-xs"
+                />
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="border-slate-700 text-slate-300 hover:bg-slate-800"
+              disabled={submitting}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold"
+            >
+              {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              {isEdit ? "Save Changes" : "Create Lead"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};

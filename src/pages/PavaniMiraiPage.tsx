@@ -520,34 +520,43 @@ export const PavaniMiraiPage = () => {
 
     setFormStatus("submitting");
 
+    const selectedBhk = preferredResidence.includes("5-bhk") ? "4 BHK" : "4 BHK";
+    const selectedSize = preferredResidence.includes("5-bhk")
+      ? "~16,000 Sq. Ft. (5 BHK Sky Mansion)"
+      : "7,812 – 8,448 Sq. Ft. (4 BHK Sky Residence)";
+
     const leadData: LeadProfile = {
       name: fullName.trim(),
       phone: cleanPhone,
       email: email.trim() || undefined,
-      preferred_bhk: preferredResidence.includes("5-bhk") ? "5 BHK" : "4 BHK",
-      preferred_size: preferredResidence.includes("5-bhk") ? "~16,000 Sq. Ft. (Sky Mansion)" : "7,812 – 8,448 Sq. Ft. (Sky Residence)",
-      buying_purpose: buyingPurpose as any,
-      site_visit_date: preferredVisitDate || undefined,
-      notes: `Pavani Mirai Enquiry. Selected Category: ${preferredResidence}. Visit: ${preferredVisitDate || "Not specified"}. Purpose: ${buyingPurpose}.`,
-      source: "Website - Pavani Mirai Financial District",
-      project_name: PROJECT_CONFIG.name,
-      project_slug: "pavani-mirai-financial-district",
+      lookingFor: selectedBhk,
+      purpose: (buyingPurpose as LeadProfile["purpose"]) || undefined,
+      capturedAt: new Date().toISOString(),
     };
 
     const pageContext: PageContext = {
-      source: "Website - Pavani Mirai Financial District",
-      project_name: PROJECT_CONFIG.name,
-      project_slug: "pavani-mirai-financial-district",
-      device: typeof window !== "undefined" && window.innerWidth < 768 ? "mobile" : "desktop",
+      propertyName: PROJECT_CONFIG.name,
+      projectName: PROJECT_CONFIG.name,
+      projectSlug: "pavani-mirai-financial-district",
+      builderName: PROJECT_CONFIG.developer,
+      location: PROJECT_CONFIG.microMarket,
+      propertyType: "Apartment",
+      pageUrl: typeof window !== "undefined" ? window.location.href : PROJECT_CONFIG.canonicalUrl,
+      sourcePage: typeof document !== "undefined" ? document.referrer : "",
     };
 
     try {
-      const ok = await sendLeadToSheet(leadData, pageContext);
-      if (ok) {
+      const result = await sendLeadToSheet({
+        profile: leadData,
+        context: pageContext,
+        leadSource: "Website - Pavani Mirai Financial District",
+        notes: `Pavani Mirai Enquiry. Selected Category: ${selectedSize}. Visit: ${preferredVisitDate || "Not specified"}. Purpose: ${buyingPurpose}.`,
+      });
+      if (result.success) {
         setFormStatus("success");
       } else {
         setFormStatus("error");
-        setFormErrorMsg("Enquiry submitted. Our senior advisor will connect with you shortly.");
+        setFormErrorMsg(result.error || "Enquiry submitted. Our senior advisor will connect with you shortly.");
       }
     } catch {
       setFormStatus("error");

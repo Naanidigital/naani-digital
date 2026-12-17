@@ -329,26 +329,28 @@ export const PavaniStarlitPage = () => {
         name: trimmedName,
         phone: `+91${cleanMobile}`,
         email: formData.email.trim() || undefined,
-        lead_score: 85,
-        lead_stage: "new",
-        notes: `Pavani Starlit Enquiry | Config: ${formData.preference} | Purpose: ${formData.purpose} | Preferred Visit: ${formData.visitDate || "Not Specified"}`,
-        search_intent: {
-          budget_min: undefined,
-          budget_max: undefined,
-          preferred_locations: ["Miyapur", "Maqtha Mahaboobpet"],
-          preferred_bhk: [formData.preference],
-        },
+        lookingFor: (formData.preference as LeadProfile["lookingFor"]) || "3 BHK",
+        purpose: (formData.purpose as LeadProfile["purpose"]) || undefined,
+        capturedAt: new Date().toISOString(),
       };
 
       const context: PageContext = {
+        propertyName: PROJECT_CONFIG.name,
         projectName: PROJECT_CONFIG.name,
         projectSlug: "pavani-starlit-miyapur",
+        builderName: PROJECT_CONFIG.developer,
         location: PROJECT_CONFIG.location,
-        leadSource: PROJECT_CONFIG.leadSource,
-        pageUrl: window.location.href,
+        propertyType: "Apartment",
+        pageUrl: typeof window !== "undefined" ? window.location.href : PROJECT_CONFIG.canonicalUrl,
+        sourcePage: typeof document !== "undefined" ? document.referrer : "",
       };
 
-      const result = await sendLeadToSheet(profile, context);
+      const result = await sendLeadToSheet({
+        profile,
+        context,
+        leadSource: PROJECT_CONFIG.leadSource,
+        notes: `Pavani Starlit Enquiry | Config: ${formData.preference} | Purpose: ${formData.purpose} | Preferred Visit: ${formData.visitDate || "Not Specified"}`,
+      });
 
       if (result.success) {
         setFormStatus("success");

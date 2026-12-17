@@ -483,30 +483,34 @@ export default function UrbanriseSkyHabitatPage() {
       name: fullName.trim(),
       phone: cleanPhone,
       email: email.trim() || undefined,
-      preferred_bhk: preferredBhk.includes("4 BHK") ? "4 BHK" : "3 BHK",
-      preferred_size: preferredBhk,
-      buying_purpose: buyingPurpose as any,
-      site_visit_date: preferredVisitDate || undefined,
-      notes: `Urbanrise Sky Habitat Enquiry. Selected: ${preferredBhk}. Visit: ${preferredVisitDate || "Not specified"}. Purpose: ${buyingPurpose}.`,
-      source: "Website - Urbanrise Sky Habitat Miyapur",
-      project_name: PROJECT_CONFIG.name,
-      project_slug: "urbanrise-sky-habitat-miyapur",
+      lookingFor: preferredBhk.includes("4 BHK") ? "4 BHK" : "3 BHK",
+      purpose: (buyingPurpose as LeadProfile["purpose"]) || undefined,
+      capturedAt: new Date().toISOString(),
     };
 
     const pageContext: PageContext = {
-      source: "Website - Urbanrise Sky Habitat Miyapur",
-      project_name: PROJECT_CONFIG.name,
-      project_slug: "urbanrise-sky-habitat-miyapur",
-      device: typeof window !== "undefined" && window.innerWidth < 768 ? "mobile" : "desktop",
+      propertyName: PROJECT_CONFIG.name,
+      projectName: PROJECT_CONFIG.name,
+      projectSlug: "urbanrise-sky-habitat-miyapur",
+      builderName: PROJECT_CONFIG.developer,
+      location: PROJECT_CONFIG.location,
+      propertyType: "Apartment",
+      pageUrl: typeof window !== "undefined" ? window.location.href : PROJECT_CONFIG.canonicalUrl,
+      sourcePage: typeof document !== "undefined" ? document.referrer : "",
     };
 
     try {
-      const ok = await sendLeadToSheet(leadData, pageContext);
-      if (ok) {
+      const result = await sendLeadToSheet({
+        profile: leadData,
+        context: pageContext,
+        leadSource: "Website - Urbanrise Sky Habitat Miyapur",
+        notes: `Urbanrise Sky Habitat Enquiry. Selected: ${preferredBhk}. Visit: ${preferredVisitDate || "Not specified"}. Purpose: ${buyingPurpose}.`,
+      });
+      if (result.success) {
         setFormStatus("success");
       } else {
         setFormStatus("error");
-        setFormErrorMsg("Enquiry submitted. Our senior advisor will connect with you shortly.");
+        setFormErrorMsg(result.error || "Enquiry submitted. Our senior advisor will connect with you shortly.");
       }
     } catch {
       setFormStatus("error");

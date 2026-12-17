@@ -5,7 +5,7 @@ import { ShieldAlert, LogOut, ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const CrmGuard: React.FC = () => {
-  const { user, isStaff, isLoading, signOut } = useCrmAuth();
+  const { user, isStaff, staffProfile, isLoading, signOut } = useCrmAuth();
   const location = useLocation();
 
   const isDevPreview =
@@ -32,20 +32,31 @@ export const CrmGuard: React.FC = () => {
     return <Navigate to={`/crm/login?next=${encodeURIComponent(nextPath)}`} replace />;
   }
 
-  // 2. Authenticated but unauthorized: User lacks admin or moderator role
+  // 2. Authenticated but unauthorized or inactive staff profile
   if (!isStaff) {
+    const isDeactivated = Boolean(staffProfile && !staffProfile.is_active);
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-slate-900 border border-red-500/30 rounded-2xl p-8 text-center shadow-2xl shadow-red-950/40">
           <div className="w-16 h-16 bg-red-500/10 text-red-400 rounded-full flex items-center justify-center mx-auto mb-5 border border-red-500/20">
             <ShieldAlert className="w-8 h-8" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-100 mb-2">Access Denied (403)</h1>
+          <h1 className="text-2xl font-bold text-slate-100 mb-2">
+            {isDeactivated ? "Account Inactive (403)" : "Access Denied (403)"}
+          </h1>
           <p className="text-sm text-slate-400 mb-6">
-            You are signed in as <span className="font-semibold text-slate-200">{user.email}</span>, but your account does not have authorization to access the Naani Projects CRM.
+            {isDeactivated ? (
+              <>
+                Your CRM staff account (<span className="font-semibold text-slate-200">{user.email}</span>) has been deactivated. Contact an administrator to restore access.
+              </>
+            ) : (
+              <>
+                You are signed in as <span className="font-semibold text-slate-200">{user.email}</span>, but your account does not have active authorization to access the Naani Projects CRM.
+              </>
+            )}
           </p>
           <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3 text-xs text-slate-400 mb-6">
-            Required Permission: <span className="text-amber-400 font-mono">admin</span> or <span className="text-amber-400 font-mono">moderator</span> in <code className="text-slate-300">public.user_roles</code>.
+            Required Permission: active <code className="text-slate-300">public.staff_profiles</code> with <span className="text-amber-400 font-mono">admin</span>, <span className="text-amber-400 font-mono">moderator</span>, or <span className="text-amber-400 font-mono">agent</span> role in <code className="text-slate-300">public.user_roles</code>.
           </div>
           <div className="flex flex-col gap-3">
             <Button

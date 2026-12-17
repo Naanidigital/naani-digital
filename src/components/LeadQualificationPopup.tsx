@@ -53,6 +53,7 @@ const LeadQualificationPopup = ({
     phone: "",
     email: "",
     lookingFor: "" as LookingFor | "",
+    honeypot: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -87,7 +88,7 @@ const LeadQualificationPopup = ({
       capturedAt: new Date().toISOString(),
     };
     saveLeadProfile(profile);
-    await sendLeadToSheet({ profile, context, leadSource });
+    await sendLeadToSheet({ profile, context, leadSource, honeypot: form.honeypot });
     setSubmitting(false);
     onOpenChange(false);
     onCaptured(profile);
@@ -127,6 +128,18 @@ const LeadQualificationPopup = ({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-3 mt-2">
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor="lq-company-url">Website</label>
+            <input
+              id="lq-company-url"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={form.honeypot}
+              onChange={(e) => setForm({ ...form, honeypot: e.target.value })}
+            />
+          </div>
           <div className="space-y-1">
             <Label htmlFor="lq-name" className="text-xs font-bold text-amber-400">Full Name *</Label>
             <Input

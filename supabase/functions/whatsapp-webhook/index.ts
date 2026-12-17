@@ -402,50 +402,74 @@ Deno.serve(async (req: Request) => {
                 }
               }
 
-              // Step 3: Lead Resolution (Match or Auto-Create)
+              // Step 3: Unified Lead Resolution via upsert_crm_lead RPC (with fallback)
               let leadId: string | null = null;
-              const { data: existingLeads } = await supabase
-                .from("crm_leads")
-                .select("id, full_name")
-                .or(`phone.eq.${fromPhone},phone.ilike.%${normPhone}`)
-                .limit(1);
+              const { data: upsertRows, error: upsertErr } = await supabase.rpc("upsert_crm_lead", {
+                p_phone: fromPhone,
+                p_full_name: contactName || `WhatsApp Contact (${normPhone})`,
+                p_source: "whatsapp",
+                p_channel: "whatsapp",
+                p_idempotency_key: `wa:${waMessageId}`,
+                p_contacted_at: timestamp,
+                p_metadata: {
+                  wa_id: fromPhone,
+                  wa_message_id: waMessageId,
+                  wa_profile_name: contactName,
+                  message_type: msgType,
+                },
+              });
 
-              if (existingLeads && existingLeads.length > 0) {
-                leadId = existingLeads[0].id;
-                await supabase
-                  .from("crm_leads")
-                  .update({
-                    last_contacted_at: timestamp,
-                    ...(contactName && !existingLeads[0].full_name
-                      ? { full_name: contactName }
-                      : {}),
-                  })
-                  .eq("id", leadId);
+              if (!upsertErr && upsertRows) {
+                const row = Array.isArray(upsertRows) ? upsertRows[0] : upsertRows;
+                leadId = row?.lead_id || null;
+                console.log(`[whatsapp-webhook] Unified lead ${row?.action || "resolved"}: ${leadId}`);
               } else {
-                const { data: newLead, error: leadErr } = await supabase
+                if (upsertErr) {
+                  console.warn("[whatsapp-webhook] upsert_crm_lead fallback:", upsertErr.message);
+                }
+                const { data: existingLeads } = await supabase
                   .from("crm_leads")
-                  .insert({
-                    full_name: contactName || `WhatsApp Contact (${normPhone})`,
-                    phone: fromPhone,
-                    source: "whatsapp",
-                    status: "new",
-                    last_contacted_at: timestamp,
-                  })
-                  .select("id")
-                  .maybeSingle();
+                  .select("id, full_name")
+                  .or(`phone.eq.${fromPhone},phone.ilike.%${normPhone}`)
+                  .limit(1);
 
-                if (!leadErr && newLead) {
-                  leadId = newLead.id;
-                  console.log(`[whatsapp-webhook] Created new CRM lead: ${leadId}`);
-                } else {
-                  const { data: recoveredLead } = await supabase
+                if (existingLeads && existingLeads.length > 0) {
+                  leadId = existingLeads[0].id;
+                  await supabase
                     .from("crm_leads")
+                    .update({
+                      last_contacted_at: timestamp,
+                      ...(contactName && !existingLeads[0].full_name
+                        ? { full_name: contactName }
+                        : {}),
+                    })
+                    .eq("id", leadId);
+                } else {
+                  const { data: newLead, error: leadErr } = await supabase
+                    .from("crm_leads")
+                    .insert({
+                      full_name: contactName || `WhatsApp Contact (${normPhone})`,
+                      phone: fromPhone,
+                      source: "whatsapp",
+                      status: "new",
+                      last_contacted_at: timestamp,
+                    })
                     .select("id")
-                    .or(`phone.eq.${fromPhone},phone.ilike.%${normPhone}`)
-                    .limit(1)
                     .maybeSingle();
 
-                  if (recoveredLead) leadId = recoveredLead.id;
+                  if (!leadErr && newLead) {
+                    leadId = newLead.id;
+                    console.log(`[whatsapp-webhook] Created new CRM lead: ${leadId}`);
+                  } else {
+                    const { data: recoveredLead } = await supabase
+                      .from("crm_leads")
+                      .select("id")
+                      .or(`phone.eq.${fromPhone},phone.ilike.%${normPhone}`)
+                      .limit(1)
+                      .maybeSingle();
+
+                    if (recoveredLead) leadId = recoveredLead.id;
+                  }
                 }
               }
 

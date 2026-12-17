@@ -29,7 +29,8 @@ import {
   Sparkles,
   Download,
   RotateCw,
-  Receipt
+  Receipt,
+  BarChart2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -38,8 +39,13 @@ import { CampaignHistoryView } from '@/components/crm/campaigns/CampaignHistoryV
 import { SuppressionListView } from '@/components/crm/campaigns/SuppressionListView';
 import { CampaignSettingsView } from '@/components/crm/campaigns/CampaignSettingsView';
 import { CampaignBillingView } from '@/components/crm/campaigns/CampaignBillingView';
-import { TemplateLibraryTab } from '@/components/crm/campaigns/TemplateLibraryTab';
-import { CampaignComposerWizard } from '@/components/crm/campaigns/CampaignComposerWizard';
+import { CampaignIntelligenceView } from '@/components/crm/campaigns/CampaignIntelligenceView';
+import { CampaignDeliveryAnalyticsView } from '@/components/crm/campaigns/CampaignDeliveryAnalyticsView';
+import { TemplateLibraryPhase7bView } from '@/components/crm/campaigns/TemplateLibraryPhase7bView';
+import { CampaignWorkflowWizardPhase7b } from '@/components/crm/campaigns/CampaignWorkflowWizardPhase7b';
+import { CampaignApprovalsTab } from '@/components/crm/campaigns/CampaignApprovalsTab';
+import { CRM_PROJECT_REF, IS_CRM_STAGING } from '@/integrations/supabase/crmClient';
+import type { Phase7bTemplateRecord } from '@/lib/whatsappCampaignPhase7bService';
 import { CampaignMonitoringDashboard } from '@/components/crm/campaigns/CampaignMonitoringDashboard';
 import { FileDropzone } from '@/components/crm/campaigns/FileDropzone';
 import { ColumnMapper } from '@/components/crm/campaigns/ColumnMapper';
@@ -93,15 +99,19 @@ import {
 type CampaignTab =
   | 'dashboard'
   | 'create'
+  | 'approvals'
   | 'history'
   | 'templates'
+  | 'delivery_analytics'
   | 'imports'
   | 'suppression'
   | 'billing'
+  | 'intelligence'
   | 'settings';
 
 export const CrmCampaignsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<CampaignTab>('dashboard');
+  const [selectedPhase7bTemplate, setSelectedPhase7bTemplate] = useState<Phase7bTemplateRecord | null>(null);
 
   // Composer & Monitoring State
   const [drafts, setDrafts] = useState<CampaignDraft[]>([]);
@@ -509,27 +519,26 @@ export const CrmCampaignsPage: React.FC = () => {
       {/* Top Main Navigation Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
               <Send className="w-5 h-5 text-amber-400" />
               WhatsApp Campaign Manager
             </h1>
             <span className="text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded font-mono uppercase font-bold">
-              {import.meta.env.VITE_STAGING_MODE === 'true' ? 'Staging: ' : 'Production: '}
-              {(import.meta.env.VITE_CRM_SUPABASE_URL || 'https://lpbdwmpglwdedqdiovqu.supabase.co')
-                .replace(/^https?:\/\//, '')
-                .split('.')[0]}
+              {IS_CRM_STAGING ? 'Staging: ' : 'Production: '}
+              {CRM_PROJECT_REF}
             </span>
+            {IS_CRM_STAGING && (
+              <span className="text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded font-mono uppercase font-bold">
+                STAGING — CAMPAIGN EXECUTION DISABLED
+              </span>
+            )}
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Enterprise WhatsApp campaign manager connected to{' '}
-            {import.meta.env.VITE_STAGING_MODE === 'true' ? 'staging' : 'production'} Supabase backend (
-            <code className="text-emerald-400">
-              {(import.meta.env.VITE_CRM_SUPABASE_URL || 'https://lpbdwmpglwdedqdiovqu.supabase.co')
-                .replace(/^https?:\/\//, '')
-                .split('.')[0]}
-            </code>
-            ) with live Meta Cloud API dispatch and compliance safeguards.
+            WhatsApp campaign preparation &amp; governance connected to{' '}
+            {IS_CRM_STAGING ? 'staging' : 'production'} Supabase backend (
+            <code className="text-emerald-400">{CRM_PROJECT_REF}</code>
+            ). Template authoring, audience snapshots, approvals, and scheduling are enabled; live message sending is disabled on staging.
           </p>
         </div>
 
@@ -558,7 +567,7 @@ export const CrmCampaignsPage: React.FC = () => {
 
       {/* 7 Dedicated Sub-Navigation Tabs (Section 3 Requirement) */}
       <div className="flex border-b border-slate-800 gap-1 sm:gap-4 text-xs font-medium overflow-x-auto pb-px">
-        {/* 1. Campaign Dashboard */}
+        {/* 1. Overview */}
         <button
           onClick={() => setActiveTab('dashboard')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
@@ -566,13 +575,13 @@ export const CrmCampaignsPage: React.FC = () => {
           }`}
         >
           <Activity className="w-4 h-4" />
-          <span>Campaign Dashboard</span>
+          <span>Overview</span>
           {activeTab === 'dashboard' && (
             <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-400 rounded-t-full" />
           )}
         </button>
 
-        {/* 2. Create Campaign */}
+        {/* 2. Campaigns (Phase 7B Builder) */}
         <button
           onClick={() => handleOpenComposer()}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
@@ -580,27 +589,13 @@ export const CrmCampaignsPage: React.FC = () => {
           }`}
         >
           <Plus className="w-4 h-4" />
-          <span>Create Campaign</span>
+          <span>Campaigns</span>
           {activeTab === 'create' && (
             <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-400 rounded-t-full" />
           )}
         </button>
 
-        {/* 3. Campaign History */}
-        <button
-          onClick={() => setActiveTab('history')}
-          className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
-            activeTab === 'history' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <History className="w-4 h-4" />
-          <span>Campaign History</span>
-          {activeTab === 'history' && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-400 rounded-t-full" />
-          )}
-        </button>
-
-        {/* 4. Templates */}
+        {/* 3. Templates */}
         <button
           onClick={() => setActiveTab('templates')}
           className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
@@ -610,6 +605,34 @@ export const CrmCampaignsPage: React.FC = () => {
           <BookOpen className="w-4 h-4" />
           <span>Templates</span>
           {activeTab === 'templates' && (
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-400 rounded-t-full" />
+          )}
+        </button>
+
+        {/* 4. Approvals */}
+        <button
+          onClick={() => setActiveTab('approvals')}
+          className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
+            activeTab === 'approvals' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <ShieldCheck className="w-4 h-4" />
+          <span>Approvals</span>
+          {activeTab === 'approvals' && (
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-400 rounded-t-full" />
+          )}
+        </button>
+
+        {/* 5. Campaign History */}
+        <button
+          onClick={() => setActiveTab('history')}
+          className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
+            activeTab === 'history' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <History className="w-4 h-4" />
+          <span>Campaign History</span>
+          {activeTab === 'history' && (
             <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-400 rounded-t-full" />
           )}
         </button>
@@ -656,6 +679,34 @@ export const CrmCampaignsPage: React.FC = () => {
           )}
         </button>
 
+        {/* 7c. Delivery Analytics & ROI (Phase 7C) */}
+        <button
+          onClick={() => setActiveTab('delivery_analytics')}
+          className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
+            activeTab === 'delivery_analytics' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <BarChart2 className="w-4 h-4" />
+          <span>Delivery Analytics &amp; ROI</span>
+          {activeTab === 'delivery_analytics' && (
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-400 rounded-t-full" />
+          )}
+        </button>
+
+        {/* 7b. Intelligence & Attribution */}
+        <button
+          onClick={() => setActiveTab('intelligence')}
+          className={`pb-3 px-2 flex items-center gap-1.5 transition-colors relative whitespace-nowrap ${
+            activeTab === 'intelligence' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <BarChart2 className="w-4 h-4" />
+          <span>Intelligence &amp; Attribution</span>
+          {activeTab === 'intelligence' && (
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-400 rounded-t-full" />
+          )}
+        </button>
+
         {/* 8. Campaign Settings */}
         <button
           onClick={() => setActiveTab('settings')}
@@ -679,22 +730,29 @@ export const CrmCampaignsPage: React.FC = () => {
         />
       )}
 
-      {/* TAB 2: CREATE CAMPAIGN WIZARD */}
+      {/* TAB: DELIVERY ANALYTICS & ROI (PHASE 7C) */}
+      {activeTab === 'delivery_analytics' && <CampaignDeliveryAnalyticsView />}
+
+      {/* TAB: INTELLIGENCE & ATTRIBUTION */}
+      {activeTab === 'intelligence' && <CampaignIntelligenceView />}
+
+      {/* TAB 2: CAMPAIGN BUILDER (PHASE 7B) */}
       {activeTab === 'create' && (
-        <CampaignComposerWizard
-          initialDraft={editingDraft}
-          allContacts={allContacts}
-          isLoadingContacts={isLoadingContacts}
-          onContactsSynced={handleContactsSyncedFromWizard}
+        <CampaignWorkflowWizardPhase7b
+          initialTemplate={selectedPhase7bTemplate}
+          onSaved={() => {
+            setSelectedPhase7bTemplate(null);
+            setActiveTab('approvals');
+          }}
           onCancel={() => {
-            setEditingDraft(null);
+            setSelectedPhase7bTemplate(null);
             setActiveTab('dashboard');
           }}
-          onSaved={handleDraftSaved}
-          onExecuted={handleCampaignExecuted}
-          onOpenTemplates={() => setActiveTab('templates')}
         />
       )}
+
+      {/* TAB: APPROVALS */}
+      {activeTab === 'approvals' && <CampaignApprovalsTab />}
 
       {/* TAB 3: CAMPAIGN HISTORY */}
       {activeTab === 'history' && (
@@ -704,9 +762,14 @@ export const CrmCampaignsPage: React.FC = () => {
         />
       )}
 
-      {/* TAB 4: META TEMPLATES */}
+      {/* TAB 4: TEMPLATES (PHASE 7B) */}
       {activeTab === 'templates' && (
-        <TemplateLibraryTab onSelectTemplate={handleSelectTemplateForCampaign} />
+        <TemplateLibraryPhase7bView
+          onSelectForCampaign={(tmpl) => {
+            setSelectedPhase7bTemplate(tmpl);
+            setActiveTab('create');
+          }}
+        />
       )}
 
       {/* TAB 5: CONTACT IMPORTS & AUDIENCE INGESTION */}

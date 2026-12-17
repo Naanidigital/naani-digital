@@ -22,6 +22,17 @@ const CRM_SUPABASE_URL = IS_STAGING_MODE
 const CRM_SUPABASE_ANON_KEY =
   import.meta.env.VITE_CRM_SUPABASE_ANON_KEY || "";
 
+export const IS_CRM_STAGING =
+  IS_STAGING_MODE || CRM_SUPABASE_URL.includes("bhwoenqfxbgkbrsmahjt");
+
+export const CRM_PROJECT_REF = (() => {
+  const match = CRM_SUPABASE_URL.match(/^https?:\/\/([a-z0-9]+)\.supabase\.co/i);
+  if (match?.[1]) return match[1];
+  return IS_CRM_STAGING ? "bhwoenqfxbgkbrsmahjt" : "lpbdwmpglwdedqdiovqu";
+})();
+
+export { CRM_SUPABASE_URL };
+
 if (IS_STAGING_MODE) {
   if (!CRM_SUPABASE_URL || !CRM_SUPABASE_ANON_KEY) {
     throw new Error(

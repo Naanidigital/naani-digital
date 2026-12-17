@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { crmSupabase } from "@/integrations/supabase/crmClient";
+import { crmSupabase, CRM_PROJECT_REF, IS_CRM_STAGING } from "@/integrations/supabase/crmClient";
 import {
   Users,
   UserPlus,
@@ -27,6 +27,9 @@ interface LeadStats {
   closedDeals: number;
   totalConversations: number;
   unreadCount: number;
+  dueTodayFollowUps: number;
+  overdueFollowUps: number;
+  upcomingSiteVisits: number;
 }
 
 interface RecentLead {
@@ -57,6 +60,9 @@ export const CrmOverviewPage: React.FC = () => {
     closedDeals: 0,
     totalConversations: 0,
     unreadCount: 0,
+    dueTodayFollowUps: 0,
+    overdueFollowUps: 0,
+    upcomingSiteVisits: 0,
   });
 
   const [recentLeads, setRecentLeads] = useState<RecentLead[]>([]);
@@ -97,6 +103,24 @@ export const CrmOverviewPage: React.FC = () => {
       const allConvs = convData || [];
       const totalUnread = allConvs.reduce((acc, c) => acc + (c.unread_count || 0), 0);
 
+      // 3. Query In-App Follow-Up & Site Visit Reminder Counts (no external notifications)
+      const [fuRes, svRes] = await Promise.all([
+        crmSupabase.from("crm_follow_ups").select("scheduled_at").eq("status", "pending"),
+        crmSupabase.from("crm_site_visits").select("id").in("status", ["scheduled", "confirmed"]),
+      ]);
+      const nowMs = Date.now();
+      const istNow = new Date(nowMs + 5.5 * 60 * 60 * 1000);
+      const todayIst = istNow.toISOString().slice(0, 10);
+      let dueTodayCount = 0;
+      let overdueCount = 0;
+      for (const fu of fuRes.data || []) {
+        const ms = new Date(fu.scheduled_at).getTime();
+        if (ms < nowMs) overdueCount++;
+        else if (new Date(ms + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10) === todayIst) {
+          dueTodayCount++;
+        }
+      }
+
       setStats({
         totalLeads: total,
         newLeads: countByStatus("new"),
@@ -106,14 +130,18 @@ export const CrmOverviewPage: React.FC = () => {
         closedDeals: countByStatus("closed_won"),
         totalConversations: allConvs.length,
         unreadCount: totalUnread,
+        dueTodayFollowUps: dueTodayCount,
+        overdueFollowUps: overdueCount,
+        upcomingSiteVisits: (svRes.data || []).length,
       });
 
       setRecentLeads(allLeads.slice(0, 5));
       setRecentConversations(allConvs.slice(0, 5));
       setLastRefreshed(new Date());
-    } catch (err: any) {
-      console.warn("[CRM Overview] Data load warning:", err.message);
-      setFetchError(err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn("[CRM Overview] Data load warning:", msg);
+      setFetchError(msg);
     } finally {
       setLoading(false);
     }
@@ -178,9 +206,32 @@ export const CrmOverviewPage: React.FC = () => {
             <p className="font-semibold">Notice: Database Connection Status</p>
             <p className="text-xs text-amber-400/90 mt-1">{fetchError}</p>
             <p className="text-xs text-slate-400 mt-1">
-              Ensure <code className="text-slate-200">VITE_CRM_SUPABASE_ANON_KEY</code> is configured for target backend <code className="text-slate-200">lpbdwmpglwdedqdiovqu</code>.
+              Ensure <code className="text-slate-200">VITE_CRM_SUPABASE_ANON_KEY</code> is configured for target backend <code className="text-slate-200">{CRM_PROJECT_REF}</code>.
             </p>
           </div>
+        </div>
+      )}
+
+      {/* In-App Follow-Up & Site Visit Reminders Strip */}
+      {(stats.overdueFollowUps > 0 || stats.dueTodayFollowUps > 0 || stats.upcomingSiteVisits > 0) && (
+        <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-sm">
+            <Clock className="w-5 h-5 text-amber-400 shrink-0" />
+            <div className="text-slate-200">
+              <span className="font-semibold">In-App Reminders:</span>{" "}
+              {stats.overdueFollowUps > 0 && (
+                <span className="text-rose-400 font-semibold">{stats.overdueFollowUps} overdue follow-up{stats.overdueFollowUps === 1 ? "" : "s"} · </span>
+              )}
+              <span>{stats.dueTodayFollowUps} due today · </span>
+              <span className="text-emerald-300">{stats.upcomingSiteVisits} active site visit{stats.upcomingSiteVisits === 1 ? "" : "s"}</span>
+            </div>
+          </div>
+          <Link
+            to="/crm/follow-ups"
+            className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-center shrink-0"
+          >
+            Open Follow-Ups Dashboard
+          </Link>
         </div>
       )}
 
@@ -286,10 +337,16 @@ export const CrmOverviewPage: React.FC = () => {
         <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
           <div>
             <div className="text-xs text-slate-400 uppercase font-semibold">Primary Target Backend</div>
-            <div className="text-lg font-bold text-emerald-400 mt-1 font-mono">lpbdwmpglwdedqdiovqu</div>
-            <div className="text-xs text-slate-500 mt-0.5">236 Catalogue Projects Seeded</div>
+            <div className={`text-lg font-bold mt-1 font-mono ${IS_CRM_STAGING ? "text-amber-400" : "text-emerald-400"}`}>
+              {CRM_PROJECT_REF}
+            </div>
+            <div className="text-xs text-slate-500 mt-0.5">
+              {IS_CRM_STAGING
+                ? "Staging CRM Environment (Isolated)"
+                : "Production CRM Environment"}
+            </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${IS_CRM_STAGING ? "bg-amber-500/10 text-amber-400" : "bg-emerald-500/10 text-emerald-400"}`}>
             <ShieldCheck className="w-6 h-6" />
           </div>
         </div>

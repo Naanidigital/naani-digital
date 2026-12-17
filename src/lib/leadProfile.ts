@@ -111,12 +111,19 @@ export const clearLeadProfile = () => {
 export interface PageContext {
   propertyName: string;
   projectName: string;
+  projectSlug?: string;
   builderName: string;
   location: string;
   propertyType: string;
   pageUrl: string;
   sourcePage: string;
 }
+
+const inferProjectSlug = (): string | undefined => {
+  if (typeof window === "undefined") return undefined;
+  const match = window.location.pathname.match(/^\/(?:projects|property)\/([^/?#]+)/i);
+  return match?.[1] || undefined;
+};
 
 export const detectPageContext = (overrides: Partial<PageContext> = {}): PageContext => {
   const h1 = document.querySelector("h1")?.textContent?.trim() || "";
@@ -146,6 +153,7 @@ export const detectPageContext = (overrides: Partial<PageContext> = {}): PageCon
   return {
     propertyName,
     projectName: projectName || propertyName,
+    projectSlug: inferProjectSlug(),
     builderName,
     location,
     propertyType,
@@ -214,23 +222,64 @@ const getUtmParams = () => {
   };
 };
 
-// ---------- Google Sheet sync ----------
+// ---------- Google Sheet & CRM Ingestion sync ----------
 
 export interface LeadPayload {
   profile: LeadProfile;
   context: PageContext;
   leadSource: string;
+  projectId?: string;
+  preferredLocation?: string;
+  notes?: string;
+  honeypot?: string;
+  channel?: "website" | "property_submission";
+  idempotencyKey?: string;
 }
 
-export const sendLeadToSheet = async (payload: LeadPayload) => {
+export interface LeadIngestionResult {
+  success: boolean;
+  sheetDispatched: boolean;
+  crmSynced: boolean;
+  leadId?: string;
+  action?: string;
+  deduplicated?: boolean;
+  error?: string;
+}
+
+export const getLeadIngestionEndpoint = (): string | null => {
+  const explicit = import.meta.env.VITE_LEAD_INGESTION_URL;
+  if (explicit && typeof explicit === "string" && explicit.trim()) {
+    return explicit.trim();
+  }
+  const isStaging = import.meta.env.VITE_STAGING_MODE === "true";
+  const crmBase = isStaging
+    ? (import.meta.env.VITE_CRM_SUPABASE_URL || "")
+    : (import.meta.env.VITE_CRM_SUPABASE_URL || "https://lpbdwmpglwdedqdiovqu.supabase.co");
+  if (!crmBase) return null;
+  return `${crmBase.replace(/\/+$/, "")}/functions/v1/ingest-website-lead`;
+};
+
+const createSubmissionIdempotencyKey = (): string => {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `web_${crypto.randomUUID()}`;
+  }
+  return `web_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+};
+
+export const sendLeadToSheet = async (payload: LeadPayload): Promise<LeadIngestionResult> => {
   const now = new Date();
   const utm = getUtmParams();
-  const body = {
+  const idempotencyKey = payload.idempotencyKey || createSubmissionIdempotencyKey();
+  const landingPage = payload.context.pageUrl || (typeof window !== "undefined" ? window.location.href : "");
+  const referrer = typeof document !== "undefined" ? document.referrer : "";
+
+  // Preserve exact Google Apps Script contract
+  const sheetBody = {
     // Legacy fields (kept for backward compatibility with existing Sheet)
     name: payload.profile.name,
     phone: payload.profile.phone,
     project: payload.context.projectName || payload.context.propertyName,
-    page: payload.context.pageUrl,
+    page: landingPage,
     // Extended qualification fields
     date: now.toISOString().slice(0, 10),
     time: now.toTimeString().slice(0, 8),
@@ -244,20 +293,95 @@ export const sendLeadToSheet = async (payload: LeadPayload) => {
     budgetRange: payload.profile.budget || "",
     purpose: payload.profile.purpose || "",
     timeline: payload.profile.timeline || "",
-    pageUrl: payload.context.pageUrl,
+    pageUrl: landingPage,
     sourcePage: payload.context.sourcePage,
     leadSource: payload.leadSource,
-    referrer: typeof document !== "undefined" ? document.referrer : "",
+    referrer,
     ...utm,
   };
-  try {
-    await fetch(LEAD_API_ENDPOINT, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    // silent — no-cors hides the response anyway
-  }
+
+  const crmEndpoint = getLeadIngestionEndpoint();
+  const crmAnonKey = import.meta.env.VITE_CRM_SUPABASE_ANON_KEY || "";
+
+  const crmBody = {
+    name: payload.profile.name,
+    phone: payload.profile.phone,
+    email: payload.profile.email || "",
+    lookingFor: payload.profile.lookingFor,
+    budget: payload.profile.budget || "",
+    preferredLocation: payload.preferredLocation || payload.context.location || "",
+    leadSource: payload.leadSource,
+    projectName: payload.context.projectName || payload.context.propertyName || "",
+    projectSlug: payload.context.projectSlug || inferProjectSlug() || "",
+    projectId: payload.projectId || "",
+    builderName: payload.context.builderName || "",
+    propertyType: payload.context.propertyType || "",
+    landingPage,
+    sourcePage: payload.context.sourcePage || referrer,
+    purpose: payload.profile.purpose || "",
+    timeline: payload.profile.timeline || "",
+    notes: payload.notes || "",
+    honeypot: payload.honeypot || "",
+    channel: payload.channel || "website",
+    createdAt: payload.profile.capturedAt || now.toISOString(),
+    idempotencyKey,
+    ...utm,
+  };
+
+  // If honeypot is triggered on client, pass only to CRM trap (skip Google Sheet spam)
+  const skipSheet = Boolean(payload.honeypot && payload.honeypot.trim());
+
+  const sheetPromise = skipSheet
+    ? Promise.resolve(false)
+    : fetch(LEAD_API_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(sheetBody),
+      })
+        .then(() => true)
+        .catch(() => false);
+
+  const crmPromise = !crmEndpoint
+    ? Promise.resolve({ ok: false, error: "CRM ingestion endpoint not configured" } as const)
+    : fetch(crmEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-idempotency-key": idempotencyKey,
+          ...(crmAnonKey ? { apikey: crmAnonKey, Authorization: `Bearer ${crmAnonKey}` } : {}),
+        },
+        body: JSON.stringify(crmBody),
+      })
+        .then(async (res) => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data?.success === false) {
+            return {
+              ok: false,
+              error: data?.error || `CRM ingestion returned HTTP ${res.status}`,
+            } as const;
+          }
+          return {
+            ok: true,
+            leadId: data?.leadId as string | undefined,
+            action: data?.action as string | undefined,
+            deduplicated: Boolean(data?.deduplicated),
+          } as const;
+        })
+        .catch((err: unknown) => ({
+          ok: false as const,
+          error: err instanceof Error ? err.message : "Network error",
+        }));
+
+  const [sheetDispatched, crmRes] = await Promise.all([sheetPromise, crmPromise]);
+
+  return {
+    success: Boolean(crmRes.ok || sheetDispatched),
+    sheetDispatched,
+    crmSynced: Boolean(crmRes.ok),
+    leadId: crmRes.ok ? crmRes.leadId : undefined,
+    action: crmRes.ok ? crmRes.action : undefined,
+    deduplicated: crmRes.ok ? crmRes.deduplicated : undefined,
+    error: crmRes.ok ? undefined : crmRes.error,
+  };
 };

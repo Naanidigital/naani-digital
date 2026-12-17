@@ -1,13 +1,15 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { crmSupabase } from "@/integrations/supabase/crmClient";
-import type { CrmConversation, CrmMessage, CrmLead } from "@/types/crm";
+import type { CrmConversation, CrmFollowUp, CrmMessage, CrmLead } from "@/types/crm";
 import { ConversationList } from "@/components/crm/inbox/ConversationList";
 import { ConversationViewer } from "@/components/crm/inbox/ConversationViewer";
 import { CustomerInfoPanel } from "@/components/crm/inbox/CustomerInfoPanel";
 import { MessageSquare, RefreshCw, AlertCircle } from "lucide-react";
 import { useCrmAuth } from "@/contexts/CrmAuthContext";
 import { sendWhatsAppMessage } from "@/lib/crmWhatsApp";
+import { fetchFollowUpsForLead } from "@/lib/crmFollowUpsService";
+import { fetchPhoneSuppressionStatus } from "@/lib/crmWhatsAppIntelligenceService";
 
 // Demo mock data exclusively for DEV verification (?demo=true)
 const DEMO_CONVERSATIONS: CrmConversation[] = [
@@ -120,6 +122,8 @@ const DEMO_LEAD: CrmLead = {
 export const CrmInboxPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialConvId = searchParams.get("id");
+  const initialLeadId = searchParams.get("leadId");
+  const initialPhone = searchParams.get("phone");
   const isDemo = import.meta.env.DEV && searchParams.get("demo") === "true";
   const { user, isStaff } = useCrmAuth();
 
@@ -129,6 +133,11 @@ export const CrmInboxPage: React.FC = () => {
   const [activeConversation, setActiveConversation] = useState<CrmConversation | null>(null);
   const [activeLead, setActiveLead] = useState<CrmLead | null>(null);
   const [messages, setMessages] = useState<CrmMessage[]>([]);
+  const [suppressionStatus, setSuppressionStatus] = useState<{ isSuppressed: boolean; reason: string | null }>({
+    isSuppressed: false,
+    reason: null,
+  });
+  const [leadFollowUps, setLeadFollowUps] = useState<CrmFollowUp[]>([]);
 
   // UI state
   const [isLoadingConversations, setIsLoadingConversations] = useState(true);
@@ -186,15 +195,20 @@ export const CrmInboxPage: React.FC = () => {
         const convList = (data as CrmConversation[]) || [];
         setConversations(convList);
 
-        // Auto-select conversation if none or if query param provided
+        // Auto-select conversation by id, leadId, or canonical phone tail
         if (convList.length > 0) {
-          const matched = initialConvId
-            ? convList.find((c) => c.id === initialConvId)
-            : null;
+          const phoneDigits = (initialPhone || "").replace(/\D/g, "");
+          const phoneTail = phoneDigits.length >= 10 ? phoneDigits.slice(-10) : phoneDigits;
+          const matched =
+            (initialConvId ? convList.find((c) => c.id === initialConvId) : null) ||
+            (initialLeadId ? convList.find((c) => c.lead_id === initialLeadId) : null) ||
+            (phoneTail
+              ? convList.find((c) => c.wa_id.replace(/\D/g, "").endsWith(phoneTail))
+              : null);
           const target = matched || convList[0];
           setActiveConversationId(target.id);
           setActiveConversation(target);
-          if (initialConvId) setMobileShowChat(true);
+          if (initialConvId || initialLeadId || initialPhone) setMobileShowChat(true);
         }
       }
     } catch (err: any) {
@@ -203,7 +217,7 @@ export const CrmInboxPage: React.FC = () => {
     } finally {
       setIsLoadingConversations(false);
     }
-  }, [initialConvId]);
+  }, [initialConvId, initialLeadId, initialPhone, isDemo]);
 
   useEffect(() => {
     fetchConversations();
@@ -284,6 +298,10 @@ export const CrmInboxPage: React.FC = () => {
     }
 
     try {
+      void fetchPhoneSuppressionStatus(conv.wa_id)
+        .then(setSuppressionStatus)
+        .catch(() => setSuppressionStatus({ isSuppressed: false, reason: null }));
+
       if (conv.lead_id) {
         const { data, error } = await crmSupabase
           .from("crm_leads")
@@ -292,7 +310,11 @@ export const CrmInboxPage: React.FC = () => {
           .maybeSingle();
 
         if (!error && data) {
-          setActiveLead(data as CrmLead);
+          const leadRow = data as CrmLead;
+          setActiveLead(leadRow);
+          void fetchFollowUpsForLead(leadRow.id)
+            .then(setLeadFollowUps)
+            .catch(() => setLeadFollowUps([]));
           return;
         }
       }
@@ -310,9 +332,14 @@ export const CrmInboxPage: React.FC = () => {
         .maybeSingle();
 
       if (!error && data) {
-        setActiveLead(data as CrmLead);
+        const leadRow = data as CrmLead;
+        setActiveLead(leadRow);
+        void fetchFollowUpsForLead(leadRow.id)
+          .then(setLeadFollowUps)
+          .catch(() => setLeadFollowUps([]));
       } else {
         setActiveLead(null);
+        setLeadFollowUps([]);
       }
     } catch (e: any) {
       console.warn("[CRM Inbox] Lead lookup error:", e.message);
@@ -565,7 +592,7 @@ export const CrmInboxPage: React.FC = () => {
       <div className="flex-1 flex overflow-hidden">
         {/* Left Column: Conversation List */}
         <div
-          className={`w-full md:w-80 lg:w-96 shrink-0 h-full ${
+          className={`w-full md:w-72 2xl:w-80 shrink-0 h-full ${
             mobileShowChat ? "hidden md:block" : "block"
           }`}
         >
@@ -622,6 +649,23 @@ export const CrmInboxPage: React.FC = () => {
           <CustomerInfoPanel
             conversation={activeConversation}
             lead={activeLead}
+            messages={messages}
+            suppressionStatus={suppressionStatus}
+            leadFollowUps={leadFollowUps}
+            onLeadLinkedOrCreated={(newLead, updatedConv) => {
+              setActiveLead(newLead);
+              setActiveConversation(updatedConv);
+              setConversations((prev) =>
+                prev.map((c) => (c.id === updatedConv.id ? { ...c, ...updatedConv } : c))
+              );
+            }}
+            onFollowUpScheduled={() => {
+              if (activeLead) {
+                void fetchFollowUpsForLead(activeLead.id)
+                  .then(setLeadFollowUps)
+                  .catch(() => {});
+              }
+            }}
             onClose={() => setShowInfoPanel(false)}
           />
         )}

@@ -22,6 +22,7 @@ export const BrochureGateModal = ({ open, onOpenChange, brochureUrl, projectName
     email: "",
     whatsapp: "",
     lookingFor: "3 BHK" as LookingFor,
+    honeypot: "",
   });
   const [unlocked, setUnlocked] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -51,10 +52,12 @@ export const BrochureGateModal = ({ open, onOpenChange, brochureUrl, projectName
     saveLeadProfile(profile);
 
     const context = detectPageContext({ propertyName: projectName, projectName });
-    sendLeadToSheet({
+    await sendLeadToSheet({
       profile,
       context,
       leadSource: `Brochure Gate Download (${projectName})`,
+      projectId,
+      honeypot: form.honeypot,
     });
 
     setSubmitting(false);
@@ -112,6 +115,18 @@ export const BrochureGateModal = ({ open, onOpenChange, brochureUrl, projectName
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3 pt-2">
+            <div className="hidden" aria-hidden="true">
+              <label htmlFor="bg-company-url">Website</label>
+              <input
+                id="bg-company-url"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={form.honeypot}
+                onChange={(e) => setForm({ ...form, honeypot: e.target.value })}
+              />
+            </div>
             {error && <p className="text-xs text-rose-400 text-center font-bold bg-rose-500/10 p-2 rounded-lg border border-rose-500/30">{error}</p>}
             
             <div className="space-y-1">

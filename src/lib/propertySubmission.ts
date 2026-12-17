@@ -581,6 +581,7 @@ export const submitProperty = async (s: PropertySubmission): Promise<{ slug: str
       context: {
         propertyName: `${s.bhk} ${s.propertyType} in ${s.locality}`,
         projectName: s.projectName || "Property Listing",
+        projectSlug: slug,
         builderName: s.builder,
         location: s.locality,
         propertyType: s.propertyType,
@@ -588,6 +589,9 @@ export const submitProperty = async (s: PropertySubmission): Promise<{ slug: str
         sourcePage: "list-your-property",
       },
       leadSource: `Property Submission (SEO Score: ${seoScore.score}/100)`,
+      preferredLocation: `${s.locality}, ${s.city}`,
+      channel: "property_submission",
+      notes: `Property submission (${s.purpose}) | Expected Price: ₹${s.expectedPrice}`,
     });
   } catch {
     // silent
