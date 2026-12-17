@@ -83,43 +83,43 @@ export const CrmSettingsPage: React.FC = () => {
         </div>
 
         <div className="space-y-4 text-sm">
-          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <div>
               <div className="font-semibold text-slate-200">Target Project ID</div>
               <div className="text-xs text-slate-500">Connected CRM Supabase backend</div>
             </div>
-            <code className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">
+            <code className="self-start sm:self-auto text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20 break-all">
               {projectRef}
             </code>
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <div>
               <div className="font-semibold text-slate-200">Property Catalogue Seed</div>
               <div className="text-xs text-slate-500">Master database property listings</div>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold">
-              <CheckCircle2 className="w-4 h-4" /> Supabase `projects` table
+              <CheckCircle2 className="w-4 h-4 shrink-0" /> Supabase `projects` table
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <div>
               <div className="font-semibold text-slate-200">Unread Inbound Message Trigger</div>
               <div className="text-xs text-slate-500">Atomic PostgreSQL row-locking counter</div>
             </div>
-            <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold font-mono">
-              <CheckCircle2 className="w-4 h-4" /> trg_crm_inbound_message
+            <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold font-mono break-all">
+              <CheckCircle2 className="w-4 h-4 shrink-0" /> trg_crm_inbound_message
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <div>
               <div className="font-semibold text-slate-200">Realtime Pub/Sub Replication</div>
               <div className="text-xs text-slate-500">Live WebSocket sync for conversations and messages</div>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold">
-              <Zap className="w-4 h-4" /> Active on crm_* tables
+              <Zap className="w-4 h-4 shrink-0" /> Active on crm_* tables
             </div>
           </div>
         </div>

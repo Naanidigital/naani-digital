@@ -27,6 +27,13 @@ import {
 } from "@/components/crm/leads/leadConstants";
 import { Button } from "@/components/ui/button";
 import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
   AlertTriangle,
   CalendarClock,
   ChevronLeft,
@@ -111,6 +118,7 @@ export const CrmLeadsPage: React.FC = () => {
   const [followUpOnly, setFollowUpOnly] = useState<boolean>(isFollowUpRoute);
 
   const [showReqFilters, setShowReqFilters] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [reqTypeFilter, setReqTypeFilter] = useState<string>("all");
   const [propTypeFilter, setPropTypeFilter] = useState<string>("all");
   const [bhkFilter, setBhkFilter] = useState<string>("all");
@@ -347,25 +355,74 @@ export const CrmLeadsPage: React.FC = () => {
     setSearchParams({});
   };
 
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (statusFilter !== "all") count += 1;
+    if (priorityFilter !== "all") count += 1;
+    if (sourceFilter !== "all") count += 1;
+    if (ownerFilter !== "all") count += 1;
+    if (dateFrom) count += 1;
+    if (dateTo) count += 1;
+    if (followUpOnly) count += 1;
+    if (reqTypeFilter !== "all") count += 1;
+    if (propTypeFilter !== "all") count += 1;
+    if (bhkFilter !== "all") count += 1;
+    if (debouncedLocation) count += 1;
+    if (debouncedBudgetMinLakhs !== "" || debouncedBudgetMaxLakhs !== "") count += 1;
+    if (timelineFilter !== "all") count += 1;
+    if (hasReqFilter !== "all") count += 1;
+    return count;
+  }, [
+    statusFilter,
+    priorityFilter,
+    sourceFilter,
+    ownerFilter,
+    dateFrom,
+    dateTo,
+    followUpOnly,
+    reqTypeFilter,
+    propTypeFilter,
+    bhkFilter,
+    debouncedLocation,
+    debouncedBudgetMinLakhs,
+    debouncedBudgetMaxLakhs,
+    timelineFilter,
+    hasReqFilter,
+  ]);
+
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
+    <div className="w-full max-w-7xl mx-auto min-w-0 space-y-4 sm:space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            {viewMode === "pipeline" ? "Lead Pipeline" : statusFilter === "closed_won" ? "Closed Deals" : "Leads"}
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Manage your leads, priorities, requirements &amp; follow-ups ({totalCount} total)
-          </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              {viewMode === "pipeline" ? "Lead Pipeline" : statusFilter === "closed_won" ? "Closed Deals" : "Leads"}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              {totalCount} total {totalCount === 1 ? "lead" : "leads"} · priorities, requirements &amp; follow-ups
+            </p>
+          </div>
+
+          <Button
+            size="sm"
+            onClick={() => {
+              setEditingLead(null);
+              setFormOpen(true);
+            }}
+            className="sm:hidden shrink-0 min-h-[44px] px-3.5 bg-[#0F172A] hover:bg-slate-800 text-white font-semibold"
+          >
+            <Plus className="w-4 h-4 mr-1" />
+            Add Lead
+          </Button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
             {[
-              { id: "cards", label: "Cards", icon: LayoutGrid },
-              { id: "pipeline", label: "Pipeline", icon: Kanban },
-              { id: "table", label: "Table", icon: Table2 },
+              { id: "cards", label: "Cards", icon: LayoutGrid, mobileVisible: true },
+              { id: "pipeline", label: "Pipeline", icon: Kanban, mobileVisible: true },
+              { id: "table", label: "Table", icon: Table2, mobileVisible: false },
             ].map((v) => {
               const Icon = v.icon;
               const active = viewMode === v.id;
@@ -374,7 +431,9 @@ export const CrmLeadsPage: React.FC = () => {
                   key={v.id}
                   type="button"
                   onClick={() => setViewMode(v.id as "cards" | "pipeline" | "table")}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium ${
+                  className={`${
+                    v.mobileVisible ? "inline-flex" : "hidden md:inline-flex"
+                  } items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-md text-xs font-medium ${
                     active ? "bg-[#0F172A] text-white" : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -389,7 +448,7 @@ export const CrmLeadsPage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => void loadLeads()}
-            className="bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+            className="bg-white border-slate-200 text-slate-700 hover:bg-slate-50 min-h-[36px]"
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -401,10 +460,11 @@ export const CrmLeadsPage: React.FC = () => {
               size="sm"
               disabled={exporting || totalCount === 0}
               onClick={handleExportCsv}
-              className="bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+              className="bg-white border-slate-200 text-slate-700 hover:bg-slate-50 min-h-[36px]"
             >
               {exporting ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <Download className="w-3.5 h-3.5 mr-1.5" />}
-              Export CSV
+              <span className="hidden sm:inline">Export CSV</span>
+              <span className="sm:hidden">CSV</span>
             </Button>
           )}
 
@@ -414,7 +474,7 @@ export const CrmLeadsPage: React.FC = () => {
               setEditingLead(null);
               setFormOpen(true);
             }}
-            className="bg-[#0F172A] hover:bg-slate-800 text-white font-semibold"
+            className="hidden sm:inline-flex bg-[#0F172A] hover:bg-slate-800 text-white font-semibold"
           >
             <Plus className="w-4 h-4 mr-1" />
             Add Lead
@@ -423,19 +483,21 @@ export const CrmLeadsPage: React.FC = () => {
       </div>
 
       {/* Filters Card */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-2xs">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
-          <div className="relative lg:col-span-2">
+      <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3 shadow-2xs w-full min-w-0">
+        {/* Search Input (Full-width on mobile) */}
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-2.5">
+          <div className="relative md:col-span-2 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
-              type="text"
-              placeholder="Search by name, phone, email, project..."
+              type="search"
+              placeholder="Search name, phone, email, project..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full h-9 bg-slate-50 border border-slate-200 focus:border-[#0F172A] rounded-lg pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 outline-none"
+              className="w-full h-11 md:h-9 bg-slate-50 border border-slate-200 focus:border-[#0F172A] rounded-lg pl-9 pr-3 text-base md:text-xs text-slate-900 placeholder:text-slate-400 outline-none"
             />
           </div>
 
+          {/* Desktop Quick Selects */}
           <select
             aria-label="Filter by Status"
             value={statusFilter}
@@ -443,7 +505,7 @@ export const CrmLeadsPage: React.FC = () => {
               setStatusFilter(e.target.value as CrmLeadStatus | "all");
               setPage(1);
             }}
-            className="h-9 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs text-slate-700 outline-none"
+            className="hidden md:block h-9 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs text-slate-700 outline-none"
           >
             <option value="all">All Statuses</option>
             {LEAD_STATUS_OPTIONS.map((o) => (
@@ -457,7 +519,7 @@ export const CrmLeadsPage: React.FC = () => {
             aria-label="Filter by Priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="h-9 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs text-slate-700 outline-none"
+            className="hidden md:block h-9 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs text-slate-700 outline-none"
           >
             <option value="all">All Priorities</option>
             <option value="hot">Hot</option>
@@ -472,7 +534,7 @@ export const CrmLeadsPage: React.FC = () => {
               setSourceFilter(e.target.value);
               setPage(1);
             }}
-            className="h-9 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs text-slate-700 outline-none"
+            className="hidden md:block h-9 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs text-slate-700 outline-none"
           >
             <option value="all">All Sources</option>
             {availableSources.map((src) => (
@@ -482,7 +544,7 @@ export const CrmLeadsPage: React.FC = () => {
             ))}
           </select>
 
-          <div className="flex gap-1.5">
+          <div className="hidden md:flex gap-1.5">
             <Button
               type="button"
               variant="outline"
@@ -491,9 +553,9 @@ export const CrmLeadsPage: React.FC = () => {
               className="flex-1 h-9 bg-slate-50 border-slate-200 text-slate-700 text-xs"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 mr-1.5" />
-              More Filters
+              More Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
             </Button>
-            {(searchInput || statusFilter !== "all" || sourceFilter !== "all" || priorityFilter !== "all" || ownerFilter !== "all" || dateFrom || dateTo || reqTypeFilter !== "all") && (
+            {(searchInput || activeFilterCount > 0) && (
               <Button
                 type="button"
                 variant="outline"
@@ -508,8 +570,96 @@ export const CrmLeadsPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Mobile Horizontally Scrollable Quick Filters */}
+        <div className="md:hidden flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none -mx-0.5 px-0.5">
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen(true)}
+            className={`inline-flex items-center gap-1.5 shrink-0 h-10 px-3 rounded-lg border text-xs font-semibold ${
+              activeFilterCount > 0
+                ? "bg-[#0F172A] text-white border-[#0F172A]"
+                : "bg-slate-50 text-slate-700 border-slate-200"
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            More Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+          </button>
+
+          <select
+            aria-label="Mobile Filter by Status"
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value as CrmLeadStatus | "all");
+              setPage(1);
+            }}
+            className="shrink-0 h-10 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs font-medium text-slate-700 outline-none max-w-[150px]"
+          >
+            <option value="all">All Statuses</option>
+            {LEAD_STATUS_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Mobile Filter by Priority"
+            value={priorityFilter}
+            onChange={(e) => setPriorityFilter(e.target.value)}
+            className="shrink-0 h-10 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs font-medium text-slate-700 outline-none"
+          >
+            <option value="all">Priority: All</option>
+            <option value="hot">Hot</option>
+            <option value="warm">Warm</option>
+            <option value="cold">Cold</option>
+          </select>
+
+          <select
+            aria-label="Mobile Filter by Source"
+            value={sourceFilter}
+            onChange={(e) => {
+              setSourceFilter(e.target.value);
+              setPage(1);
+            }}
+            className="shrink-0 h-10 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs font-medium text-slate-700 outline-none max-w-[140px]"
+          >
+            <option value="all">All Sources</option>
+            {availableSources.map((src) => (
+              <option key={src} value={src}>
+                {src}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => {
+              setFollowUpOnly((v) => !v);
+              setPage(1);
+            }}
+            className={`shrink-0 h-10 px-3 rounded-lg border text-xs font-medium ${
+              followUpOnly
+                ? "bg-amber-50 text-amber-800 border-amber-300"
+                : "bg-slate-50 text-slate-700 border-slate-200"
+            }`}
+          >
+            Has Follow-up
+          </button>
+
+          {(searchInput || activeFilterCount > 0) && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="shrink-0 h-10 px-3 rounded-lg border border-red-200 bg-red-50 text-red-700 text-xs font-medium inline-flex items-center gap-1"
+            >
+              <X className="w-3.5 h-3.5" />
+              Reset
+            </button>
+          )}
+        </div>
+
         {showReqFilters && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-slate-100">
+          <div className="hidden md:grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-slate-100">
             <select
               aria-label="Filter by Owner"
               value={ownerFilter}
@@ -621,11 +771,46 @@ export const CrmLeadsPage: React.FC = () => {
                 </option>
               ))}
             </select>
+
+            <input
+              type="date"
+              aria-label="Created From Date"
+              value={dateFrom}
+              onChange={(e) => {
+                setDateFrom(e.target.value);
+                setPage(1);
+              }}
+              className="h-9 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs text-slate-700"
+            />
+
+            <input
+              type="date"
+              aria-label="Created To Date"
+              value={dateTo}
+              onChange={(e) => {
+                setDateTo(e.target.value);
+                setPage(1);
+              }}
+              className="h-9 bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-xs text-slate-700"
+            />
+
+            <label className="h-9 bg-slate-50 border border-slate-200 rounded-lg px-3 flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={followUpOnly}
+                onChange={(e) => {
+                  setFollowUpOnly(e.target.checked);
+                  setPage(1);
+                }}
+                className="rounded border-slate-300"
+              />
+              Has Follow-up Scheduled
+            </label>
           </div>
         )}
       </div>
 
-      {/* Main Content: Cards | Pipeline | Table */}
+      {/* Main Content: Mobile always uses Full-Width Cards (unless Pipeline); Desktop uses Cards | Pipeline | Table */}
       {loading ? (
         <div className="bg-white border border-slate-200 rounded-xl py-16 text-center text-slate-500 text-sm">
           <Loader2 className="w-6 h-6 animate-spin text-[#0F172A] mx-auto mb-2" />
@@ -635,146 +820,13 @@ export const CrmLeadsPage: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-xl py-16 text-center text-slate-500 text-sm">
           No leads match your current filters.
         </div>
-      ) : viewMode === "cards" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {visibleLeads.map((lead) => {
-            const req = requirementsByLeadId[lead.id];
-            const prio = getLeadTemperature(lead.status);
-            const isOverdue = lead.follow_up_at && new Date(lead.follow_up_at).getTime() < Date.now();
-            const loc = req?.preferred_locations?.length ? req.preferred_locations.join(", ") : lead.preferred_location;
-            const bhk = req?.bhk_configs?.length ? `${req.bhk_configs.join("/")} BHK` : lead.looking_for;
-            return (
-              <div
-                key={lead.id}
-                className="bg-white border border-slate-200 rounded-xl p-4 hover:border-slate-300 transition-colors shadow-2xs flex flex-col justify-between gap-3"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedLead(lead);
-                        setDetailOpen(true);
-                      }}
-                      className="text-left group"
-                    >
-                      <div className="font-semibold text-sm text-slate-900 group-hover:underline">
-                        {lead.full_name || "Unnamed Prospect"}
-                      </div>
-                      <div className="text-xs font-mono text-slate-500 mt-0.5">{lead.phone}</div>
-                    </button>
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-semibold uppercase ${
-                          PRIORITY_BADGE[prio] ?? PRIORITY_BADGE.warm
-                        }`}
-                      >
-                        {prio === "hot" && <Flame className="w-2.5 h-2.5" />}
-                        {prio}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span
-                      className={`px-2 py-0.5 rounded-md border font-medium capitalize ${
-                        LIGHT_STATUS_BADGE[lead.status] ?? LIGHT_STATUS_BADGE.new
-                      }`}
-                    >
-                      {lead.status.replace(/_/g, " ")}
-                    </span>
-                    {bhk && (
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium truncate max-w-[160px]">
-                        {bhk}
-                      </span>
-                    )}
-                    {loc && (
-                      <span className="inline-flex items-center gap-0.5 text-slate-500 truncate max-w-[150px]">
-                        <MapPin className="w-3 h-3 shrink-0" />
-                        {loc}
-                      </span>
-                    )}
-                  </div>
-
-                  {(req?.budget_min_inr != null || req?.budget_max_inr != null || lead.project_name) && (
-                    <div className="text-xs text-slate-600 flex flex-wrap items-center gap-2">
-                      {lead.project_name && <span className="font-medium text-slate-800">{lead.project_name}</span>}
-                      {(req?.budget_min_inr != null || req?.budget_max_inr != null) && (
-                        <span className="text-emerald-700 font-semibold">
-                          {formatBudgetRange(req.budget_min_inr, req.budget_max_inr)}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {isOverdue && (
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1">
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      Follow-up overdue: {formatDisplayDateTime(lead.follow_up_at!)}
-                    </div>
-                  )}
-                </div>
-
-                <div className="pt-2.5 border-t border-slate-100 space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                    <span>Updated {formatDisplayDateTime(lead.updated_at || lead.created_at)}</span>
-                    <span className="capitalize">{lead.source}</span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <a
-                      href={formatTelHref(lead.phone)}
-                      className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                      Call
-                    </a>
-                    <a
-                      href={formatWhatsAppHref(lead.phone, lead.normalized_phone)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
-                    >
-                      <MessageSquare className="w-3.5 h-3.5" />
-                      WhatsApp
-                    </a>
-                    <select
-                      aria-label={`Change status for ${lead.full_name || lead.phone}`}
-                      value={lead.status}
-                      onChange={(e) => void handleInlineStatusChange(lead.id, e.target.value as CrmLeadStatus)}
-                      className="flex-1 h-8 rounded-lg border border-slate-200 bg-slate-50 px-2 text-[11px] font-medium text-slate-700 outline-none"
-                    >
-                      {LEAD_STATUS_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      title="Details & Requirements"
-                      onClick={() => {
-                        setSelectedLead(lead);
-                        setDetailOpen(true);
-                      }}
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
       ) : viewMode === "pipeline" ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 w-full min-w-0">
           {["new", "contacted", "qualified", "site_visit_scheduled", "site_visit_completed", "negotiation", "closed_won"].map(
             (stage) => {
               const stageLeads = visibleLeads.filter((l) => l.status === stage);
               return (
-                <div key={stage} className="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
+                <div key={stage} className="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5 min-w-0">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                     <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                       {stage.replace(/_/g, " ")}
@@ -809,110 +861,555 @@ export const CrmLeadsPage: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th className="py-3 px-4">Customer</th>
-                  <th className="py-3 px-4">Requirement &amp; Project</th>
-                  <th className="py-3 px-4">Owner</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Follow-Up</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {visibleLeads.map((lead) => {
-                  const owner = lead.assigned_to ? staffLookup.get(lead.assigned_to) : null;
-                  const req = requirementsByLeadId[lead.id];
-                  const followUpOverdue = lead.follow_up_at && new Date(lead.follow_up_at).getTime() < Date.now();
-                  return (
-                    <tr
-                      key={lead.id}
-                      onClick={() => {
-                        setSelectedLead(lead);
-                        setDetailOpen(true);
-                      }}
-                      className="hover:bg-slate-50 cursor-pointer"
-                    >
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-900">{lead.full_name || "Unnamed Prospect"}</div>
-                        <div className="text-slate-500 font-mono">{lead.phone}</div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="text-slate-700 font-medium">{lead.project_name || lead.looking_for || "General"}</div>
-                        {(req?.budget_min_inr != null || req?.budget_max_inr != null) && (
-                          <div className="text-emerald-700 font-medium">
-                            {formatBudgetRange(req.budget_min_inr, req.budget_max_inr)}
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 text-slate-600">
-                        <span className="inline-flex items-center gap-1">
-                          <UserCheck className="w-3.5 h-3.5 text-slate-400" />
-                          {owner ? owner.full_name : "Unassigned"}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
-                        <select
-                          aria-label={`Status for ${lead.full_name || lead.phone}`}
-                          value={lead.status}
-                          onChange={(e) => void handleInlineStatusChange(lead.id, e.target.value as CrmLeadStatus)}
-                          className={`text-xs font-medium px-2 py-1 rounded-md border outline-none ${
-                            LIGHT_STATUS_BADGE[lead.status] ?? LIGHT_STATUS_BADGE.new
+        <>
+          {/* Full-width stacked customer cards: visible in Cards mode always, AND on mobile (< md) even when Table is selected on desktop */}
+          <div
+            className={`${
+              viewMode === "table" ? "grid md:hidden" : "grid"
+            } grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 w-full min-w-0`}
+          >
+            {visibleLeads.map((lead) => {
+              const req = requirementsByLeadId[lead.id];
+              const prio = getLeadTemperature(lead.status);
+              const isOverdue = lead.follow_up_at && new Date(lead.follow_up_at).getTime() < Date.now();
+              const loc = req?.preferred_locations?.length ? req.preferred_locations.join(", ") : lead.preferred_location;
+              const bhk = req?.bhk_configs?.length ? `${req.bhk_configs.join("/")} BHK` : lead.looking_for;
+              return (
+                <div
+                  key={lead.id}
+                  className="w-full min-w-0 bg-white border border-slate-200 rounded-xl p-4 hover:border-slate-300 transition-colors shadow-2xs flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2.5 min-w-0">
+                    <div className="flex items-start justify-between gap-2 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedLead(lead);
+                          setDetailOpen(true);
+                        }}
+                        className="text-left group min-w-0 flex-1"
+                      >
+                        <div className="font-semibold text-base sm:text-sm text-slate-900 group-hover:underline break-words">
+                          {lead.full_name || "Unnamed Prospect"}
+                        </div>
+                        <div className="text-xs font-mono text-slate-500 mt-0.5">{lead.phone}</div>
+                      </button>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-semibold uppercase ${
+                            PRIORITY_BADGE[prio] ?? PRIORITY_BADGE.warm
                           }`}
                         >
-                          {LEAD_STATUS_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
+                          {prio === "hot" && <Flame className="w-2.5 h-2.5" />}
+                          {prio}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span
+                        className={`px-2 py-0.5 rounded-md border font-medium capitalize ${
+                          LIGHT_STATUS_BADGE[lead.status] ?? LIGHT_STATUS_BADGE.new
+                        }`}
+                      >
+                        {lead.status.replace(/_/g, " ")}
+                      </span>
+                      {bhk && (
+                        <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium break-words max-w-full">
+                          {bhk}
+                        </span>
+                      )}
+                      {loc && (
+                        <span className="inline-flex items-center gap-0.5 text-slate-600 max-w-full break-words">
+                          <MapPin className="w-3 h-3 shrink-0 text-slate-400" />
+                          <span>{loc}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    {(req?.budget_min_inr != null || req?.budget_max_inr != null || lead.project_name) && (
+                      <div className="text-xs text-slate-600 flex flex-wrap items-center gap-2">
+                        {lead.project_name && <span className="font-medium text-slate-800">{lead.project_name}</span>}
+                        {(req?.budget_min_inr != null || req?.budget_max_inr != null) && (
+                          <span className="text-emerald-700 font-semibold">
+                            {formatBudgetRange(req.budget_min_inr, req.budget_max_inr)}
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {lead.follow_up_at && (
+                      <div
+                        className={`flex items-center gap-1.5 text-[11px] font-medium rounded-lg px-2.5 py-1.5 border ${
+                          isOverdue
+                            ? "text-red-700 bg-red-50 border-red-200"
+                            : "text-slate-700 bg-slate-50 border-slate-200"
+                        }`}
+                      >
+                        {isOverdue ? (
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <CalendarClock className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                        )}
+                        <span className="min-w-0 break-words">
+                          {isOverdue ? "Follow-up overdue: " : "Next follow-up: "}
+                          {formatDisplayDateTime(lead.follow_up_at)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-2.5 border-t border-slate-100 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                      <span>Updated {formatDisplayDateTime(lead.updated_at || lead.created_at)}</span>
+                      <span className="capitalize">{lead.source}</span>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="grid grid-cols-2 gap-2">
+                        <a
+                          href={formatTelHref(lead.phone)}
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          <Phone className="w-3.5 h-3.5" />
+                          Call
+                        </a>
+                        <a
+                          href={formatWhatsAppHref(lead.phone, lead.normalized_phone)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          WhatsApp
+                        </a>
+                      </div>
+
+                      <div className="flex items-center gap-2 min-w-0">
+                        <select
+                          aria-label={`Change status for ${lead.full_name || lead.phone}`}
+                          value={lead.status}
+                          onChange={(e) => void handleInlineStatusChange(lead.id, e.target.value as CrmLeadStatus)}
+                          className="flex-1 min-w-0 h-10 sm:h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 outline-none"
+                        >
+                          {LEAD_STATUS_OPTIONS.map((o) => (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
                             </option>
                           ))}
                         </select>
-                      </td>
-                      <td className="py-3 px-4 text-slate-500">
-                        {lead.follow_up_at ? (
-                          <span className={followUpOverdue ? "text-red-600 font-medium" : "text-slate-600"}>
-                            <CalendarClock className="inline w-3 h-3 mr-1" />
-                            {formatDisplayDateTime(lead.follow_up_at)}
-                          </span>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                        <div className="inline-flex items-center gap-1">
-                          <a href={formatTelHref(lead.phone)} className="p-1.5 rounded border border-slate-200 text-slate-700 hover:bg-slate-50">
-                            <Phone className="w-3.5 h-3.5" />
-                          </a>
-                          <a
-                            href={formatWhatsAppHref(lead.phone, lead.normalized_phone)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-1.5 rounded border border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
-                          >
-                            <MessageSquare className="w-3.5 h-3.5" />
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingLead(lead);
-                              setFormOpen(true);
-                            }}
-                            className="p-1.5 rounded border border-slate-200 text-slate-700 hover:bg-slate-50"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        <button
+                          type="button"
+                          title="Edit Lead"
+                          aria-label="Edit Lead"
+                          onClick={() => {
+                            setEditingLead(lead);
+                            setFormOpen(true);
+                          }}
+                          className="min-h-[40px] min-w-[40px] sm:min-h-[36px] sm:min-w-[36px] inline-flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Details & Requirements"
+                          aria-label="Details & Requirements"
+                          onClick={() => {
+                            setSelectedLead(lead);
+                            setDetailOpen(true);
+                          }}
+                          className="min-h-[40px] px-2.5 sm:min-h-[36px] inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>More</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
+
+          {/* Desktop Table View (hidden on mobile < md so narrow columns never squeeze on phone) */}
+          {viewMode === "table" && (
+            <div className="hidden md:block bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Leads directory table">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th className="py-3 px-4">Customer</th>
+                      <th className="py-3 px-4">Requirement &amp; Project</th>
+                      <th className="py-3 px-4">Owner</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4">Follow-Up</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs">
+                    {visibleLeads.map((lead) => {
+                      const owner = lead.assigned_to ? staffLookup.get(lead.assigned_to) : null;
+                      const req = requirementsByLeadId[lead.id];
+                      const followUpOverdue = lead.follow_up_at && new Date(lead.follow_up_at).getTime() < Date.now();
+                      return (
+                        <tr
+                          key={lead.id}
+                          onClick={() => {
+                            setSelectedLead(lead);
+                            setDetailOpen(true);
+                          }}
+                          className="hover:bg-slate-50 cursor-pointer"
+                        >
+                          <td className="py-3 px-4">
+                            <div className="font-semibold text-slate-900">{lead.full_name || "Unnamed Prospect"}</div>
+                            <div className="text-slate-500 font-mono">{lead.phone}</div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="text-slate-700 font-medium">{lead.project_name || lead.looking_for || "General"}</div>
+                            {(req?.budget_min_inr != null || req?.budget_max_inr != null) && (
+                              <div className="text-emerald-700 font-medium">
+                                {formatBudgetRange(req.budget_min_inr, req.budget_max_inr)}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-slate-600">
+                            <span className="inline-flex items-center gap-1">
+                              <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                              {owner ? owner.full_name : "Unassigned"}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
+                            <select
+                              aria-label={`Status for ${lead.full_name || lead.phone}`}
+                              value={lead.status}
+                              onChange={(e) => void handleInlineStatusChange(lead.id, e.target.value as CrmLeadStatus)}
+                              className={`text-xs font-medium px-2 py-1 rounded-md border outline-none ${
+                                LIGHT_STATUS_BADGE[lead.status] ?? LIGHT_STATUS_BADGE.new
+                              }`}
+                            >
+                              {LEAD_STATUS_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="py-3 px-4 text-slate-500">
+                            {lead.follow_up_at ? (
+                              <span className={followUpOverdue ? "text-red-600 font-medium" : "text-slate-600"}>
+                                <CalendarClock className="inline w-3 h-3 mr-1" />
+                                {formatDisplayDateTime(lead.follow_up_at)}
+                              </span>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                            <div className="inline-flex items-center gap-1">
+                              <a href={formatTelHref(lead.phone)} className="p-1.5 rounded border border-slate-200 text-slate-700 hover:bg-slate-50">
+                                <Phone className="w-3.5 h-3.5" />
+                              </a>
+                              <a
+                                href={formatWhatsAppHref(lead.phone, lead.normalized_phone)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-1.5 rounded border border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5" />
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingLead(lead);
+                                  setFormOpen(true);
+                                }}
+                                className="p-1.5 rounded border border-slate-200 text-slate-700 hover:bg-slate-50"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </>
       )}
+
+      {/* Mobile Bottom Sheet for Advanced Filters */}
+      <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+        <SheetContent
+          side="bottom"
+          className="bg-white text-slate-900 border-t border-slate-200 rounded-t-2xl p-0 max-h-[88dvh] flex flex-col overscroll-contain"
+        >
+          <SheetHeader className="px-4 py-3.5 border-b border-slate-200 text-left shrink-0 pr-12">
+            <SheetTitle className="text-base font-bold text-slate-900">Filter Leads</SheetTitle>
+            <SheetDescription className="text-xs text-slate-500">
+              Narrow down leads by status, category, owner, date range &amp; requirements.
+            </SheetDescription>
+          </SheetHeader>
+
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 space-y-3 text-sm">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+              <select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value as CrmLeadStatus | "all");
+                  setPage(1);
+                }}
+                className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+              >
+                <option value="all">All Statuses</option>
+                {LEAD_STATUS_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Priority</label>
+                <select
+                  value={priorityFilter}
+                  onChange={(e) => setPriorityFilter(e.target.value)}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+                >
+                  <option value="all">All</option>
+                  <option value="hot">Hot</option>
+                  <option value="warm">Warm</option>
+                  <option value="cold">Cold</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+                <select
+                  value={reqTypeFilter}
+                  onChange={(e) => {
+                    setReqTypeFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+                >
+                  <option value="all">All Categories</option>
+                  {REQUIREMENT_TYPE_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Source</label>
+                <select
+                  value={sourceFilter}
+                  onChange={(e) => {
+                    setSourceFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+                >
+                  <option value="all">All Sources</option>
+                  {availableSources.map((src) => (
+                    <option key={src} value={src}>{src}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Lead Owner</label>
+                <select
+                  value={ownerFilter}
+                  onChange={(e) => {
+                    setOwnerFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+                >
+                  <option value="all">All Owners</option>
+                  <option value="unassigned">Unassigned</option>
+                  {staffDirectory.map((s) => (
+                    <option key={s.user_id} value={s.user_id}>{s.full_name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Date From</label>
+                <input
+                  type="date"
+                  value={dateFrom}
+                  onChange={(e) => {
+                    setDateFrom(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Date To</label>
+                <input
+                  type="date"
+                  value={dateTo}
+                  onChange={(e) => {
+                    setDateTo(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Property Type</label>
+                <select
+                  value={propTypeFilter}
+                  onChange={(e) => {
+                    setPropTypeFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+                >
+                  <option value="all">All Types</option>
+                  {PROPERTY_TYPE_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">BHK</label>
+                <select
+                  value={bhkFilter}
+                  onChange={(e) => {
+                    setBhkFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+                >
+                  <option value="all">All BHK</option>
+                  {[1, 2, 3, 4, 5].map((b) => (
+                    <option key={b} value={String(b)}>{b === 5 ? "5+ BHK" : `${b} BHK`}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Preferred Location</label>
+              <input
+                type="text"
+                placeholder="e.g. Kokapet / Neopolis"
+                value={locationInput}
+                onChange={(e) => setLocationInput(e.target.value)}
+                className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Min Budget (₹L)</label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  placeholder="Min Lakhs"
+                  value={budgetMinLakhs}
+                  onChange={(e) => setBudgetMinLakhs(e.target.value)}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Max Budget (₹L)</label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  placeholder="Max Lakhs"
+                  value={budgetMaxLakhs}
+                  onChange={(e) => setBudgetMaxLakhs(e.target.value)}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Timeline</label>
+                <select
+                  value={timelineFilter}
+                  onChange={(e) => {
+                    setTimelineFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+                >
+                  <option value="all">All Timelines</option>
+                  {BUYING_TIMELINE_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Has Requirement</label>
+                <select
+                  value={hasReqFilter}
+                  onChange={(e) => {
+                    setHasReqFilter(e.target.value as "all" | "yes" | "no");
+                    setPage(1);
+                  }}
+                  className="w-full h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900"
+                >
+                  <option value="all">Any</option>
+                  <option value="yes">With Profile</option>
+                  <option value="no">Without Profile</option>
+                </select>
+              </div>
+            </div>
+
+            <label className="h-11 bg-slate-50 border border-slate-200 rounded-lg px-3 flex items-center gap-2.5 text-sm font-medium text-slate-800 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={followUpOnly}
+                onChange={(e) => {
+                  setFollowUpOnly(e.target.checked);
+                  setPage(1);
+                }}
+                className="w-4 h-4 rounded border-slate-300"
+              />
+              Has Follow-up Scheduled
+            </label>
+          </div>
+
+          <div className="px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 bg-white flex items-center gap-2.5 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                resetFilters();
+                setMobileFiltersOpen(false);
+              }}
+              className="flex-1 h-11 border-slate-200 text-slate-700"
+            >
+              Reset
+            </Button>
+            <Button
+              type="button"
+              onClick={() => setMobileFiltersOpen(false)}
+              className="flex-1 h-11 bg-[#0F172A] hover:bg-slate-800 text-white font-semibold"
+            >
+              Apply Filters
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Server-Side Pagination */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-500">

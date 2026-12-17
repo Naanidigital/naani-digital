@@ -336,7 +336,7 @@ export const CrmProjectReviewPage: React.FC = () => {
   const allChecklistPassed = Object.values(verificationChecklist).every(Boolean);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-0 sm:p-2 lg:p-4 max-w-7xl mx-auto min-w-0 space-y-5 sm:space-y-6">
       {/* Back Button & Top Navigation */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <Link

@@ -115,8 +115,8 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-4 sm:space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold text-slate-900">Business Automation &amp; Intelligence</h1>
@@ -162,7 +162,7 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5">
+      <div className="flex overflow-x-auto sm:flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 scrollbar-none">
         {TABS.map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
@@ -171,7 +171,7 @@ export const CrmBusinessIntelligencePage: React.FC = () => {
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 sm:py-1.5 text-xs font-medium transition whitespace-nowrap ${
                 active ? "bg-[#0F172A] text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >

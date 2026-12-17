@@ -123,15 +123,15 @@ export const CrmRemindersPage: React.FC = () => {
   const list = buckets[section];
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Reminders</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-4 sm:space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Reminders</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Due now, today&apos;s callbacks, upcoming tasks &amp; completed history
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => void loadData()} className="bg-white border-slate-200 text-slate-700">
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -210,7 +210,7 @@ export const CrmRemindersPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:shrink-0">
                   {fu.status === "pending" && (
                     <>
                       <Button
@@ -221,7 +221,7 @@ export const CrmRemindersPage: React.FC = () => {
                           setReschedTarget(fu);
                           setReschedDateTime(fu.scheduled_at.slice(0, 16));
                         }}
-                        className="h-8 text-xs bg-white border-slate-200 text-slate-700"
+                        className="flex-1 sm:flex-initial h-10 sm:h-8 text-xs bg-white border-slate-200 text-slate-700"
                       >
                         <CalendarClock className="w-3.5 h-3.5 mr-1" />
                         Reschedule
@@ -230,7 +230,7 @@ export const CrmRemindersPage: React.FC = () => {
                         size="sm"
                         disabled={busyId === fu.id}
                         onClick={() => void handleMarkDone(fu)}
-                        className="h-8 text-xs bg-[#0F172A] hover:bg-slate-800 text-white"
+                        className="flex-1 sm:flex-initial h-10 sm:h-8 text-xs bg-[#0F172A] hover:bg-slate-800 text-white"
                       >
                         <Check className="w-3.5 h-3.5 mr-1" />
                         Done
@@ -239,7 +239,7 @@ export const CrmRemindersPage: React.FC = () => {
                   )}
                   <Link
                     to={`/crm/leads?leadId=${fu.lead_id}`}
-                    className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center justify-center gap-1 px-3 h-10 sm:h-8 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
                   >
                     Open Lead <ExternalLink className="w-3 h-3" />
                   </Link>

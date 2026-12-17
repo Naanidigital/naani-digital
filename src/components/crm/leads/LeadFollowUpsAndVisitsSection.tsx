@@ -496,13 +496,13 @@ export const LeadFollowUpsAndVisitsSection: React.FC<LeadFollowUpsAndVisitsSecti
                           type="datetime-local"
                           value={reschedFuDateTime}
                           onChange={(e) => setReschedFuDateTime(e.target.value)}
-                          className="h-7 text-xs bg-slate-900 border-slate-800 text-slate-100 flex-1 min-w-[170px]"
+                          className="h-9 sm:h-7 text-xs bg-slate-900 border-slate-800 text-slate-100 w-full sm:flex-1 sm:min-w-[170px]"
                         />
                         <Input
                           value={reschedFuNote}
                           onChange={(e) => setReschedFuNote(e.target.value)}
                           placeholder="Reason/note"
-                          className="h-7 text-xs bg-slate-900 border-slate-800 text-slate-100 flex-1 min-w-[120px]"
+                          className="h-9 sm:h-7 text-xs bg-slate-900 border-slate-800 text-slate-100 w-full sm:flex-1 sm:min-w-[120px]"
                         />
                         <Button
                           type="button"

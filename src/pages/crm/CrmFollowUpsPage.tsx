@@ -569,7 +569,7 @@ export const CrmFollowUpsPage: React.FC = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-0 sm:p-2 lg:p-4 max-w-7xl mx-auto min-w-0 space-y-5 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

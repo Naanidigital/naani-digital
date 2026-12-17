@@ -168,16 +168,16 @@ export const CrmLayout: React.FC = () => {
   const projectRef = CRM_PROJECT_REF;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col md:flex-row font-sans">
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#F8FAFC] text-slate-900 flex flex-col md:flex-row font-sans">
       {/* Mobile Header */}
-      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 sticky top-0 z-30">
-        <Link to="/crm" className="flex items-center gap-2.5">
+      <header className="md:hidden flex items-center justify-between px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 bg-white border-b border-slate-200 sticky top-0 z-30 w-full min-w-0">
+        <Link to="/crm" className="flex items-center gap-2.5 min-w-0">
           <img
             src="/icons/crm-icon-192.png"
             alt="Naani Projects"
-            className="w-8 h-8 rounded-lg border border-slate-200 bg-white object-contain"
+            className="w-8 h-8 rounded-lg border border-slate-200 bg-white object-contain shrink-0"
           />
-          <div>
+          <div className="min-w-0 truncate">
             <span className="font-bold text-slate-900 text-sm">Naani CRM</span>
             {isStaging && (
               <span className="text-[10px] bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.2 rounded ml-1.5 uppercase font-mono font-bold">
@@ -187,18 +187,20 @@ export const CrmLayout: React.FC = () => {
           </div>
         </Link>
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 shrink-0"
           aria-label="Toggle menu"
+          aria-expanded={mobileMenuOpen}
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
-      </div>
+      </header>
 
-      {/* Fixed Left Sidebar */}
+      {/* Fixed Left Sidebar (Desktop) / Slide-over Drawer (Mobile) */}
       <aside
-        className={`fixed md:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-200 ease-in-out ${
-          mobileMenuOpen ? "translate-x-0 flex" : "-translate-x-full hidden md:flex md:translate-x-0"
+        className={`fixed md:sticky top-0 left-0 z-40 h-[100dvh] md:h-screen w-[min(85vw,18rem)] md:w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between overscroll-contain transition-transform duration-200 ease-in-out ${
+          mobileMenuOpen ? "translate-x-0 flex shadow-2xl" : "-translate-x-full hidden md:flex md:translate-x-0"
         }`}
       >
         <div className="flex flex-col min-h-0 flex-1">
@@ -280,7 +282,7 @@ export const CrmLayout: React.FC = () => {
         </div>
 
         {/* User Profile, Install PWA & Sign Out */}
-        <div className="p-3 border-t border-slate-200 bg-slate-50/70 space-y-2 shrink-0">
+        <div className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 bg-slate-50/70 space-y-2 shrink-0">
           <div className="px-2.5 py-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between">
             <div className="overflow-hidden">
               <div className="text-xs font-semibold text-slate-900 truncate">
@@ -328,16 +330,16 @@ export const CrmLayout: React.FC = () => {
 
       {/* Main Content Viewport */}
       <main
-        className={`flex-1 min-w-0 bg-[#F8FAFC] ${
+        className={`flex-1 w-full max-w-full min-w-0 bg-[#F8FAFC] ${
           isInbox
-            ? "h-[calc(100vh-57px)] md:h-screen overflow-hidden flex flex-col bg-slate-950 text-slate-100"
-            : "p-4 md:p-6 lg:p-8 overflow-y-auto"
+            ? "h-[calc(100dvh-61px)] md:h-screen overflow-hidden flex flex-col bg-slate-950 text-slate-100"
+            : "px-3 py-4 sm:px-5 sm:py-5 md:p-6 lg:p-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto"
         }`}
       >
         {isLightNativeRoute || isInbox ? (
           <Outlet />
         ) : (
-          <div className="bg-slate-950 text-slate-100 rounded-2xl border border-slate-200 p-4 md:p-6 shadow-xs">
+          <div className="w-full min-w-0 bg-slate-950 text-slate-100 rounded-xl sm:rounded-2xl border border-slate-200 p-3 sm:p-4 md:p-6 shadow-xs overflow-x-clip">
             <Outlet />
           </div>
         )}

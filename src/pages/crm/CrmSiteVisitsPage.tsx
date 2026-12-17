@@ -149,13 +149,13 @@ export const CrmSiteVisitsPage: React.FC = () => {
   const activeVisits = activeTab === "scheduled" ? scheduled : activeTab === "completed" ? completed : cancelled;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Site Visits</h1>
-          <p className="text-sm text-slate-500 mt-0.5">Scheduled property visits, feedback &amp; appointment status</p>
+    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-4 sm:space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Site Visits</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Scheduled property visits, feedback &amp; appointment status</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => void loadData()} className="bg-white border-slate-200 text-slate-700">
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -169,7 +169,7 @@ export const CrmSiteVisitsPage: React.FC = () => {
       </div>
 
       {/* Section Tabs */}
-      <div className="flex flex-wrap gap-1.5 bg-white border border-slate-200 rounded-xl p-1.5">
+      <div className="flex overflow-x-auto sm:flex-wrap gap-1.5 bg-white border border-slate-200 rounded-xl p-1.5 scrollbar-none">
         {[
           { id: "scheduled", label: `Scheduled (${scheduled.length})` },
           { id: "needs_scheduling", label: `Needs Scheduling (${needsScheduling.length})` },
@@ -180,7 +180,7 @@ export const CrmSiteVisitsPage: React.FC = () => {
             key={t.id}
             type="button"
             onClick={() => setActiveTab(t.id as typeof activeTab)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`shrink-0 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
               activeTab === t.id ? "bg-[#0F172A] text-white" : "text-slate-600 hover:bg-slate-100"
             }`}
           >
@@ -321,18 +321,18 @@ export const CrmSiteVisitsPage: React.FC = () => {
               Creates a new visit record while preserving historical appointment records.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-3 py-2 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-2 text-xs">
             <div>
               <label className="block mb-1 font-medium">Visit Date</label>
-              <Input type="date" value={reschedDate} onChange={(e) => setReschedDate(e.target.value)} />
+              <Input type="date" value={reschedDate} onChange={(e) => setReschedDate(e.target.value)} className="h-11 sm:h-9 text-base sm:text-xs" />
             </div>
             <div>
               <label className="block mb-1 font-medium">Visit Time</label>
-              <Input type="time" value={reschedTime} onChange={(e) => setReschedTime(e.target.value)} />
+              <Input type="time" value={reschedTime} onChange={(e) => setReschedTime(e.target.value)} className="h-11 sm:h-9 text-base sm:text-xs" />
             </div>
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <label className="block mb-1 font-medium">Notes</label>
-              <Textarea value={reschedNotes} onChange={(e) => setReschedNotes(e.target.value)} placeholder="Reason for rescheduling" />
+              <Textarea value={reschedNotes} onChange={(e) => setReschedNotes(e.target.value)} placeholder="Reason for rescheduling" className="text-base sm:text-xs" />
             </div>
           </div>
           <DialogFooter>

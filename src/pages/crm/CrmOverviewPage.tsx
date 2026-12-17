@@ -244,15 +244,15 @@ export const CrmOverviewPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="w-full min-w-0 space-y-5 sm:space-y-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Sales Command Center</h1>
-          <p className="text-sm text-slate-500 mt-0.5">Your real estate sales plan for today</p>
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Sales Command Center</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Your real estate sales plan for today</p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-slate-400 hidden sm:inline font-mono">
             {CRM_PROJECT_REF} · Synced {lastRefreshed.toLocaleTimeString()}
           </span>
@@ -315,17 +315,17 @@ export const CrmOverviewPage: React.FC = () => {
       )}
 
       {/* 10 Compact KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 w-full min-w-0">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:border-slate-300 transition-colors shadow-2xs"
+              className="min-w-0 bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col justify-between hover:border-slate-300 transition-colors shadow-2xs"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-500">{card.label}</span>
-                <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${card.iconBg}`}>
+              <div className="flex items-start justify-between gap-1.5 min-w-0">
+                <span className="text-[11px] sm:text-xs font-medium text-slate-500 break-words leading-snug">{card.label}</span>
+                <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${card.iconBg}`}>
                   <Icon className="w-3.5 h-3.5" />
                 </span>
               </div>
