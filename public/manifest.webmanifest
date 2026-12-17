@@ -1,0 +1,48 @@
+{
+  "id": "/crm",
+  "name": "Naani Projects CRM",
+  "short_name": "Naani CRM",
+  "description": "Real estate leads, customer requirements, follow-ups, interior design, bookings, brokerage, commissions & business intelligence CRM for Naani Projects.",
+  "categories": ["business", "productivity", "finance"],
+  "start_url": "/crm",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#090D16",
+  "background_color": "#090D16",
+  "icons": [
+    {
+      "src": "/icons/crm-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/crm-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/crm-icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "CRM Leads",
+      "short_name": "Leads",
+      "url": "/crm/leads",
+      "icons": [{ "src": "/icons/crm-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Follow-ups",
+      "short_name": "Follow-ups",
+      "url": "/crm/follow-ups",
+      "icons": [{ "src": "/icons/crm-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

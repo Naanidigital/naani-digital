@@ -1,0 +1,154 @@
+import React, { useEffect, useState } from "react";
+import { Download, Share, Smartphone, X } from "lucide-react";
+import { isRunningStandalonePwa } from "@/lib/pwa";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+}
+
+const DISMISS_STORAGE_KEY = "naani_crm_install_dismissed_v1";
+
+export const CrmInstallAppControl: React.FC = () => {
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isStandalone, setIsStandalone] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  const isIos =
+    typeof window !== "undefined" &&
+    /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+  useEffect(() => {
+    setIsStandalone(isRunningStandalonePwa());
+    try {
+      if (window.localStorage.getItem(DISMISS_STORAGE_KEY) === "1") {
+        setDismissed(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setIsStandalone(true);
+      setDeferredPrompt(null);
+      setHelpOpen(false);
+    };
+
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  if (isStandalone || dismissed) return null;
+
+  const handleDismiss = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setDismissed(true);
+    try {
+      window.localStorage.setItem(DISMISS_STORAGE_KEY, "1");
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleInstallClick = async () => {
+    if (deferredPrompt) {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice.outcome === "dismissed") {
+        try {
+          window.localStorage.setItem(DISMISS_STORAGE_KEY, "1");
+        } catch {
+          // ignore
+        }
+        setDismissed(true);
+      }
+      setDeferredPrompt(null);
+      return;
+    }
+    setHelpOpen(true);
+  };
+
+  return (
+    <>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => void handleInstallClick()}
+          className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 text-xs font-medium text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 rounded-lg transition-colors"
+        >
+          <Download className="w-3.5 h-3.5" />
+          Install CRM App
+        </button>
+        <button
+          type="button"
+          onClick={handleDismiss}
+          title="Dismiss install suggestion"
+          className="p-1.5 text-slate-500 hover:text-slate-300 rounded-lg hover:bg-slate-800"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
+        <DialogContent className="border-slate-800 bg-slate-900 text-slate-100 max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Smartphone className="w-4 h-4 text-amber-400" />
+              Install Naani Projects CRM
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Add Naani CRM to your home screen or desktop for fast standalone access at /crm.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 text-xs text-slate-300 py-1">
+            {isIos ? (
+              <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 space-y-1.5">
+                <div className="font-semibold text-white">iPhone / iPad (Safari):</div>
+                <p>1. Tap the <Share className="inline w-3.5 h-3.5 text-sky-400 mx-0.5" /> <strong>Share</strong> icon in Safari&apos;s toolbar.</p>
+                <p>2. Scroll down and tap <strong>Add to Home Screen</strong>.</p>
+                <p>3. Confirm <strong>Naani CRM</strong> and tap <strong>Add</strong>.</p>
+              </div>
+            ) : (
+              <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 space-y-1.5">
+                <div className="font-semibold text-white">Android Chrome / Desktop:</div>
+                <p>1. Open the browser menu (<strong>⋮</strong>) or address bar install icon.</p>
+                <p>2. Select <strong>Install app</strong> / <strong>Add to Home screen</strong>.</p>
+                <p>3. On iPhone Safari, tap <strong>Share → Add to Home Screen</strong>.</p>
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setHelpOpen(false)}
+              className="border-slate-700 text-slate-300"
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};

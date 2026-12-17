@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090D16" />
+    <title>Offline — Naani Projects CRM</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #090D16;
+        color: #FAFAFA;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        padding: 24px;
+        text-align: center;
+      }
+      .card {
+        max-width: 400px;
+        background: #0F172A;
+        border: 1px solid #1E293B;
+        border-radius: 16px;
+        padding: 32px 24px;
+      }
+      img {
+        width: 72px;
+        height: 72px;
+        border-radius: 16px;
+        background: #FFFFFF;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 8px;
+      }
+      p {
+        font-size: 13px;
+        line-height: 1.5;
+        color: #94A3B8;
+        margin: 0 0 20px;
+      }
+      button {
+        background: #F59E0B;
+        color: #090D16;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img src="/icons/crm-icon-192.png" alt="Naani Projects CRM" />
+      <h1>You are currently offline</h1>
+      <p>
+        Naani Projects CRM protects customer records, leads, and financial data by requiring a live connection. Reconnect to continue.
+      </p>
+      <button type="button" onclick="window.location.reload()">Try Again</button>
+    </div>
+  </body>
+</html>

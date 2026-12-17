@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { User, Session } from "@supabase/supabase-js";
 import { crmSupabase } from "@/integrations/supabase/crmClient";
+import { clearPwaCachesOnSignOut } from "@/lib/pwa";
 import type { StaffProfile } from "@/types/crm";
 
 export type CrmRole = "admin" | "moderator" | "agent" | "user";
@@ -194,6 +195,7 @@ export const CrmAuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const signOut = async () => {
     setIsLoading(true);
+    await clearPwaCachesOnSignOut();
     await crmSupabase.auth.signOut();
     setUser(null);
     setSession(null);

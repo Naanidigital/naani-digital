@@ -25,6 +25,7 @@ import {
   Compass
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CrmInstallAppControl } from "./CrmInstallAppCard";
 
 interface NavItem {
   label: string;
@@ -228,6 +229,8 @@ export const CrmLayout: React.FC = () => {
               </div>
             </div>
           </div>
+
+          <CrmInstallAppControl />
 
           <div className="flex items-center gap-1">
             <a
