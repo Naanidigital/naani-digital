@@ -14,6 +14,7 @@ import {
   type CrmProjectOption,
 } from "@/lib/crmLeadsService";
 import { formatBudgetRange } from "@/lib/propertyMatchingEngine";
+import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import { LeadFormDialog } from "@/components/crm/leads/LeadFormDialog";
 import { LeadDetailSheet } from "@/components/crm/leads/LeadDetailSheet";
 import {
@@ -979,6 +980,12 @@ export const CrmLeadsPage: React.FC = () => {
                           href={formatWhatsAppHref(lead.phone, lead.normalized_phone)}
                           target="_blank"
                           rel="noopener noreferrer"
+                          data-lead-gate-skip="true"
+                          onClick={(e) =>
+                            handleDirectWhatsAppAnchorClick(e, lead.phone, lead.normalized_phone, (reason) =>
+                              toast({ title: "Cannot open WhatsApp", description: reason, variant: "destructive" })
+                            )
+                          }
                           className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
@@ -1114,6 +1121,12 @@ export const CrmLeadsPage: React.FC = () => {
                                 href={formatWhatsAppHref(lead.phone, lead.normalized_phone)}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                data-lead-gate-skip="true"
+                                onClick={(e) =>
+                                  handleDirectWhatsAppAnchorClick(e, lead.phone, lead.normalized_phone, (reason) =>
+                                    toast({ title: "Cannot open WhatsApp", description: reason, variant: "destructive" })
+                                  )
+                                }
                                 className="p-1.5 rounded border border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
                               >
                                 <MessageSquare className="w-3.5 h-3.5" />

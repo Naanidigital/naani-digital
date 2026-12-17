@@ -22,6 +22,7 @@ import {
   formatWhatsAppHref,
   INTEREST_AFTER_VISIT_OPTIONS,
 } from "@/components/crm/leads/leadConstants";
+import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
@@ -208,9 +209,23 @@ export const CrmSiteVisitsPage: React.FC = () => {
                   <div className="text-xs font-mono text-slate-500">{l.phone}</div>
                   <div className="text-xs text-slate-600 mt-1">{l.project_name || l.preferred_location || "Interested Buyer"}</div>
                 </div>
-                <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-                  <a href={formatTelHref(l.phone)} className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                    Call
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                  <a href={formatTelHref(l.phone)} data-lead-gate-skip="true" className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1">
+                    <Phone className="w-3 h-3" /> Call
+                  </a>
+                  <a
+                    href={formatWhatsAppHref(l.phone, l.normalized_phone)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-lead-gate-skip="true"
+                    onClick={(e) =>
+                      handleDirectWhatsAppAnchorClick(e, l.phone, l.normalized_phone, (reason) =>
+                        toast({ title: "Cannot open WhatsApp", description: reason, variant: "destructive" })
+                      )
+                    }
+                    className="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-medium text-emerald-700 hover:bg-emerald-100 inline-flex items-center gap-1"
+                  >
+                    <MessageSquare className="w-3 h-3" /> WhatsApp
                   </a>
                   <Link to="/crm/follow-ups" className="ml-auto px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-medium hover:bg-slate-800">
                     Schedule Visit
@@ -263,10 +278,21 @@ export const CrmSiteVisitsPage: React.FC = () => {
                 <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
                   {lead && (
                     <>
-                      <a href={formatTelHref(lead.phone)} className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1">
+                      <a href={formatTelHref(lead.phone)} data-lead-gate-skip="true" className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1">
                         <Phone className="w-3 h-3" /> Call
                       </a>
-                      <a href={formatWhatsAppHref(lead.phone, lead.normalized_phone)} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs text-emerald-700 hover:bg-emerald-100 inline-flex items-center gap-1">
+                      <a
+                        href={formatWhatsAppHref(lead.phone, lead.normalized_phone)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-lead-gate-skip="true"
+                        onClick={(e) =>
+                          handleDirectWhatsAppAnchorClick(e, lead.phone, lead.normalized_phone, (reason) =>
+                            toast({ title: "Cannot open WhatsApp", description: reason, variant: "destructive" })
+                          )
+                        }
+                        className="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs text-emerald-700 hover:bg-emerald-100 inline-flex items-center gap-1"
+                      >
                         <MessageSquare className="w-3 h-3" /> WhatsApp
                       </a>
                     </>

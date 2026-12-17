@@ -1,3 +1,4 @@
+import { buildDirectWhatsAppUrl } from "@/lib/whatsappPhone";
 import type {
   BuyingTimeline,
   CrmLeadActivityType,
@@ -179,9 +180,7 @@ export const formatTelHref = (phone: string): string => {
 };
 
 export const formatWhatsAppHref = (phone: string, normalizedPhone?: string | null): string => {
-  const digits = (normalizedPhone || phone).replace(/\D/g, "");
-  if (digits.length === 10) return `https://wa.me/91${digits}`;
-  return `https://wa.me/${digits}`;
+  return buildDirectWhatsAppUrl(phone, normalizedPhone) ?? "#whatsapp-invalid";
 };
 
 export const toDateTimeLocalValue = (isoString: string | null | undefined): string => {

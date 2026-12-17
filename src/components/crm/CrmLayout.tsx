@@ -168,7 +168,10 @@ export const CrmLayout: React.FC = () => {
   const projectRef = CRM_PROJECT_REF;
 
   return (
-    <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#F8FAFC] text-slate-900 flex flex-col md:flex-row font-sans">
+    <div
+      data-lead-gate-skip="true"
+      className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#F8FAFC] text-slate-900 flex flex-col md:flex-row font-sans"
+    >
       {/* Mobile Header */}
       <header className="md:hidden flex items-center justify-between px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 bg-white border-b border-slate-200 sticky top-0 z-30 w-full min-w-0">
         <Link to="/crm" className="flex items-center gap-2.5 min-w-0">

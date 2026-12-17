@@ -35,6 +35,7 @@ import {
 import { fetchFollowUpsForLead, fetchSiteVisitsForLead } from "@/lib/crmFollowUpsService";
 import { fetchLeadWhatsAppSummary } from "@/lib/crmWhatsAppIntelligenceService";
 import { getCustomerServiceWindow } from "@/lib/crmWhatsApp";
+import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import { CustomerRequirementsSection } from "./CustomerRequirementsSection";
 import { LeadPropertiesAndMatchesSection } from "./LeadPropertiesAndMatchesSection";
 import { LeadFollowUpsAndVisitsSection } from "./LeadFollowUpsAndVisitsSection";
@@ -281,6 +282,12 @@ export const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                 href={formatWhatsAppHref(lead.phone, lead.normalized_phone)}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-lead-gate-skip="true"
+                onClick={(e) =>
+                  handleDirectWhatsAppAnchorClick(e, lead.phone, lead.normalized_phone, (reason) =>
+                    setFeedbackError(reason)
+                  )
+                }
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-medium text-emerald-300 transition-colors"
               >
                 <MessageSquare className="w-3.5 h-3.5" />

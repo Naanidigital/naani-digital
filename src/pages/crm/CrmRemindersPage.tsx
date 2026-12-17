@@ -7,6 +7,8 @@ import {
   Clock,
   ExternalLink,
   Loader2,
+  MessageSquare,
+  Phone,
   RefreshCw,
 } from "lucide-react";
 import type { CrmFollowUp, CrmLead } from "@/types/crm";
@@ -16,7 +18,8 @@ import {
   rescheduleFollowUp,
 } from "@/lib/crmFollowUpsService";
 import { classifyFollowUpBucket } from "@/lib/followUpIntelligence";
-import { formatDisplayDateTime } from "@/components/crm/leads/leadConstants";
+import { formatDisplayDateTime, formatTelHref, formatWhatsAppHref } from "@/components/crm/leads/leadConstants";
+import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
@@ -211,6 +214,33 @@ export const CrmRemindersPage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:shrink-0">
+                  {lead?.phone && (
+                    <>
+                      <a
+                        href={formatTelHref(lead.phone)}
+                        data-lead-gate-skip="true"
+                        className="inline-flex items-center justify-center gap-1 px-2.5 h-10 sm:h-8 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        <Phone className="w-3.5 h-3.5" />
+                        Call
+                      </a>
+                      <a
+                        href={formatWhatsAppHref(lead.phone, lead.normalized_phone)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-lead-gate-skip="true"
+                        onClick={(e) =>
+                          handleDirectWhatsAppAnchorClick(e, lead.phone, lead.normalized_phone, (reason) =>
+                            toast({ title: "Cannot open WhatsApp", description: reason, variant: "destructive" })
+                          )
+                        }
+                        className="inline-flex items-center justify-center gap-1 px-2.5 h-10 sm:h-8 rounded-md border border-emerald-200 bg-emerald-50 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        WhatsApp
+                      </a>
+                    </>
+                  )}
                   {fu.status === "pending" && (
                     <>
                       <Button

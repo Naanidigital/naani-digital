@@ -43,6 +43,7 @@ import {
   formatWhatsAppHref,
 } from "@/components/crm/leads/leadConstants";
 import { LeadDetailSheet } from "@/components/crm/leads/LeadDetailSheet";
+import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import { FollowUpAutomationPanel } from "@/components/crm/followups/FollowUpAutomationPanel";
 import type { AutomationRuleRow } from "@/lib/followUpAutomationEngine";
 import { fetchFollowUpAutomationRules } from "@/lib/followUpAutomationService";
@@ -1089,6 +1090,33 @@ export const CrmFollowUpsPage: React.FC = () => {
                                 </button>
                               </>
                             )}
+                            {lead && (
+                              <>
+                                <a
+                                  href={formatTelHref(lead.phone)}
+                                  data-lead-gate-skip="true"
+                                  title="Call Lead"
+                                  className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-400"
+                                >
+                                  <Phone className="w-3.5 h-3.5" />
+                                </a>
+                                <a
+                                  href={formatWhatsAppHref(lead.phone, lead.normalized_phone)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  data-lead-gate-skip="true"
+                                  onClick={(e) =>
+                                    handleDirectWhatsAppAnchorClick(e, lead.phone, lead.normalized_phone, (reason) =>
+                                      toast({ title: "Cannot open WhatsApp", description: reason, variant: "destructive" })
+                                    )
+                                  }
+                                  title="WhatsApp Lead"
+                                  className="p-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400"
+                                >
+                                  <MessageSquare className="w-3.5 h-3.5" />
+                                </a>
+                              </>
+                            )}
                             <button
                               type="button"
                               title="Open Lead Profile"
@@ -1256,6 +1284,7 @@ export const CrmFollowUpsPage: React.FC = () => {
                               <>
                                 <a
                                   href={formatTelHref(lead.phone)}
+                                  data-lead-gate-skip="true"
                                   title="Call Lead"
                                   className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-400"
                                 >
@@ -1265,6 +1294,12 @@ export const CrmFollowUpsPage: React.FC = () => {
                                   href={formatWhatsAppHref(lead.phone, lead.normalized_phone)}
                                   target="_blank"
                                   rel="noopener noreferrer"
+                                  data-lead-gate-skip="true"
+                                  onClick={(e) =>
+                                    handleDirectWhatsAppAnchorClick(e, lead.phone, lead.normalized_phone, (reason) =>
+                                      toast({ title: "Cannot open WhatsApp", description: reason, variant: "destructive" })
+                                    )
+                                  }
                                   title="WhatsApp Lead"
                                   className="p-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400"
                                 >

@@ -7,6 +7,8 @@ import { createCrmLead } from "@/lib/crmLeadsService";
 import { createFollowUp } from "@/lib/crmFollowUpsService";
 import { linkWhatsAppConversationToLead } from "@/lib/crmWhatsAppIntelligenceService";
 import { useToast } from "@/hooks/use-toast";
+import { formatWhatsAppHref } from "@/components/crm/leads/leadConstants";
+import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import {
   User,
   Mail,
@@ -171,9 +173,15 @@ export const CustomerInfoPanel: React.FC<CustomerInfoPanelProps> = ({
           </div>
           <div className="mt-3 flex items-center justify-center gap-2">
             <a
-              href={`https://wa.me/${conversation.wa_id}`}
+              href={formatWhatsAppHref(conversation.wa_id, lead?.normalized_phone)}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
+              data-lead-gate-skip="true"
+              onClick={(e) =>
+                handleDirectWhatsAppAnchorClick(e, conversation.wa_id, lead?.normalized_phone, (reason) =>
+                  toast({ title: "Cannot open WhatsApp", description: reason, variant: "destructive" })
+                )
+              }
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 text-xs font-medium transition-colors"
             >
               Open in WhatsApp Web

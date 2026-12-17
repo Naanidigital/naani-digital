@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { crmSupabase, CRM_PROJECT_REF } from "@/integrations/supabase/crmClient";
+import { formatTelHref, formatWhatsAppHref } from "@/components/crm/leads/leadConstants";
+import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
+import { useToast } from "@/hooks/use-toast";
 import {
   AlertTriangle,
   ArrowRight,
@@ -30,6 +33,7 @@ interface OverviewLead {
   id: string;
   full_name: string | null;
   phone: string;
+  normalized_phone?: string | null;
   status: string;
   looking_for: string | null;
   project_name: string | null;
@@ -75,6 +79,7 @@ interface DashboardStats {
 }
 
 export const CrmOverviewPage: React.FC = () => {
+  const { toast } = useToast();
   const [stats, setStats] = useState<DashboardStats>({
     totalLeads: 0,
     newLeads: 0,
@@ -110,7 +115,7 @@ export const CrmOverviewPage: React.FC = () => {
       const [leadsRes, reqRes, fuRes, svRes, convRes, targetRes] = await Promise.all([
         crmSupabase
           .from("crm_leads")
-          .select("id, full_name, phone, status, looking_for, project_name, preferred_location, created_at")
+          .select("id, full_name, phone, normalized_phone, status, looking_for, project_name, preferred_location, created_at")
           .order("created_at", { ascending: false }),
         crmSupabase.from("crm_lead_requirements").select("lead_id"),
         crmSupabase
@@ -535,19 +540,28 @@ export const CrmOverviewPage: React.FC = () => {
                   </Link>
                   <div className="flex items-center gap-1 shrink-0">
                     <a
-                      href={`tel:${l.phone}`}
+                      href={formatTelHref(l.phone)}
+                      data-lead-gate-skip="true"
                       className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50"
                       title="Call"
                     >
                       <Phone className="w-3 h-3" />
                     </a>
-                    <Link
-                      to={`/crm/inbox?phone=${l.phone}`}
-                      className="p-1.5 rounded-md border border-slate-200 text-emerald-600 hover:bg-emerald-50"
+                    <a
+                      href={formatWhatsAppHref(l.phone, l.normalized_phone)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-lead-gate-skip="true"
+                      onClick={(e) =>
+                        handleDirectWhatsAppAnchorClick(e, l.phone, l.normalized_phone, (reason) =>
+                          toast({ title: "Cannot open WhatsApp", description: reason, variant: "destructive" })
+                        )
+                      }
+                      className="p-1.5 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                       title="WhatsApp"
                     >
                       <MessageSquare className="w-3 h-3" />
-                    </Link>
+                    </a>
                   </div>
                 </div>
               ))}

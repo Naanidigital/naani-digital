@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import LeadQualificationPopup from "./LeadQualificationPopup";
 import {
   LeadProfile,
@@ -74,6 +74,8 @@ const LeadGateProvider = () => {
   const [open, setOpen] = useState(false);
   const pendingRef = useRef<PendingAction | null>(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isCrmRoute = location.pathname.startsWith("/crm");
 
   const performAction = useCallback(
     (action: PendingAction, profile: LeadProfile | null) => {
@@ -93,7 +95,16 @@ const LeadGateProvider = () => {
   );
 
   useEffect(() => {
+    if (isCrmRoute) {
+      setOpen(false);
+      pendingRef.current = null;
+      return;
+    }
+
     const handler = (e: MouseEvent) => {
+      // Never intercept clicks inside CRM routes
+      if (window.location.pathname.startsWith("/crm")) return;
+
       // Only left-click without modifiers
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
         return;
@@ -153,7 +164,7 @@ const LeadGateProvider = () => {
 
     document.addEventListener("click", handler, true);
     return () => document.removeEventListener("click", handler, true);
-  }, []);
+  }, [isCrmRoute]);
 
   const handleCaptured = useCallback(
     (profile: LeadProfile) => {
@@ -179,6 +190,8 @@ const LeadGateProvider = () => {
     },
     [navigate]
   );
+
+  if (isCrmRoute) return null;
 
   // Always-on context for the popup (recomputed at open time)
   const ctx = pendingRef.current?.context || detectPageContext();

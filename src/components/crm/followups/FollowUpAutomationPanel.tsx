@@ -25,6 +25,7 @@ import {
 import type { CrmFollowUp, CrmLead, CrmSiteVisit } from "@/types/crm";
 import { CRM_PROJECT_REF } from "@/integrations/supabase/crmClient";
 import { formatTelHref, formatWhatsAppHref } from "@/components/crm/leads/leadConstants";
+import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import { useToast } from "@/hooks/use-toast";
 
 interface FollowUpAutomationPanelProps {
@@ -332,6 +333,7 @@ export const FollowUpAutomationPanel: React.FC<FollowUpAutomationPanelProps> = (
                   </button>
                   <a
                     href={formatTelHref(rec.leadPhone)}
+                    data-lead-gate-skip="true"
                     className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-50"
                     title="Manual Call"
                   >
@@ -340,7 +342,13 @@ export const FollowUpAutomationPanel: React.FC<FollowUpAutomationPanelProps> = (
                   <a
                     href={formatWhatsAppHref(rec.leadPhone)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
+                    data-lead-gate-skip="true"
+                    onClick={(e) =>
+                      handleDirectWhatsAppAnchorClick(e, rec.leadPhone, null, (reason) =>
+                        toast({ title: "Cannot open WhatsApp", description: reason, variant: "destructive" })
+                      )
+                    }
                     className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1.5 text-xs text-emerald-700 hover:bg-emerald-50"
                     title="Open Manual WhatsApp"
                   >

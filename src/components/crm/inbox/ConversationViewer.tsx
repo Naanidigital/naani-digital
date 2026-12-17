@@ -22,6 +22,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatWhatsAppHref } from "@/components/crm/leads/leadConstants";
+import { handleDirectWhatsAppAnchorClick } from "@/lib/whatsappPhone";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -102,8 +104,10 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
         setIsCooldownBlocked(!!res.isCooldownBlocked);
         setComposerError(res.error || "Failed to dispatch WhatsApp message via Meta Cloud API.");
       }
-    } catch (err: any) {
-      setComposerError(err.message || "An unexpected error occurred while sending message.");
+    } catch (err: unknown) {
+      setComposerError(
+        err instanceof Error ? err.message : "An unexpected error occurred while sending message."
+      );
     } finally {
       setIsSending(false);
     }
@@ -126,8 +130,10 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
         setIsCooldownBlocked(!!res.isCooldownBlocked);
         setComposerError(res.error || "Retry failed: Meta Cloud API rejected the message.");
       }
-    } catch (err: any) {
-      setComposerError(err.message || "Retry failed due to an unexpected error.");
+    } catch (err: unknown) {
+      setComposerError(
+        err instanceof Error ? err.message : "Retry failed due to an unexpected error."
+      );
     } finally {
       setRetryingMsgId(null);
     }
@@ -189,9 +195,15 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
               <span className="font-mono truncate">{formatPhone(conversation.wa_id)}</span>
               <span className="hidden 2xl:inline shrink-0">&bull;</span>
               <a
-                href={`https://wa.me/${conversation.wa_id}`}
+                href={formatWhatsAppHref(conversation.wa_id)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                data-lead-gate-skip="true"
+                onClick={(e) =>
+                  handleDirectWhatsAppAnchorClick(e, conversation.wa_id, null, (reason) =>
+                    setComposerError(reason)
+                  )
+                }
                 className="text-emerald-400/80 hover:text-emerald-300 hidden 2xl:inline-flex items-center gap-1 text-[11px] shrink-0"
               >
                 Direct WhatsApp
@@ -512,9 +524,15 @@ export const ConversationViewer: React.FC<ConversationViewerProps> = ({
               <div className="mt-2 pt-1.5 border-t border-amber-500/20 text-[10px] text-amber-300/90 flex flex-wrap items-center justify-between gap-2">
                 <span>Message Templates: None registered in account</span>
                 <a
-                  href={`https://wa.me/${conversation.wa_id}`}
+                  href={formatWhatsAppHref(conversation.wa_id)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
+                  data-lead-gate-skip="true"
+                  onClick={(e) =>
+                    handleDirectWhatsAppAnchorClick(e, conversation.wa_id, null, (reason) =>
+                      setComposerError(reason)
+                    )
+                  }
                   className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium"
                 >
                   Direct WhatsApp Link
