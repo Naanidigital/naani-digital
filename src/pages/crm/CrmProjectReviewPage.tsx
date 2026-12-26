@@ -5,14 +5,27 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCrmAuth } from "@/contexts/CrmAuthContext";
 import type {
   CrmLead,
+  CrmProjectDocument,
   CrmPublishingProject,
   CrmSiteVisit,
+  ProjectDeveloperConfirmationStatus,
+  ProjectDocumentCategory,
+  ProjectDocumentVerificationStatus,
+  ProjectMarketingApprovalStatus,
   ProjectPublishLifecycleStatus,
-  ProjectPublishingAuditLog
+  ProjectPublishingAuditLog,
+  ProjectReraStatus,
+  ProjectSourceType,
+  ProjectVerificationStatus,
 } from "@/types/crm";
 import type { PropertyBookingRow } from "@/lib/financeCrmService";
 import { crmFinanceUrl, crmLeadUrl, crmSiteVisitUrl } from "@/lib/crmNavigation";
 import { formatInrCompact } from "@/lib/salesAnalyticsEngine";
+import {
+  PRESTIGE_KOMPALLY_DISCLAIMER,
+  PRESTIGE_KOMPALLY_PROJECT,
+  PRESTIGE_KOMPALLY_VERIFICATION_MATRIX,
+} from "@/data/prestigeKompallyData";
 import {
   BadgeIndianRupee,
   Building2,
@@ -35,7 +48,10 @@ import {
   Eye,
   Check,
   AlertCircle,
-  Users
+  Users,
+  FolderOpen,
+  Upload,
+  Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,6 +66,28 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+const PROJECT_DOCUMENT_CATEGORY_LABELS: Record<ProjectDocumentCategory, string> = {
+  official_developer_brochure: "1. Official Developer Brochure",
+  approved_master_plan: "2. Approved Master Plan",
+  floor_plans: "3. Floor Plans",
+  official_price_list: "4. Official Price List",
+  rera_certificate: "5. RERA Certificate",
+  planning_approval: "6. Planning Approval",
+  channel_partner_authorisation: "7. Channel Partner Authorisation",
+  construction_updates: "8. Construction Updates",
+};
+
+const DOCUMENT_CATEGORIES_ORDER: ProjectDocumentCategory[] = [
+  "official_developer_brochure",
+  "approved_master_plan",
+  "floor_plans",
+  "official_price_list",
+  "rera_certificate",
+  "planning_approval",
+  "channel_partner_authorisation",
+  "construction_updates",
+];
+
 export const CrmProjectReviewPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
@@ -58,7 +96,7 @@ export const CrmProjectReviewPage: React.FC = () => {
   const [project, setProject] = useState<CrmPublishingProject | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"rera" | "specs" | "preview" | "audit" | "crm">("crm");
+  const [activeTab, setActiveTab] = useState<"rera" | "specs" | "documents" | "preview" | "audit" | "crm">("crm");
   const [interestedLeads, setInterestedLeads] = useState<CrmLead[]>([]);
   const [relatedVisits, setRelatedVisits] = useState<CrmSiteVisit[]>([]);
   const [relatedBookings, setRelatedBookings] = useState<PropertyBookingRow[]>([]);
@@ -68,6 +106,26 @@ export const CrmProjectReviewPage: React.FC = () => {
   const [verifiedPromoter, setVerifiedPromoter] = useState<string>("");
   const [reraNumber, setReraNumber] = useState<string>("");
   const [reraEvidence, setReraEvidence] = useState<string>("");
+  const [informationSource, setInformationSource] = useState<string>("");
+  const [sourceType, setSourceType] = useState<ProjectSourceType>("third_party_marketing");
+  const [verificationStatusField, setVerificationStatusField] = useState<ProjectVerificationStatus>("unverified");
+  const [reraStatusField, setReraStatusField] = useState<ProjectReraStatus>("verification_pending");
+  const [developerConfirmationStatus, setDeveloperConfirmationStatus] =
+    useState<ProjectDeveloperConfirmationStatus>("pending");
+  const [marketingApprovalStatus, setMarketingApprovalStatus] =
+    useState<ProjectMarketingApprovalStatus>("draft");
+  const [disclaimerRequired, setDisclaimerRequired] = useState<boolean>(true);
+  const [verifiedInventoryAvailable, setVerifiedInventoryAvailable] = useState<boolean>(false);
+
+  // Document Repository State
+  const [projectDocuments, setProjectDocuments] = useState<CrmProjectDocument[]>([]);
+  const [documentsTableAvailable, setDocumentsTableAvailable] = useState<boolean>(true);
+  const [docCategory, setDocCategory] = useState<ProjectDocumentCategory>("official_developer_brochure");
+  const [docTitle, setDocTitle] = useState<string>("");
+  const [docNotes, setDocNotes] = useState<string>("");
+  const [docStatus, setDocStatus] = useState<ProjectDocumentVerificationStatus>("pending");
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [docUploading, setDocUploading] = useState<boolean>(false);
   const [verificationChecklist, setVerificationChecklist] = useState({
     reraRecordVerified: false,
     promoterMatchesFiling: false,
@@ -184,22 +242,125 @@ export const CrmProjectReviewPage: React.FC = () => {
     try {
       if (!data) throw new Error(`Project with slug "${slug}" not found.`);
 
+      // Attempt optional fetch of Phase 4 internal verification fields (safe on LPBD before migration)
+      let extData: Record<string, any> | null = null;
+      try {
+        const { data: extRes, error: extErr } = await crmSupabase
+          .from("projects")
+          .select(
+            "verification_status, rera_registration_number, rera_authority, rera_verification_date, official_verification_source, verified_promoter, registered_project_name, rera_verification_evidence, review_notes, approval_status, information_source, source_type, rera_status, developer_confirmation_status, marketing_approval_status, last_verified_at, verified_by, disclaimer_required, advertised_specs, verified_inventory_available"
+          )
+          .eq("id", data.id)
+          .maybeSingle();
+        if (!extErr && extRes) extData = extRes as Record<string, any>;
+      } catch {
+        // Fallback when extended columns are not yet present in target DB
+      }
+
+      // Parse fallback verification JSON from review_notes if extended columns aren't migrated
+      let parsedNotesMeta: Record<string, any> = {};
+      if (typeof extData?.review_notes === "string") {
+        const matchMeta = extData.review_notes.match(/\[PHASE4_META\]([\s\S]*?)\[\/PHASE4_META\]/);
+        if (matchMeta) {
+          try {
+            parsedNotesMeta = JSON.parse(matchMeta[1]);
+          } catch {
+            // ignore parse error
+          }
+        }
+      }
+
+      // Load project_documents registry if table exists
+      try {
+        const { data: docsData, error: docsErr } = await crmSupabase
+          .from("project_documents")
+          .select("*")
+          .eq("project_id", data.id)
+          .order("created_at", { ascending: false });
+        if (docsErr) {
+          setDocumentsTableAvailable(false);
+          setProjectDocuments([]);
+        } else {
+          setDocumentsTableAvailable(true);
+          setProjectDocuments((docsData ?? []) as CrmProjectDocument[]);
+        }
+      } catch {
+        setDocumentsTableAvailable(false);
+        setProjectDocuments([]);
+      }
+
       const text = `${data.description || ""} ${data.usp || ""} ${JSON.stringify(data.faqs || "")}`;
       const reraMatch = text.match(/P0[0-9]{9,10}/);
-      const extractedRera = reraMatch ? reraMatch[0] : "";
+      const extractedRera =
+        (extData?.rera_registration_number as string | undefined) || (reraMatch ? reraMatch[0] : "");
 
-      const normalized: CrmPublishingProject = {
+      const mergedProject: CrmPublishingProject = {
         ...data,
+        ...(extData || {}),
         publish_status: data.publish_status || "draft",
-        rera_registration_number: extractedRera,
-        verification_status: extractedRera && data.publish_status === "published" ? "verified" : "unverified",
-        approval_status: data.publish_status === "published" ? "approved" : "pending",
+        rera_registration_number: extractedRera || null,
+        verification_status:
+          (extData?.verification_status as ProjectVerificationStatus) ||
+          (parsedNotesMeta.verification_status as ProjectVerificationStatus) ||
+          (extractedRera && data.publish_status === "published" ? "verified" : "unverified"),
+        approval_status:
+          (extData?.approval_status as any) ||
+          (data.publish_status === "published" ? "approved" : "pending"),
         synchronization_status: data.publish_status === "published" ? "synced" : "pending",
       };
 
-      setProject(normalized);
+      setProject(mergedProject);
       setReraNumber(extractedRera);
-      if (data.slug === "casagrand-evon-kompally") {
+
+      if (data.slug === "prestige-kompally") {
+        setVerifiedPromoter(
+          (extData?.verified_promoter as string) ||
+            "Prestige Group (Statutory promoter entity pending TG RERA certificate)"
+        );
+        setReraEvidence(
+          (extData?.rera_verification_evidence as string) ||
+            "Jan 2026 investor transcript noted Kompally land tie-up; Q2 FY27 launch pipeline did not separately list Prestige Kompally; TG RERA filing pending (verified 26 Dec 2026)."
+        );
+        setInformationSource(
+          (extData?.information_source as string) ||
+            parsedNotesMeta.information_source ||
+            PRESTIGE_KOMPALLY_PROJECT.officialSources.thirdPartyPriceList
+        );
+        setSourceType(
+          ((extData?.source_type as ProjectSourceType) ||
+            parsedNotesMeta.source_type ||
+            "third_party_marketing") as ProjectSourceType
+        );
+        setVerificationStatusField(
+          ((extData?.verification_status as ProjectVerificationStatus) ||
+            parsedNotesMeta.verification_status ||
+            "unverified") as ProjectVerificationStatus
+        );
+        setReraStatusField(
+          ((extData?.rera_status as ProjectReraStatus) ||
+            parsedNotesMeta.rera_status ||
+            "verification_pending") as ProjectReraStatus
+        );
+        setDeveloperConfirmationStatus(
+          ((extData?.developer_confirmation_status as ProjectDeveloperConfirmationStatus) ||
+            parsedNotesMeta.developer_confirmation_status ||
+            "pending") as ProjectDeveloperConfirmationStatus
+        );
+        setMarketingApprovalStatus(
+          ((extData?.marketing_approval_status as ProjectMarketingApprovalStatus) ||
+            parsedNotesMeta.marketing_approval_status ||
+            "draft") as ProjectMarketingApprovalStatus
+        );
+        setDisclaimerRequired(extData?.disclaimer_required ?? true);
+        setVerifiedInventoryAvailable(extData?.verified_inventory_available ?? false);
+        setVerificationChecklist({
+          reraRecordVerified: false,
+          promoterMatchesFiling: false,
+          layoutMatchesSanction: false,
+          terminologyStrictSBA: true,
+          speculativeClaimsPruned: true,
+        });
+      } else if (data.slug === "casagrand-evon-kompally") {
         setVerifiedPromoter("Casagrand Hyderwise Private Limited");
         setReraEvidence("Telangana RERA Reg. No. P02200009350 · HMDA Sanction Permit No. 013326/BP/HMDA/2977/MED/2023 · Validity through June 18, 2030");
         setVerificationChecklist({
@@ -210,8 +371,16 @@ export const CrmProjectReviewPage: React.FC = () => {
           speculativeClaimsPruned: true,
         });
       } else {
-        setVerifiedPromoter(data.builder || "");
-        setReraEvidence(`Official regulatory verification for ${data.name}`);
+        setVerifiedPromoter((extData?.verified_promoter as string) || data.builder || "");
+        setReraEvidence(
+          (extData?.rera_verification_evidence as string) ||
+            `Official regulatory verification for ${data.name}`
+        );
+        setInformationSource((extData?.information_source as string) || data.canonical_url || "");
+        setVerificationStatusField(
+          ((extData?.verification_status as ProjectVerificationStatus) ||
+            (extractedRera && data.publish_status === "published" ? "verified" : "unverified")) as ProjectVerificationStatus
+        );
       }
 
       // Initialize default audit logs for display
@@ -303,6 +472,95 @@ export const CrmProjectReviewPage: React.FC = () => {
   }, [project]);
 
   const isCasagrandEvon = project?.slug === "casagrand-evon-kompally";
+  const isPrestigeKompally = project?.slug === "prestige-kompally";
+  const isSafetyLockedProject = isCasagrandEvon || isPrestigeKompally;
+
+  const handleUploadProjectDocument = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!project) return;
+    if (!docTitle.trim()) {
+      setFeedbackMessage({ type: "error", text: "Please enter a document title before saving." });
+      return;
+    }
+
+    setDocUploading(true);
+    setFeedbackMessage(null);
+    try {
+      let fileUrl: string | null = null;
+      let storagePath: string | null = null;
+
+      if (docFile) {
+        const cleanName = `${Date.now()}-${docFile.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-")}`;
+        storagePath = `project-documents/${project.slug}/${docCategory}/${cleanName}`;
+        const { error: uploadErr } = await crmSupabase.storage
+          .from("property-media")
+          .upload(storagePath, docFile, {
+            cacheControl: "31536000",
+            contentType: docFile.type || undefined,
+            upsert: false,
+          });
+        if (uploadErr) {
+          throw new Error(`Storage upload failed: ${uploadErr.message}`);
+        }
+        const { data: pubData } = crmSupabase.storage
+          .from("property-media")
+          .getPublicUrl(storagePath);
+        fileUrl = pubData.publicUrl;
+      }
+
+      if (documentsTableAvailable) {
+        const { data: inserted, error: insertErr } = await crmSupabase
+          .from("project_documents")
+          .insert({
+            project_id: project.id,
+            document_category: docCategory,
+            title: docTitle.trim(),
+            file_url: fileUrl,
+            storage_path: storagePath,
+            verification_status: docStatus,
+            notes: docNotes.trim() || null,
+            uploaded_by: user?.id || null,
+          })
+          .select("*")
+          .single();
+
+        if (insertErr) throw new Error(insertErr.message);
+        setProjectDocuments((prev) => [inserted as CrmProjectDocument, ...prev]);
+      } else {
+        const localDoc: CrmProjectDocument = {
+          id: `local-${Date.now()}`,
+          project_id: project.id,
+          document_category: docCategory,
+          title: docTitle.trim(),
+          file_url: fileUrl,
+          storage_path: storagePath,
+          verification_status: docStatus,
+          notes: docNotes.trim() || null,
+          uploaded_by: user?.id || null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+        setProjectDocuments((prev) => [localDoc, ...prev]);
+      }
+
+      setDocTitle("");
+      setDocNotes("");
+      setDocFile(null);
+      setFeedbackMessage({
+        type: "success",
+        text: documentsTableAvailable
+          ? "Document uploaded and recorded in CRM project documents."
+          : "File uploaded to property-media storage (DB table awaits migration on this environment).",
+      });
+    } catch (err: any) {
+      setFeedbackMessage({
+        type: "error",
+        text: err.message || "Failed to save project document.",
+      });
+    } finally {
+      setDocUploading(false);
+    }
+  };
 
   const openActionModal = (
     type: "save" | "verify" | "fail_verify" | "ready" | "approve" | "reject" | "publish" | "unpublish",
@@ -326,7 +584,7 @@ export const CrmProjectReviewPage: React.FC = () => {
       return;
     }
 
-    // Safety Lock for Casagrand Evon in Phase 5A
+    // Safety Lock for protected pre-launch / Phase 5A projects
     if (isCasagrandEvon && pendingAction.type === "publish") {
       setFeedbackMessage({
         type: "error",
@@ -335,10 +593,68 @@ export const CrmProjectReviewPage: React.FC = () => {
       return;
     }
 
+    if (
+      isPrestigeKompally &&
+      pendingAction.type === "publish" &&
+      (developerConfirmationStatus !== "confirmed" ||
+        reraStatusField !== "registered" ||
+        marketingApprovalStatus !== "approved" ||
+        !reraNumber.trim())
+    ) {
+      setFeedbackMessage({
+        type: "error",
+        text: "SAFETY GUARD ACTIVE: Prestige Kompally cannot be published until official TG RERA registration number, developer confirmation, and senior marketing approval are completed.",
+      });
+      return;
+    }
+
     setActionSubmitting(true);
     try {
-      // Simulate state update in UI
       const updatedStatus = pendingAction.targetStatus;
+      const nowIso = new Date().toISOString();
+      const phase4MetaPayload = {
+        information_source: informationSource.trim() || null,
+        source_type: sourceType,
+        verification_status: verificationStatusField,
+        rera_status: reraStatusField,
+        developer_confirmation_status: developerConfirmationStatus,
+        marketing_approval_status: marketingApprovalStatus,
+        disclaimer_required: disclaimerRequired,
+        verified_inventory_available: verifiedInventoryAvailable,
+        last_verified_at: nowIso,
+      };
+      const encodedMetaNote = `${actionReason.trim()}\n[PHASE4_META]${JSON.stringify(phase4MetaPayload)}[/PHASE4_META]`;
+
+      // Try full update (Staging schema); gracefully fall back to LPBD baseline columns
+      const baseUpdate: Record<string, unknown> = {
+        publish_status: updatedStatus,
+        rera_registration_number: reraNumber.trim() || null,
+        verified_promoter: verifiedPromoter.trim() || null,
+        rera_verification_evidence: reraEvidence.trim() || null,
+        review_notes: encodedMetaNote,
+        updated_at: nowIso,
+      };
+      const extendedUpdate: Record<string, unknown> = {
+        ...baseUpdate,
+        ...phase4MetaPayload,
+        verified_by: user?.id || null,
+      };
+
+      const { error: extUpdErr } = await crmSupabase
+        .from("projects")
+        .update(extendedUpdate)
+        .eq("id", project.id);
+
+      if (extUpdErr) {
+        const { error: baseUpdErr } = await crmSupabase
+          .from("projects")
+          .update(baseUpdate)
+          .eq("id", project.id);
+        if (baseUpdErr) {
+          console.warn("Project metadata update warning:", baseUpdErr.message);
+        }
+      }
+
       const newLog: ProjectPublishingAuditLog = {
         id: `log-${Date.now()}`,
         project_id: project.id,
@@ -356,21 +672,39 @@ export const CrmProjectReviewPage: React.FC = () => {
             ? "reject_approval"
             : pendingAction.type === "publish"
             ? "publish_sync"
-            : "unpublish",
+            : "save_draft",
         from_status: project.publish_status,
         to_status: updatedStatus,
         performed_by: user?.id || null,
         performer_email: user?.email || "admin@naani.in",
         reason: actionReason,
-        created_at: new Date().toISOString(),
+        created_at: nowIso,
       };
 
-      setProject((prev) => (prev ? { ...prev, publish_status: updatedStatus } : null));
+      setProject((prev) =>
+        prev
+          ? {
+              ...prev,
+              publish_status: updatedStatus,
+              rera_registration_number: reraNumber.trim() || null,
+              verified_promoter: verifiedPromoter.trim() || null,
+              rera_verification_evidence: reraEvidence.trim() || null,
+              information_source: informationSource.trim() || null,
+              source_type: sourceType,
+              rera_status: reraStatusField,
+              developer_confirmation_status: developerConfirmationStatus,
+              marketing_approval_status: marketingApprovalStatus,
+              disclaimer_required: disclaimerRequired,
+              verified_inventory_available: verifiedInventoryAvailable,
+              last_verified_at: nowIso,
+            }
+          : null
+      );
       setAuditLogs((prev) => [newLog, ...prev]);
 
       setFeedbackMessage({
         type: "success",
-        text: `Action executed: Status updated to "${updatedStatus}". Decision logged in audit trail.`,
+        text: `Action executed: Status "${updatedStatus}" & verification metadata saved.`,
       });
       setActionModalOpen(false);
     } catch (err: any) {
@@ -441,6 +775,12 @@ export const CrmProjectReviewPage: React.FC = () => {
               {isCasagrandEvon && (
                 <Badge className="bg-amber-50 text-amber-800 border-amber-200 text-xs px-2 py-0.5">
                   STAGED DRAFT (PHASE 5A PROTECTED)
+                </Badge>
+              )}
+
+              {isPrestigeKompally && (
+                <Badge className="bg-amber-50 text-amber-800 border-amber-200 text-xs px-2 py-0.5">
+                  PRE-LAUNCH · VERIFICATION PENDING (UNPUBLISHED DRAFT)
                 </Badge>
               )}
 
@@ -596,6 +936,18 @@ export const CrmProjectReviewPage: React.FC = () => {
         </button>
 
         <button
+          onClick={() => setActiveTab("documents")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shrink-0 ${
+            activeTab === "documents"
+              ? "bg-amber-500 text-slate-950 font-semibold"
+              : "text-[#64748B] hover:text-[#172033] hover:bg-white"
+          }`}
+        >
+          <FolderOpen className="w-4 h-4" />
+          <span>3. Project Documents ({projectDocuments.length})</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab("preview")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shrink-0 ${
             activeTab === "preview"
@@ -604,7 +956,7 @@ export const CrmProjectReviewPage: React.FC = () => {
           }`}
         >
           <Eye className="w-4 h-4" />
-          <span>3. Public Page Preview</span>
+          <span>4. Public Page Preview</span>
         </button>
 
         <button
@@ -616,7 +968,7 @@ export const CrmProjectReviewPage: React.FC = () => {
           }`}
         >
           <History className="w-4 h-4" />
-          <span>4. Audit History ({auditLogs.length})</span>
+          <span>5. Audit History ({auditLogs.length})</span>
         </button>
       </div>
 
@@ -815,12 +1167,12 @@ export const CrmProjectReviewPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <span className="text-[#64748B]">Telangana RERA Authority:</span>
                   <a
-                    href="https://rerait.telangana.gov.in/"
+                    href="https://rera.telangana.gov.in/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-amber-700 hover:underline flex items-center gap-1 font-mono"
                   >
-                    rerait.telangana.gov.in
+                    rera.telangana.gov.in
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
@@ -828,6 +1180,164 @@ export const CrmProjectReviewPage: React.FC = () => {
                   Authority Status: Active
                 </Badge>
               </div>
+            </div>
+
+            {/* Internal Verification & Source Attribution Matrix */}
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
+                  <Info className="w-5 h-5 text-amber-600" />
+                  Internal Verification & Source Attribution
+                </h3>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    openActionModal(
+                      "save",
+                      "Save Internal Verification Metadata",
+                      "Persist source attribution, RERA status, developer confirmation status, and marketing approval state.",
+                      project.publish_status || "draft"
+                    )
+                  }
+                  className="text-xs border-amber-200 text-amber-800 hover:bg-amber-50"
+                >
+                  Save Verification Fields
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div className="sm:col-span-2">
+                  <label className="text-[#64748B] font-medium block mb-1">
+                    Information Source URL / Reference
+                  </label>
+                  <Input
+                    value={informationSource}
+                    onChange={(e) => setInformationSource(e.target.value)}
+                    placeholder="https://..."
+                    className="bg-[#F8FAFC] border-[#E2E8F0] text-[#172033] text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[#64748B] font-medium block mb-1">Source Type</label>
+                  <select
+                    value={sourceType}
+                    onChange={(e) => setSourceType(e.target.value as ProjectSourceType)}
+                    className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs text-[#172033]"
+                  >
+                    <option value="third_party_marketing">Third-Party Marketing (Unverified)</option>
+                    <option value="investor_disclosure">Investor Call / Corporate Disclosure</option>
+                    <option value="official_developer">Official Developer Sales Kit</option>
+                    <option value="regulatory_portal">TG RERA / HMDA Official Portal</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[#64748B] font-medium block mb-1">Verification Status</label>
+                  <select
+                    value={verificationStatusField}
+                    onChange={(e) => setVerificationStatusField(e.target.value as ProjectVerificationStatus)}
+                    className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs text-[#172033]"
+                  >
+                    <option value="unverified">Unverified</option>
+                    <option value="partially_verified">Partially Verified</option>
+                    <option value="developer_verified">Developer Verified</option>
+                    <option value="regulatory_verified">Regulatory Verified</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[#64748B] font-medium block mb-1">RERA Status</label>
+                  <select
+                    value={reraStatusField}
+                    onChange={(e) => setReraStatusField(e.target.value as ProjectReraStatus)}
+                    className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs text-[#172033]"
+                  >
+                    <option value="verification_pending">Verification Pending</option>
+                    <option value="application_submitted">Application Submitted</option>
+                    <option value="registered">Registered (Certificate Verified)</option>
+                    <option value="lapsed">Lapsed</option>
+                    <option value="exempt_or_na">Exempt / N/A</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[#64748B] font-medium block mb-1">Developer Confirmation</label>
+                  <select
+                    value={developerConfirmationStatus}
+                    onChange={(e) =>
+                      setDeveloperConfirmationStatus(e.target.value as ProjectDeveloperConfirmationStatus)
+                    }
+                    className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs text-[#172033]"
+                  >
+                    <option value="pending">Pending Official Confirmation</option>
+                    <option value="partial">Partial (Land Tie-up Confirmed)</option>
+                    <option value="confirmed">Developer Confirmed</option>
+                    <option value="disputed">Disputed / Unconfirmed</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[#64748B] font-medium block mb-1">Marketing Approval Status</label>
+                  <select
+                    value={marketingApprovalStatus}
+                    onChange={(e) =>
+                      setMarketingApprovalStatus(e.target.value as ProjectMarketingApprovalStatus)
+                    }
+                    className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs text-[#172033]"
+                  >
+                    <option value="draft">Draft</option>
+                    <option value="internal_review">Internal Review</option>
+                    <option value="approved">Approved</option>
+                    <option value="published">Published</option>
+                    <option value="suspended">Suspended</option>
+                  </select>
+                </div>
+
+                <div className="flex flex-col justify-center gap-2 pt-2">
+                  <label className="inline-flex items-center gap-2 cursor-pointer text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={disclaimerRequired}
+                      onChange={(e) => setDisclaimerRequired(e.target.checked)}
+                      className="rounded border-[#E2E8F0]"
+                    />
+                    <span>Website Disclaimer Required</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 cursor-pointer text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={verifiedInventoryAvailable}
+                      onChange={(e) => setVerifiedInventoryAvailable(e.target.checked)}
+                      className="rounded border-[#E2E8F0]"
+                    />
+                    <span>Verified Unit Inventory Available</span>
+                  </label>
+                </div>
+              </div>
+
+              {isPrestigeKompally && (
+                <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
+                  <div className="text-xs font-semibold text-[#172033]">
+                    Primary-Source Verification Matrix (Research Date: 26 Dec 2026)
+                  </div>
+                  <div className="divide-y divide-[#E2E8F0] border border-[#E2E8F0] rounded-lg overflow-hidden text-xs">
+                    {PRESTIGE_KOMPALLY_VERIFICATION_MATRIX.map((row) => (
+                      <div key={row.item} className="flex items-center justify-between gap-2 px-3 py-2 bg-[#F8FAFC]">
+                        <span className="font-medium text-[#172033]">{row.item}</span>
+                        <span className={row.verified ? "text-emerald-700 font-medium" : "text-amber-700"}>
+                          {row.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                    <strong>Mandatory Disclaimer:</strong> {PRESTIGE_KOMPALLY_DISCLAIMER}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Strict Regulatory Verification Checklist */}
@@ -1046,19 +1556,19 @@ export const CrmProjectReviewPage: React.FC = () => {
                     openActionModal(
                       "publish",
                       "Synchronize & Publish to Public Website",
-                      "Triggers server-side synchronization to HADX. (Safety locked for Casagrand Evon in Phase 5A).",
+                      "Triggers server-side synchronization to HADX once statutory & developer verification are complete.",
                       "published"
                     )
                   }
-                  disabled={project.publish_status !== "approved" && !isCasagrandEvon}
+                  disabled={project.publish_status !== "approved" && !isSafetyLockedProject}
                   className={`w-full text-xs py-2.5 h-auto justify-start text-left whitespace-normal leading-snug font-semibold ${
-                    isCasagrandEvon
+                    isSafetyLockedProject
                       ? "bg-slate-100 text-[#64748B] cursor-not-allowed border border-[#E2E8F0]"
                       : "bg-amber-500 hover:bg-amber-400 text-slate-950"
                   }`}
                 >
                   <SendHorizontal className="w-4 h-4 mr-2 shrink-0" />
-                  <span>{isCasagrandEvon ? "Publishing (Locked in Phase 5A)" : "Execute Public HADX Sync"}</span>
+                  <span>{isSafetyLockedProject ? "Publishing (Verification Guard Locked)" : "Execute Public HADX Sync"}</span>
                 </Button>
 
                 {/* 5. Unpublish */}
@@ -1086,6 +1596,12 @@ export const CrmProjectReviewPage: React.FC = () => {
                   <strong>Phase 5A Guard:</strong> Casagrand Evon is strictly held as an unpublished draft. Public synchronization requires Phase 5B authorization.
                 </div>
               )}
+
+              {isPrestigeKompally && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
+                  <strong>Pre-Launch Verification Guard:</strong> Prestige Kompally third-party specs are held in draft review. Publishing is locked until Developer Confirmation, TG RERA Registration, and Senior Marketing Approval are verified.
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -1096,8 +1612,54 @@ export const CrmProjectReviewPage: React.FC = () => {
         <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-6">
           <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
             <Layers className="w-5 h-5 text-amber-500" />
-            Project Specifications & Layout Details
+            Project Specifications & Source Separation
           </h3>
+
+          {/* Separation Matrix: Advertised vs Developer-Confirmed vs Regulatory-Confirmed */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+            <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+              <div className="font-semibold text-amber-900 flex items-center justify-between">
+                <span>1. Advertised (Third-Party Marketing)</span>
+                <Badge variant="outline" className="border-amber-300 text-amber-800 text-[10px]">
+                  Unverified
+                </Badge>
+              </div>
+              <p className="text-amber-900/80 leading-relaxed">
+                Recorded for internal reference from channel/project marketing sites. Never treated as confirmed unit inventory.
+              </p>
+              <div className="pt-1 text-[11px] text-amber-950 font-medium">
+                {project.configuration || "Specs pending"} · {project.price_range || "Price pending"}
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+              <div className="font-semibold text-[#172033] flex items-center justify-between">
+                <span>2. Developer-Confirmed Info</span>
+                <Badge variant="outline" className="border-[#E2E8F0] text-[#64748B] text-[10px] capitalize">
+                  {developerConfirmationStatus.replace(/_/g, " ")}
+                </Badge>
+              </div>
+              <p className="text-[#64748B] leading-relaxed">
+                {isPrestigeKompally
+                  ? "Jan 2026 investor transcript confirms Prestige Group land tie-up in Kompally; Q2 FY27 pipeline did not separately list Prestige Kompally. Official price sheet & floor plans awaited."
+                  : `Promoter confirmation status: ${developerConfirmationStatus}.`}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+              <div className="font-semibold text-[#172033] flex items-center justify-between">
+                <span>3. Regulatory-Confirmed (TG RERA / HMDA)</span>
+                <Badge variant="outline" className="border-[#E2E8F0] text-[#64748B] text-[10px] capitalize">
+                  {reraStatusField.replace(/_/g, " ")}
+                </Badge>
+              </div>
+              <p className="text-[#64748B] leading-relaxed">
+                {reraNumber
+                  ? `TG RERA Registration: ${reraNumber} · ${verifiedPromoter || project.builder}`
+                  : "No verified TG RERA certificate or HMDA sanction permit linked yet."}
+              </p>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
             <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0]">
@@ -1106,8 +1668,8 @@ export const CrmProjectReviewPage: React.FC = () => {
             </div>
 
             <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0]">
-              <span className="text-[#64748B] block">Configurations</span>
-              <strong className="text-[#172033] text-sm">{project.configuration || "3 & 4 BHK"}</strong>
+              <span className="text-[#64748B] block">Configurations (Indicative)</span>
+              <strong className="text-[#172033] text-sm">{project.configuration || "Pending"}</strong>
             </div>
 
             <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0]">
@@ -1117,13 +1679,13 @@ export const CrmProjectReviewPage: React.FC = () => {
 
             <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0]">
               <span className="text-[#64748B] block">Possession Timeline</span>
-              <strong className="text-[#172033] text-sm">{project.possession || "Under Construction"}</strong>
+              <strong className="text-[#172033] text-sm">{project.possession || "Verification Pending"}</strong>
             </div>
           </div>
 
           <div>
             <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-              Verified Description
+              Project Overview & Notes
             </h4>
             <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] text-xs text-slate-700 leading-relaxed">
               {project.description || "No description recorded."}
@@ -1132,7 +1694,7 @@ export const CrmProjectReviewPage: React.FC = () => {
 
           <div>
             <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-              Unique Selling Propositions (USP)
+              Highlights / Summary Points
             </h4>
             <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] text-xs text-slate-700">
               {project.usp || "No USP recorded."}
@@ -1142,7 +1704,9 @@ export const CrmProjectReviewPage: React.FC = () => {
           {project.amenities && project.amenities.length > 0 && (
             <div>
               <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                Sanctioned Amenities ({project.amenities.length})
+                {isPrestigeKompally
+                  ? `Advertised Amenities Pending Master Plan Confirmation (${project.amenities.length})`
+                  : `Amenities (${project.amenities.length})`}
               </h4>
               <div className="flex flex-wrap gap-2">
                 {project.amenities.map((item, idx) => (
@@ -1156,6 +1720,166 @@ export const CrmProjectReviewPage: React.FC = () => {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* TAB 3: PROJECT DOCUMENTS (8 CATEGORIES) */}
+      {activeTab === "documents" && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-5">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
+                  <FolderOpen className="w-5 h-5 text-amber-500" />
+                  Project Document Verification Vault
+                </h3>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Official developer and statutory documents required before public marketing claims.
+                </p>
+              </div>
+              <Badge variant="outline" className="border-[#E2E8F0] text-[#64748B] text-[11px]">
+                {documentsTableAvailable ? "DB Registry Active" : "Storage Upload Ready (Table Pending Migration)"}
+              </Badge>
+            </div>
+
+            <div className="space-y-2.5">
+              {DOCUMENT_CATEGORIES_ORDER.map((cat) => {
+                const matching = projectDocuments.filter((d) => d.document_category === cat);
+                const verifiedDoc = matching.find((d) => d.verification_status === "verified");
+                const latestDoc = verifiedDoc || matching[0];
+                return (
+                  <div
+                    key={cat}
+                    className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="font-semibold text-[#172033]">
+                        {PROJECT_DOCUMENT_CATEGORY_LABELS[cat]}
+                      </div>
+                      {latestDoc ? (
+                        <div className="text-[#64748B] flex items-center gap-2 flex-wrap">
+                          <span>{latestDoc.title}</span>
+                          {latestDoc.file_url && (
+                            <a
+                              href={latestDoc.file_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-amber-700 hover:underline inline-flex items-center gap-1 font-medium"
+                            >
+                              View File
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                          {latestDoc.notes && (
+                            <span className="text-[11px] text-slate-500">· {latestDoc.notes}</span>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="text-[11px] text-[#64748B]">
+                          Not supplied yet — do not fabricate or claim approval until uploaded and verified.
+                        </div>
+                      )}
+                    </div>
+
+                    <Badge
+                      variant="outline"
+                      className={`shrink-0 text-[10px] capitalize ${
+                        latestDoc?.verification_status === "verified"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : latestDoc?.verification_status === "rejected"
+                            ? "border-red-200 bg-red-50 text-red-700"
+                            : latestDoc?.verification_status === "pending"
+                              ? "border-amber-200 bg-amber-50 text-amber-800"
+                              : "border-[#E2E8F0] text-[#64748B]"
+                      }`}
+                    >
+                      {latestDoc ? latestDoc.verification_status : "Missing"}
+                    </Badge>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Upload / Register Document Form */}
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-4">
+            <h3 className="text-base font-semibold text-[#172033] flex items-center gap-2">
+              <Upload className="w-5 h-5 text-amber-500" />
+              Upload / Record Document
+            </h3>
+            <p className="text-xs text-[#64748B]">
+              Uses existing <code className="font-mono">property-media</code> storage bucket with staff-only CRM permissions.
+            </p>
+
+            <form onSubmit={handleUploadProjectDocument} className="space-y-3 text-xs">
+              <div>
+                <label className="text-[#64748B] font-medium block mb-1">Document Category</label>
+                <select
+                  value={docCategory}
+                  onChange={(e) => setDocCategory(e.target.value as ProjectDocumentCategory)}
+                  className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
+                >
+                  {DOCUMENT_CATEGORIES_ORDER.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {PROJECT_DOCUMENT_CATEGORY_LABELS[cat]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[#64748B] font-medium block mb-1">Document Title</label>
+                <Input
+                  value={docTitle}
+                  onChange={(e) => setDocTitle(e.target.value)}
+                  placeholder="e.g. TG RERA Certificate P022..."
+                  className="bg-[#F8FAFC] border-[#E2E8F0] text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="text-[#64748B] font-medium block mb-1">Verification Status</label>
+                <select
+                  value={docStatus}
+                  onChange={(e) => setDocStatus(e.target.value as ProjectDocumentVerificationStatus)}
+                  className="w-full h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs text-[#172033]"
+                >
+                  <option value="pending">Pending Review</option>
+                  <option value="verified">Verified</option>
+                  <option value="missing">Missing / Requested</option>
+                  <option value="rejected">Rejected / Mismatch</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[#64748B] font-medium block mb-1">File (PDF / Image, optional)</label>
+                <Input
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg,.webp"
+                  onChange={(e) => setDocFile(e.target.files?.[0] || null)}
+                  className="bg-[#F8FAFC] border-[#E2E8F0] text-xs file:text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="text-[#64748B] font-medium block mb-1">Notes</label>
+                <Textarea
+                  value={docNotes}
+                  onChange={(e) => setDocNotes(e.target.value)}
+                  placeholder="Source, validity date, or missing details..."
+                  className="bg-[#F8FAFC] border-[#E2E8F0] text-xs min-h-[70px]"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                disabled={docUploading}
+                className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs"
+              >
+                {docUploading ? "Uploading & Saving..." : "Save Project Document"}
+              </Button>
+            </form>
+          </div>
         </div>
       )}
 

@@ -211,6 +211,13 @@ export const LeadPropertiesAndMatchesSection: React.FC<LeadPropertiesAndMatchesS
                     <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-700 capitalize">
                       {assoc.interest_level}
                     </span>
+                    {(assoc.project?.publish_status === "draft" ||
+                      assoc.project?.verified_inventory_available === false ||
+                      assoc.project?.slug === "prestige-kompally") && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        Verification Pending · No Confirmed Inventory
+                      </span>
+                    )}
                   </div>
                   {assoc.project && (
                     <div className="text-[11px] text-[#64748B] mt-0.5">
@@ -387,10 +394,20 @@ export const LeadPropertiesAndMatchesSection: React.FC<LeadPropertiesAndMatchesS
                                 >
                                   {match.tierLabel}
                                 </span>
+                                {match.unverifiedInventory && (
+                                  <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                                    Verification Pending · Advertised Only
+                                  </span>
+                                )}
                               </div>
                               <div className="text-[11px] text-[#64748B] mt-0.5">
                                 {match.matchCount} matched · {match.partialCount} partial · {match.mismatchCount} mismatch · {match.unknownCount} unknown
                               </div>
+                              {match.inventoryNote && (
+                                <div className="text-[11px] text-amber-700 mt-0.5">
+                                  {match.inventoryNote}
+                                </div>
+                              )}
                             </div>
 
                             {alreadyLinked ? (

@@ -109,15 +109,23 @@ export const CrmPublishingPage: React.FC = () => {
 
         // Determine derived lifecycle status if not explicitly stored
         let lifecycle: ProjectPublishLifecycleStatus = p.publish_status || "draft";
-        if (p.slug === "casagrand-evon-kompally") {
-          lifecycle = "draft";
+        if (p.slug === "casagrand-evon-kompally" || p.slug === "prestige-kompally") {
+          lifecycle = p.publish_status || "draft";
+          if (p.slug === "casagrand-evon-kompally") {
+            lifecycle = "draft";
+          }
         }
 
         return {
           ...p,
           publish_status: lifecycle,
           rera_registration_number: reraNumber,
-          verification_status: reraNumber && p.publish_status === "published" ? "verified" : "unverified",
+          verification_status:
+            p.slug === "prestige-kompally"
+              ? "unverified"
+              : reraNumber && p.publish_status === "published"
+                ? "verified"
+                : "unverified",
           approval_status: p.publish_status === "published" ? "approved" : "pending",
           synchronization_status: p.publish_status === "published" ? "synced" : "pending",
         };

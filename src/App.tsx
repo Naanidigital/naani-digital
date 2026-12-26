@@ -42,6 +42,7 @@ const UrbanriseSkyHabitatPage = lazy(() => import("./pages/UrbanriseSkyHabitatPa
 const SunyugaVantaraPage = lazy(() => import("./pages/SunyugaVantaraPage"));
 const BrigadeKompallyPage = lazy(() => import("./pages/BrigadeKompallyPage"));
 const CasagrandEvonPage = lazy(() => import("./pages/CasagrandEvonPage"));
+const PrestigeKompallyPage = lazy(() => import("./pages/PrestigeKompallyPage"));
 const ProjectDetailDynamic = lazy(() => import("./pages/ProjectDetailDynamic"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ThankYouPage = lazy(() => import("./pages/ThankYouPage"));
@@ -149,6 +150,12 @@ const isBrigadeKompallyAccessible = () => {
 const isCasagrandEvonAccessible = () => {
   if (PROJECT_PUBLICATION_GATES.casagrandEvon) return true;
   if (import.meta.env.DEV) return true;
+  return false;
+};
+
+const isPrestigeKompallyAccessible = () => {
+  if (PROJECT_PUBLICATION_GATES.prestigeKompally) return true;
+  if (import.meta.env.DEV || import.meta.env.VITE_STAGING_MODE === "true") return true;
   return false;
 };
 
@@ -270,6 +277,10 @@ const App = () => (
         <Route
           path="/projects/casagrand-evon"
           element={<Navigate to={isCasagrandEvonAccessible() ? "/projects/casagrand-evon-kompally" : "/projects"} replace />}
+        />
+        <Route
+          path="/projects/prestige-kompally"
+          element={<PrestigeKompallyPage />}
         />
         {/* Dynamic catch-all for DB-driven projects (must come AFTER all custom project routes) */}
         <Route path="/projects/:slug" element={<ProjectDetailDynamic />} />

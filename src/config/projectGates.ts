@@ -17,4 +17,6 @@ export const PROJECT_PUBLICATION_GATES = {
   brigadeKompally: true,
   // Casagrand Evon: Approved for full public release
   casagrandEvon: true,
+  // Prestige Kompally: Draft / Verification Pending (Do not expose publicly until RERA & developer docs verified)
+  prestigeKompally: false,
 };

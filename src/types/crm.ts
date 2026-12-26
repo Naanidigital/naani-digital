@@ -218,6 +218,9 @@ export interface CrmProjectCatalogItem {
   possession: string | null;
   status: string | null;
   publish_status?: string;
+  verification_status?: string | null;
+  rera_status?: string | null;
+  verified_inventory_available?: boolean | null;
 }
 
 export type PropertyInterestLevel = "high" | "medium" | "low";
@@ -253,6 +256,8 @@ export interface PropertyMatchResult {
   partialCount: number;
   mismatchCount: number;
   unknownCount: number;
+  unverifiedInventory?: boolean;
+  inventoryNote?: string | null;
   criteria: MatchCriterionEvaluation[];
 }
 
@@ -369,9 +374,68 @@ export type ProjectPublishLifecycleStatus =
 
 export type ProjectVerificationStatus =
   | "unverified"
+  | "partially_verified"
+  | "developer_verified"
+  | "regulatory_verified"
   | "pending"
   | "verified"
   | "failed";
+
+export type ProjectSourceType =
+  | "third_party_marketing"
+  | "official_developer"
+  | "regulatory_portal"
+  | "investor_disclosure";
+
+export type ProjectReraStatus =
+  | "verification_pending"
+  | "application_submitted"
+  | "registered"
+  | "lapsed"
+  | "exempt_or_na";
+
+export type ProjectDeveloperConfirmationStatus =
+  | "pending"
+  | "partial"
+  | "confirmed"
+  | "disputed";
+
+export type ProjectMarketingApprovalStatus =
+  | "draft"
+  | "internal_review"
+  | "approved"
+  | "published"
+  | "suspended";
+
+export type ProjectDocumentCategory =
+  | "official_developer_brochure"
+  | "approved_master_plan"
+  | "floor_plans"
+  | "official_price_list"
+  | "rera_certificate"
+  | "planning_approval"
+  | "channel_partner_authorisation"
+  | "construction_updates";
+
+export type ProjectDocumentVerificationStatus =
+  | "pending"
+  | "verified"
+  | "rejected"
+  | "missing";
+
+export interface CrmProjectDocument {
+  id: string;
+  project_id: string;
+  document_category: ProjectDocumentCategory;
+  title: string;
+  file_url: string | null;
+  storage_path: string | null;
+  verification_status: ProjectDocumentVerificationStatus;
+  notes: string | null;
+  uploaded_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
 
 export type ProjectApprovalStatus =
   | "pending"
@@ -436,6 +500,18 @@ export interface CrmPublishingProject {
   last_synchronization_error?: string | null;
   last_synchronized_at?: string | null;
   public_database_record_id?: string | null;
+
+  // Phase 4 Internal Verification & Source Attribution Fields
+  information_source?: string | null;
+  source_type?: ProjectSourceType | string | null;
+  rera_status?: ProjectReraStatus | string | null;
+  developer_confirmation_status?: ProjectDeveloperConfirmationStatus | string | null;
+  marketing_approval_status?: ProjectMarketingApprovalStatus | string | null;
+  last_verified_at?: string | null;
+  verified_by?: string | null;
+  disclaimer_required?: boolean;
+  advertised_specs?: Record<string, unknown> | null;
+  verified_inventory_available?: boolean;
 }
 
 export interface ProjectPublishingAuditLog {

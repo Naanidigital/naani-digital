@@ -48,17 +48,17 @@ const normalizeToken = (val: string | null | undefined): string =>
 
 export const extractProjectBhks = (project: CrmProjectCatalogItem): number[] => {
   if (Array.isArray(project.bhk_list) && project.bhk_list.length > 0) {
-    return Array.from(new Set(project.bhk_list.filter((n) => Number.isInteger(n) && n > 0))).sort(
-      (a, b) => a - b
-    );
+    return Array.from(
+      new Set(project.bhk_list.filter((n) => Number.isFinite(n) && n > 0 && n <= 12))
+    ).sort((a, b) => a - b);
   }
   const config = project.configuration || "";
-  const match = config.match(/([\d,\s]+)\s*bhk/i);
+  const match = config.match(/([\d.,&\s/]+)\s*bhk/i);
   if (!match) return [];
   const nums = match[1]
-    .split(/[,\s/]+/)
-    .map((part) => Number.parseInt(part.trim(), 10))
-    .filter((n) => Number.isInteger(n) && n > 0 && n <= 12);
+    .split(/[,&\s/]+/)
+    .map((part) => Number.parseFloat(part.trim()))
+    .filter((n) => Number.isFinite(n) && n > 0 && n <= 12);
   return Array.from(new Set(nums)).sort((a, b) => a - b);
 };
 
@@ -425,6 +425,12 @@ export const evaluatePropertyMatch = (
   const tierLabel =
     tier === "strong" ? "Strong Match" : tier === "partial" ? "Partial Match" : "Not a Match";
 
+  const isUnverifiedDraft =
+    project.publish_status === "draft" ||
+    project.verified_inventory_available === false ||
+    project.verification_status === "unverified" ||
+    project.slug === "prestige-kompally";
+
   return {
     project,
     tier,
@@ -433,6 +439,10 @@ export const evaluatePropertyMatch = (
     partialCount,
     mismatchCount,
     unknownCount,
+    unverifiedInventory: isUnverifiedDraft,
+    inventoryNote: isUnverifiedDraft
+      ? "Verification Pending · Third-party advertised specs only (No confirmed inventory)"
+      : null,
     criteria,
   };
 };
