@@ -42,7 +42,7 @@ const BHK_MAP: Record<string, string[]> = {
   "/projects/team4-aria-miyapur-luxury-apartments-hyderabad": ["3 BHK"],
   "/projects/rajapushpa-sierra-tellapur-hyderabad": ["2 BHK", "3 BHK"],
   "/projects/candeur-eternia-bachupally-hyderabad": ["2 BHK", "3 BHK"],
-  "/projects/godrej-kukatpally-hyderabad": ["2 BHK", "3 BHK", "4 BHK"],
+  "/projects/godrej-kukatpally-hyderabad": ["3 BHK", "4 BHK"],
   "/projects/raghava-halo-kondapur-hyderabad": ["4 BHK"],
   "/projects/aritha-gbr-dhanwin-towers-bowrampet-hyderabad": ["2 BHK", "3 BHK"],
   "/projects/sanvis-kowsalya-vasudha-mallampet": ["2 BHK", "3 BHK"],
