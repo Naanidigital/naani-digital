@@ -1,6 +1,8 @@
 import candeurHero from "@/assets/candeur-eternia/hero.png";
 import candeurArboraHero from "@/assets/candeur-arbora/hero-clubhouse.jpg";
 import godrejHero from "@/assets/godrej-kukatpally/hero.jpg";
+import godrejRegalPavilionHero from "@/assets/godrej-regal-pavilion/hero.jpg";
+import godrejEpoqueHero from "@/assets/godrej-epoque/hero.jpg";
 import prestigeElevation from "@/assets/prestige/elevation.jpg";
 import brigadeElevation from "@/assets/brigade/elevation.png";
 import aspireElevation from "@/assets/aspire-a3-elevation.jpg";
@@ -42,6 +44,13 @@ export const STATIC_PROJECT_IMAGES: Record<string, string> = {
   "candeur-arbora-hyderabad": candeurArboraHero,
   "godrej-kukatpally-hyderabad": godrejHero,
   "godrej-kukatpally": godrejHero,
+  "godrej-regal-pavilion-rajendra-nagar-hyderabad": godrejRegalPavilionHero,
+  "godrej-regal-pavilion": godrejRegalPavilionHero,
+  "godrej-regal-pavilion-hyderabad": godrejRegalPavilionHero,
+  "godrej-epoque-neopolis-kokapet": godrejEpoqueHero,
+  "godrej-epoque": godrejEpoqueHero,
+  "godrej-epoque-kokapet": godrejEpoqueHero,
+  "godrej-epoque-kokapet-hyderabad": godrejEpoqueHero,
   "aspire-spaces-a3-bachupally": aspireElevation,
   "aspire-spaces-a3": aspireElevation,
   "jaycon-gateway-tirupati": jayconElevation,
@@ -106,6 +115,8 @@ export function getMappedProjectImage(slug?: string | null, name?: string | null
     if (n.includes("candeur") && n.includes("arbora")) return candeurArboraHero;
     if (n.includes("arbora")) return candeurArboraHero;
     if (n.includes("candeur") || n.includes("eternia")) return candeurHero;
+    if (n.includes("regal") || n.includes("pavilion")) return godrejRegalPavilionHero;
+    if (n.includes("epoque")) return godrejEpoqueHero;
     if (n.includes("godrej") || n.includes("kukatpally")) return godrejHero;
     if (n.includes("rajapushpa") || n.includes("sierra")) return rajapushpaHero;
     if (n.includes("team4") || n.includes("aria")) return team4Hero;

@@ -22,6 +22,8 @@ export const ALL_PROJECTS: ProjectListItem[] = [
   { name: "Rajapushpa Sierra", slug: "/projects/rajapushpa-sierra-tellapur-hyderabad", location: "Tellapur" },
   { name: "Candeur Eternia", slug: "/projects/candeur-eternia-bachupally-hyderabad", location: "Bachupally" },
   { name: "Godrej Brooklyn Avenue", slug: "/projects/godrej-kukatpally-hyderabad", location: "Kukatpally" },
+  { name: "Godrej Regal Pavilion", slug: "/projects/godrej-regal-pavilion-rajendra-nagar-hyderabad", location: "Rajendra Nagar" },
+  { name: "Godrej Epoque", slug: "/projects/godrej-epoque-neopolis-kokapet", location: "Kokapet" },
   { name: "Raghava Halo", slug: "/projects/raghava-halo-kondapur-hyderabad", location: "Kondapur" },
   { name: "Aritha GBR Dhanwin Towers", slug: "/projects/aritha-gbr-dhanwin-towers-bowrampet-hyderabad", location: "Bowrampet" },
   { name: "Sanvi's Kowsalya Vasudha", slug: "/projects/sanvis-kowsalya-vasudha-mallampet", location: "Mallampet" },

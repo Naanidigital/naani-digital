@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import SEOHead from "@/components/SEOHead";
 import LeadCapturePopup from "@/components/LeadCapturePopup";
 import ScrollTriggerPopup from "@/components/ScrollTriggerPopup";
-import { Button } from "@/components/ui/button";
 import {
   Accordion,
   AccordionContent,
@@ -18,8 +17,6 @@ import {
   Calendar,
   Car,
   Check,
-  CheckCircle2,
-  Clock,
   Compass,
   Copy,
   Download,
@@ -32,21 +29,17 @@ import {
   Home,
   ImagePlus,
   Laptop,
-  MapPin,
   Maximize2,
   MessageCircle,
   Phone,
   Scale,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   TrainFront,
-  Trees,
   Waves,
   X,
 } from "lucide-react";
 
-// Uploaded Godrej Brooklyn Avenue project images mapped to their designated slots
 import heroImg from "@/assets/godrej-kukatpally/hero.jpg";
 import towerAngleImg from "@/assets/godrej-kukatpally/tower-angle.jpg";
 import entranceGateImg from "@/assets/godrej-kukatpally/entrance-gate.jpg";
@@ -66,7 +59,9 @@ const PHONE_HREF = "tel:+919493943946";
 const DEFAULT_WA_TEXT =
   "Hi Naani team, I'm interested in Godrej Brooklyn Avenue, Kukatpally. Please share the latest availability, floor plans, and all-inclusive cost sheet.";
 const buildWaHref = (customText?: string) =>
-  `https://wa.me/919493943946?text=${encodeURIComponent(customText || DEFAULT_WA_TEXT)}`;
+  `https://wa.me/919493943946?text=${encodeURIComponent(
+    customText || DEFAULT_WA_TEXT
+  )}`;
 
 interface ConfigRow {
   id: string;
@@ -74,7 +69,6 @@ interface ConfigRow {
   carpetOrSuperArea: string;
   startingPrice: string;
   portalNote: string;
-  layoutHighlights: string[];
   waSuffix: string;
 }
 
@@ -85,11 +79,6 @@ const CONFIGURATIONS: ConfigRow[] = [
     carpetOrSuperArea: "1,587 – 1,899 sq. ft.",
     startingPrice: "Starting from ₹2.07 Cr+",
     portalNote: "Indicative portal base quotes around ₹1.98 Cr – ₹2.03 Cr",
-    layoutHighlights: [
-      "Well-proportioned living & dining deck with seamless glass railing",
-      "Cross-ventilated bedrooms with laminated wooden flooring",
-      "8-ft designer main door, UPVC sliding windows & digital lock",
-    ],
     waSuffix: "Specifically looking for 3 BHK (1,587–1,899 sq. ft.) options.",
   },
   {
@@ -98,11 +87,6 @@ const CONFIGURATIONS: ConfigRow[] = [
     carpetOrSuperArea: "~2,200 – 2,214 sq. ft.",
     startingPrice: "Starting from ₹2.61 Cr+",
     portalNote: "Includes dedicated utility / service zone",
-    layoutHighlights: [
-      "Dedicated utility balcony with anti-skid ceramic flooring",
-      "Expanded kitchen-dining flow ideal for growing families",
-      "Dedicated EV charging point allocation & smart water meter",
-    ],
     waSuffix: "Specifically looking for 3 BHK + Utility (~2,200–2,214 sq. ft.) options.",
   },
   {
@@ -111,11 +95,6 @@ const CONFIGURATIONS: ConfigRow[] = [
     carpetOrSuperArea: "3,200 – 3,261 sq. ft.",
     startingPrice: "Starting from ₹4.01 Cr+",
     portalNote: "Flagship sky residences across 45/46-floor towers",
-    layoutHighlights: [
-      "Expansive corner sky-living & dual entertaining lounges",
-      "Generous master suite, walk-in space & skyline glass balcony",
-      "Priority high-floor orientation options overlooking courtyard",
-    ],
     waSuffix: "Specifically looking for 4 BHK (3,200–3,261 sq. ft.) options.",
   },
 ];
@@ -130,7 +109,7 @@ const MASTER_AND_PLAN_TABS = [
     highlights: [
       "Survey No. 1009, KPHB Phase 4, Kukatpally",
       "HMDA Approval: 2189/HMDA/SWBP/2026",
-      "TG RERA Registration: P02200010981",
+      "TG RERA Registration: P02200010981 · Possession June 2031",
     ],
     assetSlot: "src/assets/godrej-kukatpally/masterplan-official.jpg",
   },
@@ -230,7 +209,7 @@ const CONNECTIVITY_CATEGORIES = [
     ],
   },
   {
-    title: "Major IT & Employment Hubs",
+    title: "Major IT Hubs",
     icon: Building2,
     items: [
       { label: "HITEC City (~3.7 km straight-line)", time: "~5–10 mins" },
@@ -262,7 +241,7 @@ const NAANI_TRUST_PILLARS = [
   {
     icon: Scale,
     title: "Unbiased Project Comparisons",
-    desc: "Objective side-by-side reviews across KPHB, Kukatpally, Kondapur & Neopolis inventory.",
+    desc: "Objective side-by-side reviews across KPHB, Kukatpally, Kondapur & Neopolis.",
   },
   {
     icon: Calendar,
@@ -272,22 +251,22 @@ const NAANI_TRUST_PILLARS = [
   {
     icon: Handshake,
     title: "Price Negotiation Support",
-    desc: "Direct guidance on tower bands, floor-rise slabs, PLC & builder payment schedules.",
+    desc: "Guidance on tower bands, floor-rise slabs, PLC & builder payment schedules.",
   },
   {
     icon: FileCheck2,
     title: "RERA & HMDA Verification",
-    desc: `Verification assistance covering TG RERA (${RERA_NUMBER}) & HMDA (${HMDA_APPROVAL}).`,
+    desc: `Verification covering TG RERA (${RERA_NUMBER}) & HMDA (${HMDA_APPROVAL}).`,
   },
   {
     icon: Award,
-    title: "Home Loan & Financial Aid",
-    desc: "Fast-track bank sanction coordination and comparative rate assistance.",
+    title: "Home Loan Assistance",
+    desc: "Fast-track bank sanction coordination and comparative rate support.",
   },
   {
     icon: BadgeCheck,
     title: "After-Sales Support",
-    desc: "Dedicated relationship support from allotment through handover in June 2031.",
+    desc: "Dedicated relationship support from allotment through June 2031 handover.",
   },
 ];
 
@@ -297,7 +276,7 @@ const FAQS = [
     a: `Godrej Brooklyn Avenue is registered under Telangana RERA ID ${RERA_NUMBER}, with HMDA building approval ${HMDA_APPROVAL}. Buyers can cross-check registration details on the official TG RERA portal.`,
   },
   {
-    q: "What is the expected possession date for Godrej Brooklyn Avenue?",
+    q: "What is the possession date?",
     a: "The project possession timeline is scheduled for June 2031 across the two 4B + G + 45/46-floor high-rise towers.",
   },
   {
@@ -305,11 +284,11 @@ const FAQS = [
     a: "Residences are planned across 3 BHK (1,587–1,899 sq. ft.) starting from ₹2.07 Cr+ (indicative portal base quotes around ₹1.98 Cr–₹2.03 Cr), 3 BHK + Utility (~2,200–2,214 sq. ft.) starting from ₹2.61 Cr+, and 4 BHK (3,200–3,261 sq. ft.) starting from ₹4.01 Cr+. Final cost varies by floor rise, PLC, clubhouse charges, and statutory taxes.",
   },
   {
-    q: "How far is Godrej Brooklyn Avenue from HITEC City and the Metro?",
+    q: "How far is it from HITEC City and the Metro?",
     a: "Located at Survey No. 1009, KPHB Phase 4, Kukatpally, the project is ~5–10 mins from HITEC City (~3.7 km straight-line), ~8 mins from Kukatpally / KPHB Colony Metro Station (Red Line), ~10 mins from Gachibowli, and ~16 mins from Financial District.",
   },
   {
-    q: "What is the clubhouse size at Godrej Brooklyn Avenue?",
+    q: "What is the clubhouse size?",
     a: "The project features The Milestones Club — a signature G+7 clubhouse spanning approximately 72,000 – 75,000 sq. ft. with a rooftop infinity pool, co-working hub, spa, salon, jacuzzi, indoor games, and multi-sport courts.",
   },
 ];
@@ -399,40 +378,40 @@ const structuredData = {
   ],
 };
 
-interface PlaceholderCardProps {
+interface EditorialPlaceholderProps {
   title: string;
   subtitle: string;
   assetHint?: string;
   aspectClass?: string;
-  onAction: () => void;
   actionLabel?: string;
+  onAction: () => void;
 }
 
-const AssetPlaceholderCard: React.FC<PlaceholderCardProps> = ({
+const AssetPlaceholderCard: React.FC<EditorialPlaceholderProps> = ({
   title,
   subtitle,
   assetHint,
   aspectClass = "h-64",
+  actionLabel = "Request Official Asset",
   onAction,
-  actionLabel = "Request Official Visual",
 }) => (
   <div
-    className={`rounded-2xl border border-dashed border-amber-500/35 bg-gradient-to-br from-slate-900/90 via-[#0d1424] to-slate-950 p-6 flex flex-col items-center justify-center text-center gap-3 ${aspectClass}`}
+    className={`rounded-2xl border border-dashed border-[#D6CFC2] bg-[#FAF8F4] p-6 flex flex-col items-center justify-center text-center gap-3 ${aspectClass}`}
   >
-    <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+    <div className="w-11 h-11 rounded-full bg-[#C99A3B]/15 border border-[#C99A3B]/35 flex items-center justify-center text-[#8C6418]">
       <ImagePlus className="w-5 h-5" />
     </div>
     <div className="space-y-1 max-w-sm">
-      <h4 className="text-sm sm:text-base font-bold text-white">{title}</h4>
-      <p className="text-xs text-slate-400 leading-relaxed">{subtitle}</p>
+      <h4 className="font-serif text-base font-medium text-[#161B26]">{title}</h4>
+      <p className="text-xs text-[#4B5563] leading-relaxed">{subtitle}</p>
       {assetHint && (
-        <p className="text-[10px] font-mono text-slate-500 pt-1">Asset Slot: {assetHint}</p>
+        <p className="text-[10px] font-mono text-[#6B7280] pt-1">Asset Slot: {assetHint}</p>
       )}
     </div>
     <button
       type="button"
       onClick={onAction}
-      className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 text-xs font-semibold border border-amber-500/30 transition-colors"
+      className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#161B26] hover:text-white text-[#8C6418] text-xs font-semibold border border-[#E5DFD3] transition-colors shadow-xs"
     >
       <Download className="w-3.5 h-3.5" />
       <span>{actionLabel}</span>
@@ -464,7 +443,6 @@ export default function GodrejKukatpallyPage() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
-  // Preserve timed 8s popup + exit intent popup + scroll trigger popup
   useEffect(() => {
     const key = "timed_popup_godrej_kukatpally";
     if (sessionStorage.getItem(key)) return;
@@ -523,13 +501,12 @@ export default function GodrejKukatpallyPage() {
         structuredData={structuredData}
       />
 
-      {/* Responsive table & native <dialog> styles (Modern Web Guidance) */}
       <style>{`
         .gba-lightbox:modal {
           overscroll-behavior: contain;
         }
         .gba-lightbox::backdrop {
-          background: rgba(5, 8, 15, 0.88);
+          background: rgba(15, 20, 30, 0.85);
           backdrop-filter: blur(6px);
           overflow: hidden;
           overscroll-behavior: contain;
@@ -546,11 +523,11 @@ export default function GodrejKukatpallyPage() {
             display: none;
           }
           .gba-pricing-table tr {
-            margin-block-end: 1rem;
-            border: 1px solid rgba(245, 158, 11, 0.25);
+            margin-block-end: 0.875rem;
+            border: 1px solid #E5DFD3;
             border-radius: 0.875rem;
             padding: 0.875rem 1rem;
-            background: rgba(15, 23, 42, 0.75);
+            background: #FFFFFF;
           }
           .gba-pricing-table td {
             display: flex;
@@ -564,269 +541,248 @@ export default function GodrejKukatpallyPage() {
           .gba-pricing-table td::before {
             content: attr(data-label);
             font-size: 0.75rem;
-            color: #94a3b8;
-            font-weight: 600;
+            color: #6B7280;
+            font-weight: 500;
             text-align: left;
           }
         }
       `}</style>
 
-      <div className="min-h-screen bg-[#070b14] text-slate-100 font-sans pt-20 selection:bg-amber-500/30 selection:text-amber-200">
-        {/* TOP STICKY BAR — Breadcrumbs & RERA Copy */}
-        <section className="border-b border-slate-800/80 bg-[#090e1c]/90 backdrop-blur-md sticky top-[72px] z-30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-slate-400 flex-wrap">
-              <Link to="/" className="hover:text-amber-400 transition-colors">
-                Home
-              </Link>
-              <span>/</span>
-              <Link to="/projects" className="hover:text-amber-400 transition-colors">
-                Projects
-              </Link>
-              <span>/</span>
-              <Link to="/projects-in-kukatpally" className="hover:text-amber-400 transition-colors">
-                Kukatpally
-              </Link>
-              <span>/</span>
-              <span className="text-amber-400 font-semibold">{PROJECT_NAME}</span>
-            </nav>
+      {/* NEW LIGHT-LUXURY EDITORIAL CANVAS (Ivory #FAF8F4 · Charcoal #161B26 · Champagne Gold #8C6418) */}
+      <div className="min-h-screen bg-[#FAF8F4] text-[#161B26] font-sans antialiased pt-20 selection:bg-[#C99A3B]/20 selection:text-[#161B26]">
+        {/* FULL-BLEED HERO */}
+        <section className="relative">
+          <div className="relative min-h-[560px] lg:min-h-[620px] flex items-end overflow-hidden bg-[#141923]">
+            <img
+              src={heroImg}
+              alt="Godrej Brooklyn Avenue KPHB Phase 4 Kukatpally exterior tower elevation at dusk"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-85"
+              loading="eager"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#141923] via-[#141923]/65 to-[#141923]/30" />
 
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={handleCopyRera}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 font-mono text-[11px] transition-colors"
-                title="Copy TG RERA Registration Number"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>TG RERA: {RERA_NUMBER}</span>
-                {copiedRera ? (
-                  <Check className="w-3 h-3 text-emerald-400" />
-                ) : (
-                  <Copy className="w-3 h-3 text-slate-400" />
-                )}
-              </button>
-              <Button
-                size="sm"
-                onClick={() => openPopup("Sticky Bar – Schedule Site Visit")}
-                className="h-7 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-full"
-              >
-                Schedule Site Visit
-              </Button>
-            </div>
-          </div>
-        </section>
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-12 pb-28 lg:pb-32">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <nav
+                  aria-label="Breadcrumb"
+                  className="text-xs tracking-wide text-stone-300 flex flex-wrap items-center gap-2"
+                >
+                  <Link to="/" className="hover:text-white transition-colors">
+                    Home
+                  </Link>
+                  <span className="text-stone-500">/</span>
+                  <Link to="/projects" className="hover:text-white transition-colors">
+                    Projects
+                  </Link>
+                  <span className="text-stone-500">/</span>
+                  <Link to="/projects-in-kukatpally" className="hover:text-white transition-colors">
+                    Kukatpally
+                  </Link>
+                  <span className="text-stone-500">/</span>
+                  <span className="text-[#E5C67E] font-medium">{PROJECT_NAME}</span>
+                </nav>
 
-        {/* SECTION 1: HERO BANNER + QUICK SNAPSHOT */}
-        <section className="relative min-h-[78vh] flex items-end overflow-hidden border-b border-slate-800/80">
-          <img
-            src={heroImg}
-            alt="Godrej Brooklyn Avenue KPHB Phase 4 Kukatpally exterior tower elevation at dusk"
-            className="absolute inset-0 w-full h-full object-cover object-center"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070b14] via-[#070b14]/75 to-black/50" />
-
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-8">
-            <div className="max-w-4xl space-y-4">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold uppercase tracking-wider">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  New Launch / Under Construction · {DEVELOPER_NAME}
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={handleCopyRera}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-[#E5C67E] border border-white/20 font-mono text-[11px] transition-colors"
+                  title="Copy TG RERA Registration Number"
+                >
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  HMDA: {HMDA_APPROVAL}
-                </span>
+                  <span>TG RERA: {RERA_NUMBER}</span>
+                  {copiedRera ? <Check className="w-3 h-3 text-emerald-300" /> : <Copy className="w-3 h-3" />}
+                </button>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
-                {PROJECT_NAME}{" "}
-                <span className="block sm:inline text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-200 to-amber-500">
-                  KPHB Phase 4, Kukatpally
-                </span>
-              </h1>
+              <div className="max-w-3xl space-y-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#E5C67E] font-semibold">
+                  New Launch / Under Construction · {DEVELOPER_NAME} · HMDA {HMDA_APPROVAL}
+                </p>
+                <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium text-white tracking-tight leading-[1.08]">
+                  {PROJECT_NAME}
+                  <span className="block text-2xl sm:text-3xl lg:text-4xl text-[#E5C67E] font-normal mt-1">
+                    KPHB Phase 4, Kukatpally
+                  </span>
+                </h1>
+                <p className="text-sm sm:text-base text-stone-200 font-light leading-relaxed max-w-2xl">
+                  Brooklyn-inspired high-rise living at <strong className="font-medium text-white">{LOCATION_ADDRESS}</strong> — spanning ~7.76–7.8 acres with 2 Iconic Towers (4B + G + 45/46 Floors), ~1,428 residences in{" "}
+                  <strong className="font-medium text-white">3 BHK, 3 BHK + Utility &amp; 4 BHK</strong> layouts, and the 72,000–75,000 sq. ft.{" "}
+                  <strong className="font-medium text-white">The Milestones Club</strong>.
+                </p>
 
-              <p className="text-sm sm:text-lg text-slate-200 max-w-3xl leading-relaxed">
-                Brooklyn-inspired high-rise living at{" "}
-                <strong className="text-white">{LOCATION_ADDRESS}</strong> — spanning ~7.76–7.8 acres with{" "}
-                <strong className="text-white">2 Iconic Towers (4B + G + 45/46 Floors)</strong>, ~1,428 residences in{" "}
-                <strong className="text-amber-300">3 BHK, 3 BHK + Utility &amp; 4 BHK</strong> layouts, and the 72,000–75,000 sq. ft.{" "}
-                <strong className="text-white">The Milestones Club</strong>.
-              </p>
-
-              {/* Prominent CTAs */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Button
-                  size="lg"
-                  onClick={() => openPopup("Hero – Schedule Site Visit")}
-                  className="lead-btn bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold h-12 px-6 rounded-xl shadow-lg shadow-amber-500/20"
-                >
-                  <Calendar className="w-4 h-4 mr-2" />
-                  Schedule Site Visit
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  onClick={() => openPopup("Hero – Download Brochure & Cost Sheet")}
-                  className="lead-btn border-amber-500/50 bg-slate-900/80 hover:bg-slate-800 text-amber-300 font-bold h-12 px-6 rounded-xl"
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Download Brochure &amp; Cost Sheet
-                </Button>
-                <a
-                  href={buildWaHref()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="whatsapp-btn inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold h-12 px-6 rounded-xl shadow-lg transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  WhatsApp Enquiry
-                </a>
+                <div className="pt-3 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openPopup("Hero – Schedule Site Visit")}
+                    className="lead-btn px-6 py-3 rounded-full bg-[#C99A3B] hover:bg-[#B8892C] text-[#141923] font-semibold text-xs sm:text-sm tracking-wide transition-colors shadow-lg inline-flex items-center gap-2"
+                  >
+                    <Calendar className="w-4 h-4" />
+                    <span>Schedule Site Visit</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openPopup("Hero – Download Brochure & Cost Sheet")}
+                    className="lead-btn px-6 py-3 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-medium text-xs sm:text-sm tracking-wide transition-colors inline-flex items-center gap-2"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download Brochure &amp; Cost Sheet</span>
+                  </button>
+                  <a
+                    href={buildWaHref()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="whatsapp-btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#1C6E4C] hover:bg-[#16593D] text-white font-medium text-xs sm:text-sm tracking-wide transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>WhatsApp Enquiry</span>
+                  </a>
+                </div>
               </div>
             </div>
+          </div>
 
-            {/* Quick Snapshot Strip (All Required Parameters) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3 pt-2">
-              {[
-                { label: "Land Area", value: "~7.76 – 7.8 Acres" },
-                { label: "Towers & Floors", value: "2 Towers · 4B+G+45/46" },
-                { label: "Total Units", value: "~1,428 Residences" },
-                { label: "Configurations", value: "3 BHK, 3BHK+Util, 4 BHK" },
-                { label: "Possession Timeline", value: "June 2031" },
-                { label: "The Milestones Club", value: "~72k–75k sq. ft. (G+7)" },
-                { label: "TG RERA No.", value: RERA_NUMBER },
-                { label: "HMDA Approval", value: HMDA_APPROVAL },
-                { label: "Site Visit Hours", value: SITE_VISIT_HOURS },
-                { label: "Starting Base Price", value: "₹2.07 Cr+ (3 BHK)" },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-800 p-3.5"
-                >
-                  <div className="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">
-                    {stat.label}
-                  </div>
-                  <div className="text-xs sm:text-sm font-bold text-white mt-1 break-words">
-                    {stat.value}
-                  </div>
+          {/* FLOATING 5-COLUMN ARCHITECTURAL SUMMARY RAIL */}
+          <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-8 -mt-14 lg:-mt-16">
+            <div className="bg-white border border-[#E5DFD3] rounded-2xl shadow-[0_18px_50px_-15px_rgba(20,25,35,0.12)] grid grid-cols-2 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-[#EDE8DD]">
+              <div className="p-5 sm:p-6">
+                <div className="text-[11px] uppercase tracking-[0.15em] text-[#8C6418] font-semibold">
+                  Starting Base Price
                 </div>
-              ))}
+                <div className="font-serif text-base sm:text-lg lg:text-[18px] xl:text-[19px] text-[#161B26] mt-1 font-medium whitespace-nowrap">
+                  ₹2.07 Cr+ – ₹4.01 Cr+
+                </div>
+                <div className="text-[11px] text-[#6B7280] mt-0.5">3 BHK, 3BHK+Util &amp; 4 BHK</div>
+              </div>
+
+              <div className="p-5 sm:p-6">
+                <div className="text-[11px] uppercase tracking-[0.15em] text-[#8C6418] font-semibold">
+                  Land Area &amp; Towers
+                </div>
+                <div className="font-serif text-lg sm:text-xl text-[#161B26] mt-1 font-medium">
+                  ~7.76–7.8 Acres
+                </div>
+                <div className="text-[11px] text-[#6B7280] mt-0.5">2 Towers · 4B+G+45/46 Floors</div>
+              </div>
+
+              <div className="p-5 sm:p-6">
+                <div className="text-[11px] uppercase tracking-[0.15em] text-[#8C6418] font-semibold">
+                  Total Residences
+                </div>
+                <div className="font-serif text-lg sm:text-xl text-[#161B26] mt-1 font-medium">
+                  ~1,428 Homes
+                </div>
+                <div className="text-[11px] text-[#6B7280] mt-0.5">{SITE_VISIT_HOURS}</div>
+              </div>
+
+              <div className="p-5 sm:p-6">
+                <div className="text-[11px] uppercase tracking-[0.15em] text-[#8C6418] font-semibold">
+                  The Milestones Club
+                </div>
+                <div className="font-serif text-lg sm:text-xl text-[#161B26] mt-1 font-medium">
+                  ~72k–75k sq. ft.
+                </div>
+                <div className="text-[11px] text-[#6B7280] mt-0.5">G+7 Clubhouse &amp; Pool</div>
+              </div>
+
+              <div className="col-span-2 md:col-span-1 p-5 sm:p-6 flex flex-col justify-between bg-[#FAF8F4] rounded-b-2xl md:rounded-b-none md:rounded-r-2xl">
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.15em] text-[#8C6418] font-semibold">
+                    Possession &amp; RERA
+                  </div>
+                  <div className="text-sm font-semibold text-[#161B26] mt-1">June 2031</div>
+                  <div className="text-[11px] font-mono text-[#4B5563] mt-0.5">{RERA_NUMBER}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openPopup("Summary Rail – Get Cost Sheet")}
+                  className="mt-3 text-left text-xs font-semibold text-[#8C6418] hover:text-[#161B26] inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>Get All-Inclusive Cost Sheet</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 2: PROJECT GALLERY (Hero Exterior + Clean Uploadable Placeholder Cards) */}
-        <section id="gallery" className="py-16 border-b border-slate-800/80 bg-[#080d1a]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        {/* SECTION 2: PROJECT GALLERY */}
+        <section id="gallery" className="py-16 lg:py-20 bg-[#FAF8F4]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+              <div className="space-y-2 max-w-2xl">
+                <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold">
                   Architecture &amp; Outdoor Living
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+                <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#161B26]">
                   Project Gallery &amp; Brooklyn-Inspired Grounds
                 </h2>
               </div>
-              <Button
-                variant="outline"
+              <button
+                type="button"
                 onClick={() => openPopup("Gallery – Request Project Media Kit")}
-                className="border-amber-500/40 text-amber-300 hover:bg-amber-500/10 text-xs"
+                className="px-5 py-2.5 rounded-full bg-white border border-[#E5DFD3] hover:border-[#C99A3B] text-xs font-semibold text-[#161B26] inline-flex items-center gap-1.5 transition-colors"
               >
-                <Download className="w-3.5 h-3.5 mr-1.5" /> Request Full Media Gallery
-              </Button>
+                <Download className="w-3.5 h-3.5 text-[#8C6418]" />
+                <span>Request Full Media Gallery</span>
+              </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {/* Slot 2A: Exterior Tower Elevation */}
-              <div
-                onClick={() =>
-                  setLightboxData({
-                    title: "Godrej Brooklyn Avenue — Exterior Elevation",
-                    subtitle: "2 High-Rise Towers · 4B + G + 45/46 Floors at KPHB Phase 4, Kukatpally",
-                    src: heroImg,
-                    alt: "Godrej Brooklyn Avenue dual high-rise residential towers full exterior elevation",
-                  })
-                }
-                className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 cursor-pointer group relative"
-              >
-                <img
-                  src={heroImg}
-                  alt="Godrej Brooklyn Avenue dual high-rise towers exterior elevation in Kukatpally"
-                  loading="lazy"
-                  className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent" />
-                <div className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-900/80 text-white">
-                  <Maximize2 className="w-4 h-4" />
+              {[
+                {
+                  title: "Exterior Elevation",
+                  sub: "45/46-Floor High-Rise Towers",
+                  src: heroImg,
+                  alt: "Godrej Brooklyn Avenue dual high-rise towers exterior elevation in Kukatpally",
+                },
+                {
+                  title: "Tower Architecture",
+                  sub: "Angled Facade & Balconies",
+                  src: towerAngleImg,
+                  alt: "Godrej Brooklyn Avenue angled high-rise facade elevation in Kukatpally",
+                },
+                {
+                  title: "Grand Entrance",
+                  sub: "Signature Avenue & Gateway",
+                  src: entranceGateImg,
+                  alt: "Godrej Brooklyn Avenue main entrance gate and tree-lined approach road",
+                },
+              ].map((card) => (
+                <div
+                  key={card.title}
+                  onClick={() =>
+                    setLightboxData({
+                      title: `${PROJECT_NAME} — ${card.title}`,
+                      subtitle: card.sub,
+                      src: card.src,
+                      alt: card.alt,
+                    })
+                  }
+                  className="rounded-2xl overflow-hidden bg-white border border-[#E5DFD3] shadow-xs cursor-pointer group flex flex-col"
+                >
+                  <div className="relative h-60 overflow-hidden">
+                    <img
+                      src={card.src}
+                      alt={card.alt}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute top-3 right-3 p-2 rounded-full bg-white/90 text-[#161B26] shadow-sm">
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </div>
+                  </div>
+                  <div className="p-4 border-t border-[#EDE8DD]">
+                    <div className="font-serif text-base font-medium text-[#161B26]">{card.title}</div>
+                    <div className="text-xs text-[#6B7280] mt-0.5">{card.sub}</div>
+                  </div>
                 </div>
-                <div className="absolute bottom-3 left-3 right-3">
-                  <div className="text-xs font-bold text-amber-400">Exterior Elevation</div>
-                  <div className="text-xs text-slate-200 mt-0.5">45/46-Floor High-Rise Towers</div>
-                </div>
-              </div>
+              ))}
 
-              {/* Slot 2B: Angled Tower Perspective */}
-              <div
-                onClick={() =>
-                  setLightboxData({
-                    title: "Godrej Brooklyn Avenue — Angled Facade Perspective",
-                    subtitle: "Architectural vertical fins, private sky balconies & dusk facade finish",
-                    src: towerAngleImg,
-                    alt: "Godrej Brooklyn Avenue angled upward facade view of luxury residential tower",
-                  })
-                }
-                className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 cursor-pointer group relative"
-              >
-                <img
-                  src={towerAngleImg}
-                  alt="Godrej Brooklyn Avenue angled high-rise facade elevation in Kukatpally"
-                  loading="lazy"
-                  className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent" />
-                <div className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-900/80 text-white">
-                  <Maximize2 className="w-4 h-4" />
-                </div>
-                <div className="absolute bottom-3 left-3 right-3">
-                  <div className="text-xs font-bold text-amber-400">Tower Architecture</div>
-                  <div className="text-xs text-slate-200 mt-0.5">Angled Facade &amp; Balconies</div>
-                </div>
-              </div>
-
-              {/* Slot 2C: Grand Entrance Arrival */}
-              <div
-                onClick={() =>
-                  setLightboxData({
-                    title: "Godrej Brooklyn Avenue — Grand Entrance Boulevard",
-                    subtitle: "Signature entry signage, tree-lined avenue & gated arrival plaza",
-                    src: entranceGateImg,
-                    alt: "Godrej Brooklyn Avenue grand entrance gate and landscaped boulevard road",
-                  })
-                }
-                className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 cursor-pointer group relative"
-              >
-                <img
-                  src={entranceGateImg}
-                  alt="Godrej Brooklyn Avenue main entrance gate and tree-lined approach road"
-                  loading="lazy"
-                  className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent" />
-                <div className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-900/80 text-white">
-                  <Maximize2 className="w-4 h-4" />
-                </div>
-                <div className="absolute bottom-3 left-3 right-3">
-                  <div className="text-xs font-bold text-amber-400">Grand Entrance</div>
-                  <div className="text-xs text-slate-200 mt-0.5">Signature Avenue &amp; Gateway</div>
-                </div>
-              </div>
-
-              {/* Slot 2D: Placeholder for Courtyard / Night View */}
               <AssetPlaceholderCard
                 title="DUMBO Courtyard & Night View"
-                subtitle="20+ Brooklyn-inspired landscape gardens & night lighting (upload asset anytime)."
+                subtitle="20+ Brooklyn-inspired landscape gardens & night lighting renders."
                 assetHint="src/assets/godrej-kukatpally/dumbo-courtyard.jpg"
+                aspectClass="min-h-[300px] bg-white"
                 onAction={() => openPopup("Gallery – Request Landscape Renders")}
               />
             </div>
@@ -834,16 +790,16 @@ export default function GodrejKukatpallyPage() {
         </section>
 
         {/* SECTION 3: CONFIGURATIONS & INDICATIVE PRICING TABLE */}
-        <section id="pricing" className="py-16 border-b border-slate-800/80 bg-[#070b14]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <div className="max-w-3xl">
-              <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+        <section id="pricing" className="py-16 lg:py-20 bg-white border-y border-[#E5DFD3]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
+            <div className="max-w-3xl space-y-2">
+              <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold">
                 Residences &amp; Price Matrix
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#161B26]">
                 Configurations &amp; Indicative Pricing
               </h2>
-              <p className="text-sm text-slate-300 mt-2">
+              <p className="text-sm text-[#4B5563]">
                 Compare residence bands across 3 BHK, 3 BHK + Utility, and 4 BHK layouts. Each row links directly to an all-inclusive cost sheet request.
               </p>
             </div>
@@ -852,52 +808,52 @@ export default function GodrejKukatpallyPage() {
               tabIndex={0}
               role="region"
               aria-labelledby="gba-pricing-caption"
-              className="gba-table-wrap rounded-2xl border border-slate-800 bg-slate-900/70"
+              className="gba-table-wrap rounded-2xl border border-[#E5DFD3] bg-[#FAF8F4]/50"
             >
               <table className="gba-pricing-table w-full text-left border-collapse">
                 <caption id="gba-pricing-caption" className="sr-only">
                   Godrej Brooklyn Avenue configurations, area bands, and indicative pricing
                 </caption>
-                <thead className="bg-slate-900 border-b border-slate-800 text-xs uppercase tracking-wider text-amber-400">
+                <thead className="bg-[#F3EFE6] text-[11px] uppercase tracking-[0.14em] text-[#57534E]">
                   <tr>
-                    <th className="py-4 px-5 font-bold">Configuration</th>
-                    <th className="py-4 px-5 font-bold">Area Range</th>
-                    <th className="py-4 px-5 font-bold">Indicative Starting Price</th>
-                    <th className="py-4 px-5 font-bold">Price Notes</th>
-                    <th className="py-4 px-5 font-bold text-right">All-Inclusive Cost Sheet</th>
+                    <th className="py-4 px-6 font-semibold">Configuration</th>
+                    <th className="py-4 px-6 font-semibold">Area Range</th>
+                    <th className="py-4 px-6 font-semibold">Indicative Starting Price</th>
+                    <th className="py-4 px-6 font-semibold">Price Notes</th>
+                    <th className="py-4 px-6 font-semibold text-right">All-Inclusive Cost Sheet</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800 text-sm">
+                <tbody className="divide-y divide-[#EDE8DD] text-sm">
                   {CONFIGURATIONS.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-900/90 transition-colors">
-                      <th scope="row" className="py-4 px-5 font-extrabold text-white text-base">
+                    <tr key={row.id} className="hover:bg-white transition-colors">
+                      <th scope="row" className="py-4 px-6 font-serif text-lg font-medium text-[#161B26]">
                         {row.configuration}
                       </th>
-                      <td data-label="Area Range" className="py-4 px-5 text-slate-200 font-medium">
+                      <td data-label="Area Range" className="py-4 px-6 text-[#374151] font-medium">
                         {row.carpetOrSuperArea}
                       </td>
-                      <td data-label="Indicative Price" className="py-4 px-5 font-extrabold text-amber-400">
+                      <td data-label="Indicative Price" className="py-4 px-6 font-semibold text-[#161B26]">
                         {row.startingPrice}
                       </td>
-                      <td data-label="Price Notes" className="py-4 px-5 text-xs text-slate-400">
+                      <td data-label="Price Notes" className="py-4 px-6 text-xs text-[#4B5563]">
                         {row.portalNote}
                       </td>
-                      <td data-label="Action" className="py-4 px-5 text-right">
+                      <td data-label="Action" className="py-4 px-6 text-right">
                         <div className="inline-flex flex-wrap items-center justify-end gap-2">
-                          <Button
-                            size="sm"
+                          <button
+                            type="button"
                             onClick={() => openPopup(`Get Cost Sheet – ${row.configuration}`)}
-                            className="lead-btn bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg"
+                            className="lead-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#C99A3B] hover:bg-[#B8892C] text-[#141923] font-semibold text-xs transition-colors"
                           >
-                            <FileText className="w-3.5 h-3.5 mr-1.5" />
-                            Get All-Inclusive Cost Sheet
-                          </Button>
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>Get All-Inclusive Cost Sheet</span>
+                          </button>
                           <a
                             href={buildWaHref(`${DEFAULT_WA_TEXT} ${row.waSuffix}`)}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`WhatsApp cost sheet for ${row.configuration}`}
-                            className="whatsapp-btn inline-flex items-center justify-center p-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white"
+                            className="whatsapp-btn inline-flex items-center justify-center p-2 rounded-full bg-[#1C6E4C] hover:bg-[#16593D] text-white transition-colors"
                           >
                             <MessageCircle className="w-4 h-4" />
                           </a>
@@ -909,38 +865,39 @@ export default function GodrejKukatpallyPage() {
               </table>
             </div>
 
-            <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4 text-xs text-slate-300 leading-relaxed">
-              <strong className="text-amber-300">Pricing Note: </strong>
-              Final unit pricing varies by floor rise, preferential location charges (PLC), clubhouse &amp; corpus charges, and applicable government levies (GST, stamp duty, and registration). Request an itemized cost sheet tailored to your preferred floor band.
+            <div className="rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] p-5 text-xs text-[#4B5563] leading-relaxed">
+              <strong className="text-[#8C6418] uppercase tracking-wider font-semibold">Pricing Note: </strong>
+              Final unit pricing varies by floor rise, preferential location charges (PLC), clubhouse charges, and government charges (GST, stamp duty, and registration). Request an itemized cost sheet tailored to your preferred floor band.
             </div>
           </div>
         </section>
 
-        {/* SECTION 4: CLUBHOUSE FEATURE SECTION (The Milestones Club G+7) & AMENITIES */}
-        <section id="clubhouse" className="py-16 border-b border-slate-800/80 bg-[#080d1a]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* SECTION 4: THE MILESTONES CLUB (G+7) & AMENITIES */}
+        <section id="clubhouse" className="py-16 lg:py-24 bg-[#FAF8F4]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-5 space-y-4">
-                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+                <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold">
                   The Milestones Club · G+7 Levels
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#161B26] leading-tight">
                   ~72,000 – 75,000 Sq. Ft. Clubhouse &amp; Rooftop Infinity Pool
                 </h2>
-                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                  Spread across <strong className="text-white">G+7 levels</strong>, <em>The Milestones Club</em> anchors community life with 25+ indoor clubhouse facilities and 20+ outdoor recreation zones — spanning a rooftop infinity pool, co-working hub with outdoor working pods, spa, salon, jacuzzi, dance studio, and multi-sport courts.
+                <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                  Spread across G+7 levels, <em>The Milestones Club</em> anchors community life with 25+ indoor clubhouse facilities and 20+ outdoor recreation zones — spanning a rooftop infinity pool, co-working hub with outdoor working pods, spa, salon, jacuzzi, dance studio, and multi-sport courts.
                 </p>
-                <div className="flex flex-wrap gap-3 pt-1">
-                  <Button
+                <div className="pt-2">
+                  <button
+                    type="button"
                     onClick={() => openPopup("Clubhouse – Download Amenity Brochure")}
-                    className="lead-btn bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs h-10 px-5 rounded-xl"
+                    className="lead-btn px-6 py-3 rounded-full bg-[#161B26] hover:bg-[#242C3D] text-white font-medium text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
                   >
-                    <Waves className="w-4 h-4 mr-1.5" /> Explore Club Amenities
-                  </Button>
+                    <Waves className="w-4 h-4 text-[#E5C67E]" />
+                    <span>Explore Club Amenities</span>
+                  </button>
                 </div>
               </div>
 
-              {/* Media Slot 3: Uploaded Milestones Club Exterior + Rooftop Pool Placeholder */}
               <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div
                   onClick={() =>
@@ -951,21 +908,22 @@ export default function GodrejKukatpallyPage() {
                       alt: "The Milestones Club G+7 architectural facade at Godrej Brooklyn Avenue Kukatpally",
                     })
                   }
-                  className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 cursor-pointer group relative h-64"
+                  className="rounded-2xl overflow-hidden bg-white border border-[#E5DFD3] shadow-xs cursor-pointer group flex flex-col"
                 >
-                  <img
-                    src={milestonesClubImg}
-                    alt="The Milestones Club G+7 luxury clubhouse exterior at Godrej Brooklyn Avenue"
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/20 to-transparent" />
-                  <div className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-900/80 text-white">
-                    <Maximize2 className="w-4 h-4" />
+                  <div className="relative h-56 overflow-hidden">
+                    <img
+                      src={milestonesClubImg}
+                      alt="The Milestones Club G+7 luxury clubhouse exterior at Godrej Brooklyn Avenue"
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute top-3 right-3 p-1.5 rounded-full bg-white/90 text-[#161B26] shadow-sm">
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </div>
                   </div>
-                  <div className="absolute bottom-3 left-4 right-4">
-                    <div className="text-xs font-bold text-amber-400">The Milestones Club</div>
-                    <div className="text-xs text-slate-200 mt-0.5">G+7 Clubhouse · ~72,000–75,000 sq. ft.</div>
+                  <div className="p-4 border-t border-[#EDE8DD]">
+                    <div className="font-serif text-base font-medium text-[#161B26]">The Milestones Club</div>
+                    <div className="text-xs text-[#6B7280] mt-0.5">G+7 Clubhouse · ~72,000–75,000 sq. ft.</div>
                   </div>
                 </div>
 
@@ -973,29 +931,30 @@ export default function GodrejKukatpallyPage() {
                   title="Rooftop Infinity Pool & Sky Deck"
                   subtitle="Elevated lap & leisure pool overlooking KPHB skyline."
                   assetHint="src/assets/godrej-kukatpally/rooftop-infinity-pool.jpg"
-                  aspectClass="h-64"
+                  aspectClass="min-h-[296px] bg-white"
                   onAction={() => openPopup("Infinity Pool Visual – Request Brochure")}
                 />
               </div>
             </div>
 
-            {/* Categorized Amenity & Specification Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {AMENITY_CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
                 return (
                   <div
                     key={cat.title}
-                    className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4 hover:border-amber-500/35 transition-colors"
+                    className="rounded-2xl border border-[#E5DFD3] bg-white p-6 space-y-4"
                   >
-                    <div className="flex items-center gap-2.5 text-amber-400">
-                      <Icon className="w-5 h-5" />
-                      <h3 className="text-base font-bold text-white">{cat.title}</h3>
+                    <div className="flex items-center gap-2.5 text-[#8C6418] border-b border-[#F0ECE2] pb-3">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <h3 className="text-xs uppercase tracking-[0.14em] font-semibold text-[#161B26]">
+                        {cat.title}
+                      </h3>
                     </div>
-                    <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300">
+                    <ul className="space-y-2.5 text-sm text-[#374151]">
                       {cat.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <li key={item} className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 text-[#8C6418] shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -1007,24 +966,23 @@ export default function GodrejKukatpallyPage() {
           </div>
         </section>
 
-        {/* SECTION 5: MASTER PLAN & FLOOR PLANS (Tabbed View + Lightbox Zoom) */}
-        <section id="floor-plans" className="py-16 border-b border-slate-800/80 bg-[#070b14]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        {/* SECTION 5: MASTER PLAN & FLOOR PLANS (Tabbed View + Lightbox) */}
+        <section id="floor-plans" className="py-16 lg:py-20 bg-white border-y border-[#E5DFD3]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div>
-                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+              <div className="space-y-2">
+                <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold">
                   Master Plan &amp; Residence Layouts
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+                <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#161B26]">
                   Master Plan &amp; Floor Plans
                 </h2>
               </div>
 
-              {/* Accessible Tabs */}
               <div
                 role="tablist"
                 aria-label="Master plan and floor plan tabs"
-                className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-800 pb-0.5"
+                className="flex items-center gap-1 overflow-x-auto border-b border-[#E5DFD3] pb-0.5 shrink-0"
               >
                 {MASTER_AND_PLAN_TABS.map((tab) => {
                   const isSelected = activePlanTab === tab.id;
@@ -1035,10 +993,10 @@ export default function GodrejKukatpallyPage() {
                       role="tab"
                       aria-selected={isSelected}
                       onClick={() => setActivePlanTab(tab.id)}
-                      className={`relative px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
+                      className={`relative px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                         isSelected
-                          ? "text-amber-400 after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-2 after:border-amber-400"
-                          : "text-slate-400 hover:text-white"
+                          ? "text-[#8C6418] after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-2 after:border-[#C99A3B]"
+                          : "text-[#6B7280] hover:text-[#161B26]"
                       }`}
                     >
                       {tab.label}
@@ -1048,22 +1006,22 @@ export default function GodrejKukatpallyPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-2xl border border-[#E5DFD3] bg-[#FAF8F4] p-6 sm:p-8">
               <div className="lg:col-span-7">
                 <div
                   onClick={() =>
                     setLightboxData({
                       title: activePlan.title,
-                      subtitle: `${activePlan.subtitle} (Upload or drop ${activePlan.assetSlot} for full graphic render.)`,
+                      subtitle: `${activePlan.subtitle} (Drop ${activePlan.assetSlot} once uploaded.)`,
                     })
                   }
                   className="cursor-pointer"
                 >
                   <AssetPlaceholderCard
-                    title={activePlan.label + " Architectural Plan Slot"}
-                    subtitle="Sanctioned layout graphic placeholder — click to zoom specification summary or drop uploaded plan image later."
+                    title={`${activePlan.label} Architectural Plan Slot`}
+                    subtitle="Click to zoom layout specifications or request the official developer floor plan PDF."
                     assetHint={activePlan.assetSlot}
-                    aspectClass="min-h-[300px]"
+                    aspectClass="min-h-[300px] bg-white"
                     actionLabel="Download Official Floor Plans PDF"
                     onAction={() => openPopup(`Floor Plans Tab – ${activePlan.label}`)}
                   />
@@ -1071,56 +1029,55 @@ export default function GodrejKukatpallyPage() {
               </div>
 
               <div className="lg:col-span-5 space-y-5">
-                <h3 className="text-xl sm:text-2xl font-extrabold text-white">
-                  {activePlan.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  {activePlan.subtitle}
-                </p>
-                <ul className="space-y-2 text-xs sm:text-sm text-slate-200">
+                <h3 className="font-serif text-2xl font-medium text-[#161B26]">{activePlan.title}</h3>
+                <p className="text-sm text-[#4B5563] leading-relaxed">{activePlan.subtitle}</p>
+                <ul className="space-y-2 text-sm text-[#374151]">
                   {activePlan.highlights.map((h) => (
-                    <li key={h} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <li key={h} className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-[#8C6418] shrink-0 mt-0.5" />
                       <span>{h}</span>
                     </li>
                   ))}
                 </ul>
                 <div className="pt-2 flex flex-wrap gap-3">
-                  <Button
+                  <button
+                    type="button"
                     onClick={() => openPopup(`Download Floor Plans – ${activePlan.label}`)}
-                    className="lead-btn bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs h-10 px-5 rounded-xl"
+                    className="lead-btn px-5 py-2.5 rounded-full bg-[#C99A3B] hover:bg-[#B8892C] text-[#141923] font-semibold text-xs inline-flex items-center gap-1.5 transition-colors"
                   >
-                    <Download className="w-4 h-4 mr-1.5" /> Download Floor Plans
-                  </Button>
-                  <Button
-                    variant="outline"
+                    <Download className="w-4 h-4" />
+                    <span>Download Floor Plans</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() =>
                       setLightboxData({
                         title: activePlan.title,
                         subtitle: activePlan.subtitle,
                       })
                     }
-                    className="border-slate-700 text-slate-200 hover:bg-slate-800 text-xs h-10 px-4 rounded-xl"
+                    className="px-4 py-2.5 rounded-full bg-white border border-[#E5DFD3] hover:border-[#C99A3B] text-[#161B26] font-medium text-xs inline-flex items-center gap-1.5 transition-colors"
                   >
-                    <Maximize2 className="w-3.5 h-3.5 mr-1.5" /> Preview Zoom
-                  </Button>
+                    <Maximize2 className="w-3.5 h-3.5 text-[#8C6418]" />
+                    <span>Preview Zoom</span>
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 6: INTERIOR / MODEL FLAT GALLERY (Media Slot 5 Placeholders) */}
-        <section id="interiors" className="py-16 border-b border-slate-800/80 bg-[#080d1a]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div className="text-center max-w-2xl mx-auto">
-              <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+        {/* SECTION 6: INTERIOR / MODEL FLAT GALLERY */}
+        <section id="interiors" className="py-16 lg:py-20 bg-[#FAF8F4]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold">
                 Model Flat &amp; Interior Finishes
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#161B26]">
                 Interior &amp; Model Residence Views
               </h2>
-              <p className="text-xs sm:text-sm text-slate-400 mt-2">
+              <p className="text-sm text-[#4B5563]">
                 Vitrified living/dining flooring, laminated wooden bedrooms, 8-ft main doors, UPVC windows &amp; glass balcony railings.
               </p>
             </div>
@@ -1153,7 +1110,7 @@ export default function GodrejKukatpallyPage() {
                   title={card.title}
                   subtitle={card.sub}
                   assetHint={card.hint}
-                  aspectClass="h-56"
+                  aspectClass="h-56 bg-white"
                   actionLabel="Request Sample Flat Tour"
                   onAction={() => openPopup(`Model Flat Tour – ${card.title}`)}
                 />
@@ -1163,16 +1120,16 @@ export default function GodrejKukatpallyPage() {
         </section>
 
         {/* SECTION 7: LOCATION & CONNECTIVITY + MAP */}
-        <section id="connectivity" className="py-16 border-b border-slate-800/80 bg-[#070b14]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="text-center max-w-3xl mx-auto">
-              <span className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center justify-center gap-1.5">
+        <section id="connectivity" className="py-16 lg:py-20 bg-white border-y border-[#E5DFD3]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-10">
+            <div className="text-center max-w-3xl mx-auto space-y-2">
+              <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold inline-flex items-center gap-1.5">
                 <Compass className="w-3.5 h-3.5" /> KPHB Phase 4, Kukatpally · 500085
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#161B26]">
                 Location &amp; Connectivity Timeline
               </h2>
-              <p className="text-sm text-slate-300 mt-2">
+              <p className="text-sm text-[#4B5563]">
                 {LOCATION_ADDRESS} — direct Red Line Metro &amp; IT corridor access.
               </p>
             </div>
@@ -1183,20 +1140,20 @@ export default function GodrejKukatpallyPage() {
                 return (
                   <div
                     key={group.title}
-                    className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3"
+                    className="rounded-2xl border border-[#E5DFD3] bg-[#FAF8F4] p-5 space-y-3"
                   >
-                    <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
+                    <div className="flex items-center gap-2 text-[#8C6418] font-semibold text-xs uppercase tracking-wider">
                       <Icon className="w-4 h-4" />
                       <span>{group.title}</span>
                     </div>
-                    <div className="divide-y divide-slate-800/80">
+                    <div className="divide-y divide-[#E5DFD3]">
                       {group.items.map((item) => (
                         <div
                           key={item.label}
                           className="py-2.5 flex items-center justify-between gap-2 text-xs"
                         >
-                          <span className="text-slate-300">{item.label}</span>
-                          <span className="font-bold text-amber-300 shrink-0">{item.time}</span>
+                          <span className="text-[#374151]">{item.label}</span>
+                          <span className="font-semibold text-[#161B26] shrink-0">{item.time}</span>
                         </div>
                       ))}
                     </div>
@@ -1205,7 +1162,7 @@ export default function GodrejKukatpallyPage() {
               })}
             </div>
 
-            <div className="rounded-2xl overflow-hidden border border-slate-800 shadow-2xl">
+            <div className="rounded-2xl overflow-hidden border border-[#E5DFD3] shadow-sm bg-[#FAF8F4]">
               <iframe
                 title="Godrej Brooklyn Avenue KPHB Phase 4 Kukatpally Location Map"
                 src="https://www.google.com/maps?q=Survey+No+1009+KPHB+Phase+4+Kukatpally+Hyderabad+500085&output=embed"
@@ -1218,36 +1175,34 @@ export default function GodrejKukatpallyPage() {
           </div>
         </section>
 
-        {/* SECTION 8: WHY BUY THROUGH NAANI.IN TRUST & ADVISORY STRIP */}
-        <section id="why-naani" className="py-16 border-b border-slate-800/80 bg-[#080d1a]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div className="text-center max-w-3xl mx-auto">
-              <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+        {/* SECTION 8: WHY BUY THROUGH NAANI.IN */}
+        <section id="why-naani" className="py-16 lg:py-20 bg-[#FAF8F4]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-10">
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold">
                 Trusted Advisory Strip
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#161B26]">
                 Why Buy Through Naani.in
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 mt-2">
+              <p className="text-sm text-[#4B5563]">
                 Dedicated Hyderabad real estate guidance with zero buyer brokerage, complete paperwork clarity, and direct developer coordination.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {NAANI_TRUST_PILLARS.map((pillar) => {
                 const Icon = pillar.icon;
                 return (
                   <div
                     key={pillar.title}
-                    className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-2.5"
+                    className="rounded-2xl border border-[#E5DFD3] bg-white p-6 space-y-3"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
+                    <div className="w-10 h-10 rounded-full bg-[#C99A3B]/15 border border-[#C99A3B]/35 flex items-center justify-center text-[#8C6418]">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <h3 className="text-base font-bold text-white">{pillar.title}</h3>
-                    <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                      {pillar.desc}
-                    </p>
+                    <h3 className="font-serif text-lg font-medium text-[#161B26]">{pillar.title}</h3>
+                    <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">{pillar.desc}</p>
                   </div>
                 );
               })}
@@ -1256,13 +1211,13 @@ export default function GodrejKukatpallyPage() {
         </section>
 
         {/* SECTION 9: FAQ ACCORDION */}
-        <section id="faqs" className="py-16 border-b border-slate-800/80 bg-[#070b14]">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-10">
-              <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+        <section id="faqs" className="py-16 lg:py-20 bg-white border-t border-[#E5DFD3]">
+          <div className="max-w-4xl mx-auto px-4 sm:px-8">
+            <div className="text-center mb-10 space-y-2">
+              <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold">
                 Project Clarifications
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#161B26]">
                 Frequently Asked Questions
               </h2>
             </div>
@@ -1272,12 +1227,12 @@ export default function GodrejKukatpallyPage() {
                 <AccordionItem
                   key={idx}
                   value={`faq-${idx}`}
-                  className="rounded-xl border border-slate-800 bg-slate-900/60 px-5"
+                  className="rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-6"
                 >
-                  <AccordionTrigger className="text-white font-bold text-left hover:text-amber-400 py-4 text-sm sm:text-base">
+                  <AccordionTrigger className="text-[#161B26] font-semibold text-left hover:text-[#8C6418] py-4 text-sm sm:text-base hover:no-underline">
                     {faq.q}
                   </AccordionTrigger>
-                  <AccordionContent className="text-slate-300 text-xs sm:text-sm leading-relaxed pb-4">
+                  <AccordionContent className="text-[#4B5563] text-sm leading-relaxed pb-5">
                     {faq.a}
                   </AccordionContent>
                 </AccordionItem>
@@ -1286,77 +1241,80 @@ export default function GodrejKukatpallyPage() {
           </div>
         </section>
 
-        {/* SECTION 10: FINAL CTA + RERA & PRICING DISCLAIMER */}
-        <section className="py-16 bg-gradient-to-b from-[#090e1c] to-[#05080f]">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-slate-900/90 to-slate-950 p-6 sm:p-10 text-center space-y-5 shadow-2xl">
-              <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
-                Site Visits Open: {SITE_VISIT_HOURS}
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
-                Book a Private Tour of {PROJECT_NAME}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
-                Receive the latest floor availability, unit-wise all-inclusive cost sheets, and RERA/HMDA document verification from Naani Projects.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <Button
-                  size="lg"
-                  onClick={() => openPopup("Footer CTA – Schedule Site Visit")}
-                  className="lead-btn bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold h-12 px-6 rounded-xl"
-                >
-                  <Calendar className="w-4 h-4 mr-2" /> Schedule Site Visit
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  onClick={() => openPopup("Footer CTA – Download Brochure & Cost Sheet")}
-                  className="lead-btn border-amber-500/50 bg-slate-900/80 hover:bg-slate-800 text-amber-300 font-bold h-12 px-6 rounded-xl"
-                >
-                  <Download className="w-4 h-4 mr-2" /> Download Brochure &amp; Cost Sheet
-                </Button>
-                <a
-                  href={buildWaHref()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="whatsapp-btn inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold h-12 px-6 rounded-xl"
-                >
-                  <MessageCircle className="w-4 h-4" /> WhatsApp +91 94939 43946
-                </a>
-                <a
-                  href={PHONE_HREF}
-                  className="call-btn inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-400 font-bold h-12 px-5 rounded-xl"
-                >
-                  <Phone className="w-4 h-4" /> {PHONE_NUMBER}
-                </a>
-              </div>
-            </div>
-
-            {/* RERA & Pricing Disclaimer */}
-            <div className="rounded-xl border border-slate-800/80 bg-slate-950/80 p-5 text-[11px] text-slate-400 leading-relaxed space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-slate-300 font-semibold">
-                <span>
-                  TG RERA Registration: <span className="font-mono text-amber-400">{RERA_NUMBER}</span> · HMDA Permit:{" "}
-                  <span className="font-mono text-amber-400">{HMDA_APPROVAL}</span>
-                </span>
-                <a
-                  href="https://rera.telangana.gov.in/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-amber-400 hover:underline inline-flex items-center gap-1"
-                >
-                  Verify on TG RERA Portal <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-              <p>
-                <strong>Disclaimer:</strong> All prices, configurations, areas, floor plans, specifications, and availability are indicative and subject to revision by the developer (Godrej Properties Limited). Quoted starting prices exclude floor-rise charges, preferential location charges (PLC), clubhouse &amp; maintenance deposits, GST, stamp duty, and registration charges unless explicitly specified in the official developer cost sheet.
-              </p>
+        {/* SECTION 10: WARM ARCHITECTURAL CHARCOAL CTA CONTRAST */}
+        <section className="py-16 lg:py-20 bg-[#161B26] text-white">
+          <div className="max-w-4xl mx-auto px-4 sm:px-8 text-center space-y-6">
+            <span className="text-xs uppercase tracking-[0.2em] text-[#E5C67E] font-semibold">
+              Site Visits Open: {SITE_VISIT_HOURS}
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl font-medium text-white">
+              Book a Private Tour of {PROJECT_NAME}
+            </h2>
+            <p className="text-sm text-stone-300 max-w-2xl mx-auto leading-relaxed">
+              Receive the latest floor availability, unit-wise all-inclusive cost sheets, and RERA/HMDA document verification from Naani Projects.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => openPopup("Footer CTA – Schedule Site Visit")}
+                className="lead-btn px-6 py-3 rounded-full bg-[#C99A3B] hover:bg-[#B8892C] text-[#141923] font-semibold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Schedule Site Visit</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => openPopup("Footer CTA – Download Brochure & Cost Sheet")}
+                className="lead-btn px-6 py-3 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download Brochure &amp; Cost Sheet</span>
+              </button>
+              <a
+                href={buildWaHref()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="whatsapp-btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#1C6E4C] hover:bg-[#16593D] text-white font-medium text-xs sm:text-sm transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>WhatsApp +91 94939 43946</span>
+              </a>
+              <a
+                href={PHONE_HREF}
+                className="call-btn inline-flex items-center gap-2 px-5 py-3 rounded-full border border-white/25 text-[#E5C67E] hover:text-white font-medium text-xs sm:text-sm transition-colors"
+              >
+                <Phone className="w-4 h-4" />
+                <span>{PHONE_NUMBER}</span>
+              </a>
             </div>
           </div>
         </section>
+
+        {/* SUBTLE RERA & PRICING DISCLAIMER */}
+        <footer className="py-6 bg-[#F3EFE6] text-[#57534E]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 text-[11px] leading-relaxed space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[#161B26] font-semibold">
+              <span>
+                TG RERA Registration: <span className="font-mono text-[#8C6418]">{RERA_NUMBER}</span> · HMDA Permit:{" "}
+                <span className="font-mono text-[#8C6418]">{HMDA_APPROVAL}</span>
+              </span>
+              <a
+                href="https://rera.telangana.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#8C6418] hover:underline inline-flex items-center gap-1"
+              >
+                Verify on TG RERA Portal <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+            <p>
+              <strong>*Disclaimer:</strong> All prices, configurations, areas, floor plans, specifications, and availability are indicative and subject to revision by the developer (Godrej Properties Limited). Quoted starting prices exclude floor-rise charges, preferential location charges (PLC), clubhouse &amp; maintenance deposits, GST, stamp duty, and registration charges unless explicitly specified in the official developer cost sheet.
+            </p>
+          </div>
+        </footer>
       </div>
 
-      {/* NATIVE ACCESSIBLE <dialog> LIGHTBOX FOR GALLERY & FLOOR PLANS */}
+      {/* NATIVE ACCESSIBLE <dialog> LIGHTBOX */}
       <dialog
         ref={lightboxRef}
         aria-labelledby="gba-lightbox-title"
@@ -1372,10 +1330,10 @@ export default function GodrejKukatpallyPage() {
           }
           pointerDownOutsideRef.current = false;
         }}
-        className="gba-lightbox m-auto max-w-4xl w-[calc(100%-2rem)] rounded-2xl border border-slate-700 bg-[#0b1120] p-5 sm:p-6 text-white shadow-2xl"
+        className="gba-lightbox m-auto max-w-4xl w-[calc(100%-2rem)] rounded-2xl border border-[#E5DFD3] bg-[#141923] p-5 sm:p-6 text-white shadow-2xl"
       >
         <div className="flex items-center justify-between gap-4 mb-4">
-          <h1 id="gba-lightbox-title" className="text-base sm:text-lg font-bold text-white">
+          <h1 id="gba-lightbox-title" className="text-base sm:text-lg font-medium text-white">
             {lightboxData?.title || PROJECT_NAME}
           </h1>
           <button
@@ -1383,7 +1341,7 @@ export default function GodrejKukatpallyPage() {
             autoFocus
             onClick={() => setLightboxData(null)}
             aria-label="Close lightbox"
-            className="p-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200"
+            className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1393,55 +1351,55 @@ export default function GodrejKukatpallyPage() {
           <img
             src={lightboxData.src}
             alt={lightboxData.alt || lightboxData.title}
-            className="w-full max-h-[70vh] object-contain rounded-xl bg-black/50"
+            className="w-full max-h-[70vh] object-contain rounded-xl bg-black/40"
           />
         ) : (
-          <div className="rounded-xl border border-dashed border-amber-500/40 bg-slate-900/70 p-8 text-center space-y-4">
-            <ImagePlus className="w-10 h-10 text-amber-400 mx-auto" />
-            <p className="text-sm text-slate-200 max-w-lg mx-auto">{lightboxData?.subtitle}</p>
-            <Button
+          <div className="rounded-xl border border-dashed border-[#C99A3B]/50 bg-[#1B2231] p-8 text-center space-y-4">
+            <ImagePlus className="w-10 h-10 text-[#E5C67E] mx-auto" />
+            <p className="text-sm text-stone-200 max-w-lg mx-auto">{lightboxData?.subtitle}</p>
+            <button
+              type="button"
               onClick={() => {
                 setLightboxData(null);
                 openPopup(`Lightbox Request – ${lightboxData?.title || "Floor Plan"}`);
               }}
-              className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs"
+              className="px-5 py-2.5 rounded-full bg-[#C99A3B] hover:bg-[#B8892C] text-[#141923] font-semibold text-xs inline-flex items-center gap-1.5"
             >
-              <Download className="w-4 h-4 mr-1.5" /> Request Official High-Res PDF
-            </Button>
+              <Download className="w-4 h-4" /> Request Official High-Res PDF
+            </button>
           </div>
         )}
 
         {lightboxData?.src && lightboxData?.subtitle && (
-          <p className="text-xs text-slate-400 mt-3 text-center">{lightboxData.subtitle}</p>
+          <p className="text-xs text-stone-300 mt-3 text-center">{lightboxData.subtitle}</p>
         )}
       </dialog>
 
       {/* MOBILE STICKY ACTION BAR */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 p-2.5 px-3 grid grid-cols-3 gap-2 shadow-2xl">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5DFD3] p-2.5 px-3 grid grid-cols-3 gap-2 shadow-2xl">
         <a
           href={PHONE_HREF}
-          className="call-btn flex items-center justify-center gap-1.5 bg-slate-900 border border-slate-800 text-amber-400 py-2.5 rounded-xl text-xs font-bold"
+          className="call-btn flex items-center justify-center gap-1.5 border border-[#D6CFC2] text-[#161B26] py-2.5 rounded-full text-xs font-semibold"
         >
-          <Phone size={14} /> Call
+          <Phone size={14} className="text-[#8C6418]" /> Call
         </a>
         <a
           href={buildWaHref()}
           target="_blank"
           rel="noopener noreferrer"
-          className="whatsapp-btn flex items-center justify-center gap-1.5 bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-bold"
+          className="whatsapp-btn flex items-center justify-center gap-1.5 bg-[#1C6E4C] text-white py-2.5 rounded-full text-xs font-semibold"
         >
           <MessageCircle size={14} /> WhatsApp
         </a>
         <button
           type="button"
           onClick={() => openPopup("Mobile Sticky – Cost Sheet")}
-          className="lead-btn flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 py-2.5 rounded-xl text-xs font-extrabold"
+          className="lead-btn flex items-center justify-center gap-1.5 bg-[#C99A3B] text-[#141923] py-2.5 rounded-full text-xs font-semibold"
         >
           <Download size={14} /> Cost Sheet
         </button>
       </div>
 
-      {/* Existing Popup & Scroll-Trigger Lead Capture */}
       <LeadCapturePopup
         open={popupOpen}
         onOpenChange={setPopupOpen}

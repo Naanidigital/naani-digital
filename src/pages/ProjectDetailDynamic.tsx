@@ -712,354 +712,294 @@ const ProjectDetailDynamic = ({ slugOverride }: ProjectDetailDynamicProps = {}) 
         structuredData={{ "@context": "https://schema.org", "@graph": [breadcrumbSchema, realEstateSchema, localBusinessSchema, faqSchema].filter(Boolean) }}
       />
 
-      <div className="min-h-screen bg-[#070b14] text-slate-100 font-sans selection:bg-amber-500/30 selection:text-amber-200 pt-16">
-        {/* Top Sticky Breadcrumb & Status Bar */}
-        <section className="border-b border-slate-800/80 bg-[#090e1c]/90 backdrop-blur-md sticky top-16 z-30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-            <nav aria-label="breadcrumb" className="flex items-center gap-2 text-slate-400 flex-wrap">
-              <Link to="/" className="hover:text-amber-400 transition-colors">Home</Link>
-              <span>/</span>
-              <Link to="/projects" className="hover:text-amber-400 transition-colors">Projects</Link>
-              {project.location && (
-                <>
-                  <span>/</span>
-                  <Link
-                    to={`/projects?location=${encodeURIComponent(project.location)}`}
-                    className="hover:text-amber-400 transition-colors"
-                  >
-                    {project.location}
-                  </Link>
-                </>
-              )}
-              <span>/</span>
-              <span className="text-amber-400 font-medium">{project.name}</span>
-            </nav>
+      <div className="min-h-screen bg-[#FAF8F4] text-[#161B26] font-sans antialiased pt-20 selection:bg-[#C99A3B]/20 selection:text-[#161B26]">
+        {/* FULL-BLEED LIGHT-LUXURY ARCHITECTURAL HERO */}
+        <section id="hero-section" className="relative">
+          <div className="relative min-h-[540px] lg:min-h-[600px] flex items-end overflow-hidden bg-[#141923]">
+            <img
+              src={activeVisualSrc}
+              alt={`${project.name} - ${project.property_type || "Residential"} in ${project.location || "Hyderabad"}`}
+              loading="eager"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-80"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#141923] via-[#141923]/65 to-[#141923]/30" />
 
-            <div className="flex items-center gap-2">
-              {project.status && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 text-amber-400 border border-amber-500/30 text-xs font-semibold">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>{project.status}</span>
-                </span>
-              )}
-              <Button
-                size="sm"
-                onClick={() => openPopup("Top Bar Enquiry", project.name)}
-                className="h-7 px-3 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs"
-              >
-                Enquire Now
-              </Button>
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-12 pb-28 lg:pb-32">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <nav aria-label="breadcrumb" className="text-xs tracking-wide text-stone-300 flex flex-wrap items-center gap-2">
+                  <Link to="/" className="hover:text-white transition-colors">Home</Link>
+                  <span className="text-stone-500">/</span>
+                  <Link to="/projects" className="hover:text-white transition-colors">Projects</Link>
+                  {project.location && (
+                    <>
+                      <span className="text-stone-500">/</span>
+                      <Link
+                        to={`/projects?location=${encodeURIComponent(project.location)}`}
+                        className="hover:text-white transition-colors"
+                      >
+                        {project.location}
+                      </Link>
+                    </>
+                  )}
+                  <span className="text-stone-500">/</span>
+                  <span className="text-[#E5C67E] font-medium">{project.name}</span>
+                </nav>
+
+                {project.status && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[#E5C67E] border border-white/20 text-xs font-medium">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>{project.status}</span>
+                  </span>
+                )}
+              </div>
+
+              <div className="max-w-3xl space-y-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#E5C67E] font-semibold">
+                  {project.property_type || "Residential"} · {project.location || "Hyderabad"}
+                  {project.builder ? ` · ${project.builder}` : ""}
+                </p>
+                <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium text-white tracking-tight leading-[1.08]">
+                  {project.name} – {bhkSummary}{" "}
+                  <span className="text-[#E5C67E] font-normal">
+                    in {project.location || "Hyderabad"}{displayCity}
+                  </span>
+                </h1>
+                {project.usp && (
+                  <p className="text-sm sm:text-base text-stone-200 font-light leading-relaxed max-w-2xl">
+                    {project.usp}
+                  </p>
+                )}
+
+                <div className="pt-3 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openPopup("Hero Cost Sheet", project.name)}
+                    className="lead-btn px-6 py-3 rounded-full bg-[#C99A3B] hover:bg-[#B8892C] text-[#141923] font-semibold text-xs sm:text-sm tracking-wide transition-colors shadow-lg inline-flex items-center gap-2"
+                  >
+                    <FileText className="w-4 h-4" />
+                    <span>Request Cost Sheet</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openPopup("Hero Site Visit", project.name)}
+                    className="lead-btn px-6 py-3 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-medium text-xs sm:text-sm tracking-wide transition-colors inline-flex items-center gap-2"
+                  >
+                    <Calendar className="w-4 h-4" />
+                    <span>Book Site Visit</span>
+                  </button>
+                  <a
+                    href={WA(waMsg)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="whatsapp-btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#1C6E4C] hover:bg-[#16593D] text-white font-medium text-xs sm:text-sm tracking-wide transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>WhatsApp Info</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* FLOATING 5-COLUMN ARCHITECTURAL SUMMARY RAIL */}
+          <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-8 -mt-14 lg:-mt-16">
+            <div className="bg-white border border-[#E5DFD3] rounded-2xl shadow-[0_18px_50px_-15px_rgba(20,25,35,0.12)] grid grid-cols-2 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-[#EDE8DD]">
+              <div className="p-5 sm:p-6">
+                <div className="text-[11px] uppercase tracking-[0.15em] text-[#8C6418] font-semibold">
+                  Indicative Pricing
+                </div>
+                <div className="font-serif text-lg sm:text-xl text-[#161B26] mt-1 font-medium">
+                  {project.price_range || "Price on Request"}
+                </div>
+                <div className="text-[11px] text-[#6B7280] mt-0.5">Zero Brokerage Advisory</div>
+              </div>
+
+              <div className="p-5 sm:p-6">
+                <div className="text-[11px] uppercase tracking-[0.15em] text-[#8C6418] font-semibold">
+                  Configurations
+                </div>
+                <div className="font-serif text-lg sm:text-xl text-[#161B26] mt-1 font-medium">
+                  {bhkSummary}
+                </div>
+                <div className="text-[11px] text-[#6B7280] mt-0.5">{project.property_type || "Apartment"}</div>
+              </div>
+
+              <div className="p-5 sm:p-6">
+                <div className="text-[11px] uppercase tracking-[0.15em] text-[#8C6418] font-semibold">
+                  Location
+                </div>
+                <div className="font-serif text-lg sm:text-xl text-[#161B26] mt-1 font-medium">
+                  {project.location || "Hyderabad"}
+                </div>
+                <div className="text-[11px] text-[#6B7280] mt-0.5">{project.city || "Telangana"}</div>
+              </div>
+
+              <div className="p-5 sm:p-6">
+                <div className="text-[11px] uppercase tracking-[0.15em] text-[#8C6418] font-semibold">
+                  Developer
+                </div>
+                <div className="font-serif text-lg sm:text-xl text-[#161B26] mt-1 font-medium truncate">
+                  {project.builder || "Partner Developer"}
+                </div>
+                <div className="text-[11px] text-[#6B7280] mt-0.5">{project.status || "Residential"}</div>
+              </div>
+
+              <div className="col-span-2 md:col-span-1 p-5 sm:p-6 flex flex-col justify-between bg-[#FAF8F4] rounded-b-2xl md:rounded-b-none md:rounded-r-2xl">
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.15em] text-[#8C6418] font-semibold">
+                    Possession Target
+                  </div>
+                  <div className="text-sm font-semibold text-[#161B26] mt-1">
+                    {project.possession || "On Request"}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openPopup("Summary Rail Enquiry", project.name)}
+                  className="mt-3 text-left text-xs font-semibold text-[#8C6418] hover:text-[#161B26] inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>Enquire Now</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* HERO SHOWCASE SECTION (Sunyuga Vantara Inspired Design) */}
-        <section id="hero-section" className="relative pt-8 pb-14 lg:py-14 overflow-hidden border-b border-slate-800/80">
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-gradient-to-tr from-amber-500/10 to-emerald-500/10 blur-[120px] pointer-events-none rounded-full" />
-
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            {/* Project Header Title */}
-            <div className="mb-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-3">
-                <Building2 className="w-3.5 h-3.5" />
-                <span>
-                  {project.property_type || "Residential"} · {project.location || "Hyderabad"}
-                  {project.builder ? ` · by ${project.builder}` : ""}
-                </span>
-              </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-                {project.name} –{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-200 to-amber-500">
-                  {bhkSummary}
-                </span>{" "}
-                in {project.location || "Hyderabad"}{displayCity}
-              </h1>
-              {project.usp && (
-                <p className="mt-2.5 text-base sm:text-lg text-slate-300 max-w-4xl">
-                  {project.usp}
-                </p>
-              )}
-            </div>
-
-            {/* Main Visuals & Key Parameters Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* Left Column: Visual Showcase Carousel & Lightbox */}
-              <div className="lg:col-span-7 space-y-4">
-                <div className="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 shadow-2xl group">
-                  <img
-                    src={activeVisualSrc}
-                    alt={`${project.name} - ${project.property_type || "Residential"} in ${project.location || "Hyderabad"}`}
-                    loading="eager"
-                    className="w-full h-[340px] sm:h-[440px] object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
-
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 rounded-lg bg-slate-900/80 backdrop-blur-md border border-slate-700 text-amber-400 text-xs font-semibold">
-                      {project.property_type || "Project Showcase"}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setLightboxOpen(true)}
-                    className="absolute top-4 right-4 p-2 rounded-lg bg-slate-900/80 backdrop-blur-md border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
-                    title="View Fullscreen"
-                  >
-                    <Maximize2 className="w-4 h-4" />
-                  </button>
-
-                  <div className="absolute bottom-4 left-4 right-4">
-                    <h2 className="text-base sm:text-lg font-bold text-white leading-tight">
-                      {project.name} · {project.location || "Hyderabad"}
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-300 mt-1 line-clamp-2">
-                      {project.configuration || `${project.property_type || "Residential"} community in ${project.location || "Hyderabad"}`}
-                    </p>
-                  </div>
-                </div>
-
-                {galleryImages.length > 1 && (
-                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                    {galleryImages.slice(0, 4).map((src, idx) => (
-                      <button
-                        type="button"
-                        key={`${src}-${idx}`}
-                        onClick={() => setActiveVisual(idx)}
-                        className={`relative rounded-xl overflow-hidden border text-left p-1 transition-all ${
-                          safeVisualIdx === idx
-                            ? "border-amber-400 ring-2 ring-amber-400/20 bg-slate-800/80"
-                            : "border-slate-800 hover:border-slate-700 bg-slate-900/60"
-                        }`}
-                      >
-                        <img
-                          src={src}
-                          alt={`${project.name} view ${idx + 1}`}
-                          loading="lazy"
-                          className="w-full h-16 sm:h-20 object-cover rounded-lg"
-                        />
-                        <div className="mt-1 px-1 text-[11px] font-semibold text-slate-200 truncate">
-                          View {idx + 1}
-                        </div>
-                      </button>
-                    ))}
+        {/* PROJECT OVERVIEW & GALLERY SHOWCASE */}
+        <section id="overview" className="py-16 lg:py-20 bg-[#FAF8F4]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold">
+                Project Overview &amp; Highlights
+              </span>
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#161B26] leading-tight">
+                About {project.name} in {project.location || "Hyderabad"}
+              </h2>
+              <div className="text-sm sm:text-base text-[#4B5563] space-y-4 leading-relaxed">
+                <p>{project.description}</p>
+                {project.usp && (
+                  <div className="p-4 rounded-xl bg-white border-l-4 border-[#C99A3B] border border-[#E5DFD3] text-[#161B26] text-sm font-medium">
+                    <span className="text-[#8C6418] font-semibold uppercase text-xs block mb-1">Key Highlights</span>
+                    {project.usp}
                   </div>
                 )}
               </div>
 
-              {/* Right Column: Pricing Card + Project Parameters At A Glance */}
-              <div className="lg:col-span-5 space-y-5">
-                <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-slate-900/80 to-slate-950 p-6 shadow-xl relative overflow-hidden">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs uppercase tracking-wider font-semibold text-amber-400">
-                      Project Pricing &amp; Availability
-                    </span>
-                    {project.status && (
-                      <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        {project.status}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-3">
-                    <div className="text-2xl sm:text-3xl font-black text-white">
-                      {project.price_range || "Price on Request"}
-                    </div>
-                    <p className="text-xs text-slate-300 mt-1">
-                      Unit-wise cost sheets, floor plans &amp; current inventory shared directly upon enquiry.
-                    </p>
-                  </div>
-                  <div className="mt-4 pt-4 border-t border-slate-800 flex flex-wrap gap-3 text-xs text-slate-300">
-                    <span className="inline-flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> {bhkSummary}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> {project.location || "Hyderabad"}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Zero Brokerage Advisory
-                    </span>
-                  </div>
-                  <div className="mt-5 grid grid-cols-2 gap-3">
-                    <Button
-                      type="button"
-                      onClick={() => openPopup("Hero Cost Sheet", project.name)}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 h-11 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition-all shadow-lg shadow-amber-500/20"
-                    >
-                      <FileText className="w-4 h-4" />
-                      <span>Request Cost Sheet</span>
-                    </Button>
-                    <a
-                      href={WA(waMsg)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="whatsapp-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition-all"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      <span>WhatsApp Info</span>
-                    </a>
-                  </div>
-                  <div className="mt-3 grid grid-cols-2 gap-3">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => openPopup("Hero Site Visit", project.name)}
-                      className="h-10 rounded-xl border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-200 font-semibold text-xs"
-                    >
-                      <Calendar className="w-3.5 h-3.5 mr-1.5 text-amber-400" />
-                      Book Site Visit
-                    </Button>
-                    <a
-                      href={`tel:${PHONE}`}
-                      className="call-btn h-10 rounded-xl border border-amber-500/30 bg-slate-900/70 hover:bg-slate-800 text-amber-400 font-semibold text-xs inline-flex items-center justify-center gap-1.5"
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                      <span>Call +91 94939 43946</span>
-                    </a>
-                  </div>
-                </div>
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => openPopup("Overview Enquiry", project.name)}
+                  className="px-6 py-3 rounded-full bg-[#161B26] hover:bg-[#242C3D] text-white font-medium text-xs sm:text-sm transition-colors"
+                >
+                  Request Floor Plans &amp; Cost Sheet
+                </button>
+                <a
+                  href={`tel:${PHONE}`}
+                  className="call-btn inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#8C6418] hover:text-[#161B26]"
+                >
+                  <Phone className="w-4 h-4" />
+                  <span>+91 94939 43946</span>
+                </a>
+              </div>
+            </div>
 
-                {/* Project Parameters At A Glance */}
-                <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
-                  <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-amber-400" />
-                    <span>Project Parameters At A Glance</span>
-                  </h3>
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                      <div className="text-slate-400">Location</div>
-                      <div className="text-sm font-bold text-white mt-0.5">{project.location || "Hyderabad"}</div>
-                    </div>
-                    <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                      <div className="text-slate-400">Property Type</div>
-                      <div className="text-sm font-bold text-white mt-0.5">{project.property_type || "Apartment"}</div>
-                    </div>
-                    <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                      <div className="text-slate-400">Configurations</div>
-                      <div className="text-sm font-bold text-white mt-0.5">{bhkSummary}</div>
-                    </div>
-                    <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                      <div className="text-slate-400">Possession Target</div>
-                      <div className="text-sm font-bold text-white mt-0.5">{project.possession || "On Request"}</div>
-                    </div>
-                    <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                      <div className="text-slate-400">Developer</div>
-                      <div className="text-sm font-bold text-white mt-0.5">{project.builder || "Partner Developer"}</div>
-                    </div>
-                    <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                      <div className="text-slate-400">Project Status</div>
-                      <div className="text-sm font-bold text-amber-400 mt-0.5">{project.status || "Verification Pending"}</div>
-                    </div>
-                  </div>
+            <div className="lg:col-span-6 space-y-4">
+              <div className="relative rounded-2xl overflow-hidden bg-white border border-[#E5DFD3] shadow-sm group">
+                <img
+                  src={activeVisualSrc}
+                  alt={`${project.name} showcase`}
+                  loading="lazy"
+                  className="w-full h-[340px] sm:h-[400px] object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label="Inspect project image fullscreen"
+                  className="absolute top-4 right-4 p-2.5 rounded-full bg-white/90 hover:bg-white text-[#161B26] shadow-md transition-colors"
+                >
+                  <Maximize2 className="w-4 h-4" />
+                </button>
+                <div className="p-4 bg-white border-t border-[#EDE8DD] flex items-center justify-between gap-4">
+                  <p className="text-xs text-[#4B5563]">
+                    {project.name} · {project.location || "Hyderabad"}
+                  </p>
+                  <span className="text-[11px] uppercase tracking-wider text-[#8C6418] font-semibold">
+                    {project.property_type || "Residence"}
+                  </span>
                 </div>
               </div>
+
+              {galleryImages.length > 1 && (
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                  {galleryImages.slice(0, 4).map((src, idx) => (
+                    <button
+                      type="button"
+                      key={`${src}-${idx}`}
+                      onClick={() => setActiveVisual(idx)}
+                      className={`relative rounded-xl overflow-hidden border text-left p-1 transition-all ${
+                        safeVisualIdx === idx
+                          ? "border-[#C99A3B] bg-white shadow-sm"
+                          : "border-[#E5DFD3] bg-[#F3EFE6]/60 hover:bg-white"
+                      }`}
+                    >
+                      <img
+                        src={src}
+                        alt={`${project.name} view ${idx + 1}`}
+                        loading="lazy"
+                        className="w-full h-16 object-cover rounded-lg"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </section>
 
-        {/* PROJECT OVERVIEW SECTION */}
-        <section id="overview" className="py-16 border-b border-slate-800/80 bg-[#080d1a]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7 space-y-5">
-                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
-                  Project Overview &amp; Highlights
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-                  About {project.name} in {project.location || "Hyderabad"}
-                </h2>
-                <div className="text-sm sm:text-base text-slate-300 space-y-4 leading-relaxed">
-                  <p>{project.description}</p>
-                  {project.usp && (
-                    <div className="p-4 rounded-xl bg-slate-900/80 border-l-4 border-amber-500 border border-slate-800 text-slate-200 text-sm font-medium">
-                      <span className="text-amber-400 font-bold uppercase text-xs block mb-1">Key Highlights</span>
-                      {project.usp}
-                    </div>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                    <div className="text-lg font-black text-amber-400">{bhkSummary}</div>
-                    <div className="text-xs text-slate-400 mt-1">Available / Marketed Configurations</div>
-                  </div>
-                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                    <div className="text-lg font-black text-amber-400">{project.price_range || "On Request"}</div>
-                    <div className="text-xs text-slate-400 mt-1">Indicative Pricing Overview</div>
-                  </div>
-                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                    <div className="text-lg font-black text-amber-400">{project.possession || "TBA"}</div>
-                    <div className="text-xs text-slate-400 mt-1">Possession / Handover Timeline</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5">
-                <div className="relative rounded-2xl overflow-hidden border border-slate-800 shadow-xl">
-                  <img
-                    src={galleryImages[1] || heroImg}
-                    alt={`${project.name} highlights`}
-                    loading="lazy"
-                    className="w-full h-[360px] object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
-                  <div className="absolute bottom-5 left-5 right-5 space-y-2">
-                    <span className="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-semibold uppercase">
-                      {project.builder || "Developer Highlight"}
-                    </span>
-                    <h3 className="text-lg font-bold text-white">{project.name}</h3>
-                    <p className="text-xs text-slate-300">
-                      {project.location}, {project.city} · Request floor plans, payment schedule &amp; RERA verification summary.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* BUILDER, CONNECTIVITY, LIFESTYLE & ADVISORY CARDS */}
-        <section className="py-16 border-b border-slate-800/80 bg-[#070b14]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-6">
-            <article className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-3">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
-                <Building2 className="text-amber-400 w-5 h-5" /> About the Developer
+        {/* BUILDER, CONNECTIVITY, LIVABILITY & BUYER ADVISORY CARDS */}
+        <section className="py-16 bg-white border-y border-[#E5DFD3]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 grid md:grid-cols-2 gap-6">
+            <article className="rounded-2xl border border-[#E5DFD3] bg-[#FAF8F4] p-6 space-y-3">
+              <h2 className="font-serif text-xl font-medium text-[#161B26] flex items-center gap-2.5">
+                <Building2 className="text-[#8C6418] w-5 h-5" /> About the Developer
               </h2>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#4B5563] leading-relaxed">
                 {project.builder
                   ? `${project.name} is associated with ${project.builder}. Prospective buyers should review the official Telangana RERA filing, sanctioned building permits, and developer track record before booking.`
                   : `${project.name} features residential planning across ${project.location || "Hyderabad"}. Contact our advisory team for official developer documentation and statutory approval status.`}
               </p>
             </article>
 
-            <article className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-3">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
-                <MapPin className="text-amber-400 w-5 h-5" /> Connectivity &amp; Nearby Landmarks
+            <article className="rounded-2xl border border-[#E5DFD3] bg-[#FAF8F4] p-6 space-y-3">
+              <h2 className="font-serif text-xl font-medium text-[#161B26] flex items-center gap-2.5">
+                <MapPin className="text-[#8C6418] w-5 h-5" /> Connectivity &amp; Nearby Landmarks
               </h2>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#4B5563] leading-relaxed">
                 {project.location || "Hyderabad"} offers road access to Hyderabad&apos;s employment zones, Outer Ring Road junctions, schools, hospitals, and daily retail hubs. Evaluate peak-hour commute times alongside on-site infrastructure before selecting a unit.
               </p>
             </article>
 
-            <article className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-3">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
-                <Layers className="text-amber-400 w-5 h-5" /> Configurations &amp; Livability
+            <article className="rounded-2xl border border-[#E5DFD3] bg-[#FAF8F4] p-6 space-y-3">
+              <h2 className="font-serif text-xl font-medium text-[#161B26] flex items-center gap-2.5">
+                <Layers className="text-[#8C6418] w-5 h-5" /> Configurations &amp; Livability
               </h2>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#4B5563] leading-relaxed">
                 Offers {project.configuration || `${project.property_type || "residential"} options`} suited for end-users and long-term buyers evaluating layout efficiency, ventilation, and community open spaces.
               </p>
             </article>
 
-            <article className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-3">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
-                <ShieldCheck className="text-amber-400 w-5 h-5" /> Buyer Advisory &amp; Verification
+            <article className="rounded-2xl border border-[#E5DFD3] bg-[#FAF8F4] p-6 space-y-3">
+              <h2 className="font-serif text-xl font-medium text-[#161B26] flex items-center gap-2.5">
+                <ShieldCheck className="text-[#8C6418] w-5 h-5" /> Buyer Advisory &amp; Verification
               </h2>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#4B5563] leading-relaxed">
                 Pricing, carpet vs. super built-up area, statutory approvals, and possession timelines remain subject to official developer cost sheets and{" "}
                 <a
                   href="https://rera.telangana.gov.in/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-amber-400 hover:underline inline-flex items-center gap-1"
+                  className="text-[#8C6418] hover:underline inline-flex items-center gap-1 font-medium"
                 >
                   TG RERA records <ExternalLink className="w-3 h-3" />
                 </a>.
@@ -1070,18 +1010,18 @@ const ProjectDetailDynamic = ({ slugOverride }: ProjectDetailDynamicProps = {}) 
 
         {/* AMENITIES */}
         {project.amenities && project.amenities.length > 0 && (
-          <section className="py-16 border-b border-slate-800/80 bg-[#080d1a]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center max-w-3xl mx-auto mb-10">
-                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">Community &amp; Recreation</span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">Project Amenities</h2>
-                <p className="text-sm text-slate-300 mt-2">Clubhouse, fitness, open-space, and community facilities.</p>
+          <section className="py-16 bg-[#FAF8F4]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-8">
+              <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+                <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold">Community &amp; Recreation</span>
+                <h2 className="font-serif text-3xl font-medium text-[#161B26]">Project Amenities</h2>
+                <p className="text-sm text-[#4B5563]">Clubhouse, fitness, open-space, and community facilities.</p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {project.amenities.map((a) => (
-                  <div key={a} className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                    <CheckCircle2 size={18} className="text-amber-400 shrink-0" />
-                    <span className="text-xs sm:text-sm font-semibold text-white">{a}</span>
+                  <div key={a} className="flex items-center gap-3 rounded-xl border border-[#E5DFD3] bg-white p-4">
+                    <CheckCircle2 size={18} className="text-[#8C6418] shrink-0" />
+                    <span className="text-xs sm:text-sm font-medium text-[#161B26]">{a}</span>
                   </div>
                 ))}
               </div>
@@ -1090,26 +1030,24 @@ const ProjectDetailDynamic = ({ slugOverride }: ProjectDetailDynamicProps = {}) 
         )}
 
         {/* LOCATION MAP */}
-        <section className="py-16 border-b border-slate-800/80 bg-[#070b14]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="py-16 bg-white border-y border-[#E5DFD3]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
               <div>
-                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">Corridor &amp; Map</span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 flex items-center gap-2.5">
-                  <MapPin className="text-amber-400 w-6 h-6" /> Location Overview — {project.location}, {project.city}
+                <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold">Corridor &amp; Map</span>
+                <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#161B26] mt-1 flex items-center gap-2.5">
+                  <MapPin className="text-[#8C6418] w-6 h-6" /> Location Overview — {project.location}{displayCity}
                 </h2>
               </div>
-              <div className="flex items-center gap-3">
-                <Button
-                  type="button"
-                  onClick={() => setBrochureGateOpen(true)}
-                  className="bg-slate-900 hover:bg-slate-800 text-amber-400 border border-amber-500/40 font-bold text-xs h-10 px-4 rounded-xl"
-                >
-                  <Download className="w-4 h-4 mr-1.5" /> Download Brochure
-                </Button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setBrochureGateOpen(true)}
+                className="px-5 py-2.5 rounded-full bg-[#FAF8F4] hover:bg-[#F3EFE6] text-[#161B26] border border-[#E5DFD3] font-semibold text-xs inline-flex items-center gap-1.5"
+              >
+                <Download className="w-4 h-4 text-[#8C6418]" /> Download Brochure
+              </button>
             </div>
-            <div className="rounded-2xl overflow-hidden border border-slate-800 shadow-xl">
+            <div className="rounded-2xl overflow-hidden border border-[#E5DFD3] shadow-sm bg-[#FAF8F4]">
               <iframe
                 title={`${project.name} location map`}
                 src={project.map_embed_url || `https://www.google.com/maps?q=${encodeURIComponent((project.location ?? "") + ", Hyderabad")}&output=embed`}
@@ -1124,17 +1062,17 @@ const ProjectDetailDynamic = ({ slugOverride }: ProjectDetailDynamicProps = {}) 
 
         {/* FAQs */}
         {project.faqs && project.faqs.length > 0 && (
-          <section className="py-16 border-b border-slate-800/80 bg-[#080d1a]">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-10">
-                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">Buyer Guide</span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">Frequently Asked Questions</h2>
+          <section className="py-16 bg-[#FAF8F4]">
+            <div className="max-w-4xl mx-auto px-4 sm:px-8">
+              <div className="text-center mb-10 space-y-2">
+                <span className="text-xs uppercase tracking-[0.2em] text-[#8C6418] font-semibold">Buyer Guide</span>
+                <h2 className="font-serif text-3xl font-medium text-[#161B26]">Frequently Asked Questions</h2>
               </div>
               <Accordion type="single" collapsible className="space-y-3">
                 {project.faqs.map((f, i) => (
-                  <AccordionItem key={i} value={`faq-${i}`} className="rounded-xl border border-slate-800 bg-slate-900/60 px-5">
-                    <AccordionTrigger className="text-white font-bold text-left hover:text-amber-400 py-4 text-sm sm:text-base">{f.question || f.q}</AccordionTrigger>
-                    <AccordionContent className="text-slate-300 text-xs sm:text-sm leading-relaxed pb-4">{f.answer || f.a}</AccordionContent>
+                  <AccordionItem key={i} value={`faq-${i}`} className="rounded-xl border border-[#E5DFD3] bg-white px-6">
+                    <AccordionTrigger className="text-[#161B26] font-semibold text-left hover:text-[#8C6418] py-4 text-sm sm:text-base hover:no-underline">{f.question || f.q}</AccordionTrigger>
+                    <AccordionContent className="text-[#4B5563] text-sm leading-relaxed pb-5">{f.answer || f.a}</AccordionContent>
                   </AccordionItem>
                 ))}
               </Accordion>
@@ -1142,52 +1080,50 @@ const ProjectDetailDynamic = ({ slugOverride }: ProjectDetailDynamicProps = {}) 
           </section>
         )}
 
-        {/* FINAL ADVISORY CTA SECTION */}
-        <section id="enquiry-section" className="py-16 border-b border-slate-800/80 bg-[#070b14]">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950 p-6 sm:p-10 text-center shadow-2xl space-y-6">
-              <div>
-                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">Direct Naani Projects Advisory</span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-                  Request Cost Sheet, Floor Plans &amp; Site Visit for {project.name}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto mt-2">
-                  Get verified availability, official RERA documentation, and side-by-side corridor comparisons from our Hyderabad real estate advisory desk.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <Button
-                  type="button"
-                  data-lead-gate="sitevisit"
-                  onClick={() => openPopup("Schedule Site Visit", project.name)}
-                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-6 h-11 rounded-xl text-xs sm:text-sm"
-                >
-                  Schedule Site Visit
-                </Button>
-                <Button
-                  type="button"
-                  data-lead-gate="knowmore"
-                  onClick={() => openPopup("Get Latest Offers", project.name)}
-                  className="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 font-bold px-6 h-11 rounded-xl text-xs sm:text-sm"
-                >
-                  Get Latest Price
-                </Button>
-                <a
-                  href={WA(waMsg)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-lead-gate="whatsapp"
-                  className="whatsapp-btn bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-6 h-11 inline-flex items-center justify-center gap-2 rounded-xl text-xs sm:text-sm"
-                >
-                  <MessageCircle size={18} /> WhatsApp Us
-                </a>
-                <a
-                  href={`tel:${PHONE}`}
-                  className="call-btn bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-700 font-bold px-6 h-11 inline-flex items-center justify-center gap-2 rounded-xl text-xs sm:text-sm"
-                >
-                  <Phone size={18} /> +91 94939 43946
-                </a>
-              </div>
+        {/* WARM CHARCOAL FINAL ADVISORY CTA */}
+        <section id="enquiry-section" className="py-16 bg-[#161B26] text-white">
+          <div className="max-w-4xl mx-auto px-4 sm:px-8 text-center space-y-6">
+            <div>
+              <span className="text-xs uppercase tracking-[0.2em] text-[#E5C67E] font-semibold">Direct Naani Projects Advisory</span>
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-white mt-1">
+                Request Cost Sheet, Floor Plans &amp; Site Visit for {project.name}
+              </h2>
+              <p className="text-xs sm:text-sm text-stone-300 max-w-2xl mx-auto mt-2">
+                Get verified availability, official RERA documentation, and side-by-side corridor comparisons from our Hyderabad real estate advisory desk.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                data-lead-gate="sitevisit"
+                onClick={() => openPopup("Schedule Site Visit", project.name)}
+                className="px-6 py-3 rounded-full bg-[#C99A3B] hover:bg-[#B8892C] text-[#141923] font-semibold text-xs sm:text-sm transition-colors"
+              >
+                Schedule Site Visit
+              </button>
+              <button
+                type="button"
+                data-lead-gate="knowmore"
+                onClick={() => openPopup("Get Latest Offers", project.name)}
+                className="px-6 py-3 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm transition-colors"
+              >
+                Get Latest Price
+              </button>
+              <a
+                href={WA(waMsg)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-lead-gate="whatsapp"
+                className="whatsapp-btn bg-[#1C6E4C] hover:bg-[#16593D] text-white font-medium px-6 py-3 inline-flex items-center justify-center gap-2 rounded-full text-xs sm:text-sm"
+              >
+                <MessageCircle size={18} /> WhatsApp Us
+              </a>
+              <a
+                href={`tel:${PHONE}`}
+                className="call-btn border border-white/25 text-[#E5C67E] hover:text-white font-medium px-5 py-3 inline-flex items-center justify-center gap-2 rounded-full text-xs sm:text-sm"
+              >
+                <Phone size={18} /> +91 94939 43946
+              </a>
             </div>
           </div>
         </section>
@@ -1195,30 +1131,30 @@ const ProjectDetailDynamic = ({ slugOverride }: ProjectDetailDynamicProps = {}) 
         {/* INTERNAL LINKING — Nearby / Builder / Budget */}
         {(() => {
           const sections: { title: string; items: DBProject[]; icon: React.ReactNode }[] = [
-            { title: `More Projects in ${project.location}`, items: nearby, icon: <MapPin className="text-amber-400 w-5 h-5" /> },
-            ...(project.builder ? [{ title: `More by ${project.builder}`, items: byBuilder, icon: <Building2 className="text-amber-400 w-5 h-5" /> }] : []),
-            { title: "Similar Budget Projects", items: byBudget, icon: <Star className="text-amber-400 w-5 h-5" /> },
+            { title: `More Projects in ${project.location}`, items: nearby, icon: <MapPin className="text-[#8C6418] w-5 h-5" /> },
+            ...(project.builder ? [{ title: `More by ${project.builder}`, items: byBuilder, icon: <Building2 className="text-[#8C6418] w-5 h-5" /> }] : []),
+            { title: "Similar Budget Projects", items: byBudget, icon: <Star className="text-[#8C6418] w-5 h-5" /> },
           ].filter(s => s.items.length > 0);
           if (!sections.length) return null;
           return (
-            <section className="py-16 bg-[#080d1a] space-y-12">
+            <section className="py-14 bg-white border-t border-[#E5DFD3] space-y-12">
               {sections.map((sec) => (
-                <div key={sec.title} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div key={sec.title} className="max-w-7xl mx-auto px-4 sm:px-8">
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2.5">{sec.icon} {sec.title}</h2>
-                    <Link to="/projects" className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1">
+                    <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#161B26] flex items-center gap-2.5">{sec.icon} {sec.title}</h2>
+                    <Link to="/projects" className="text-xs font-semibold text-[#8C6418] hover:text-[#161B26] flex items-center gap-1">
                       View All <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     {sec.items.slice(0, 3).map((s) => (
-                      <Link key={s.id} to={projectPath(s)} className="group rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden hover:border-amber-400/40 transition-all">
+                      <Link key={s.id} to={projectPath(s)} className="group rounded-2xl border border-[#E5DFD3] bg-[#FAF8F4] overflow-hidden hover:border-[#C99A3B] transition-all">
                         <img src={s.hero_image || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800"} alt={`${s.name} — ${s.location}`} loading="lazy" className="w-full h-44 object-cover group-hover:scale-105 transition-transform" />
                         <div className="p-4">
-                          <div className="text-xs text-amber-400 font-bold uppercase">{s.location}</div>
-                          <h3 className="font-bold text-white text-base group-hover:text-amber-400 transition-colors line-clamp-1 mt-0.5">{s.name}</h3>
-                          <p className="text-xs text-slate-400 mt-1">{s.configuration || s.property_type}</p>
-                          <p className="text-sm font-extrabold text-amber-400 mt-2">{s.price_range || "Price on Request"}</p>
+                          <div className="text-[11px] text-[#8C6418] font-semibold uppercase tracking-wider">{s.location}</div>
+                          <h3 className="font-serif font-medium text-[#161B26] text-base group-hover:text-[#8C6418] transition-colors line-clamp-1 mt-0.5">{s.name}</h3>
+                          <p className="text-xs text-[#6B7280] mt-1">{s.configuration || s.property_type}</p>
+                          <p className="text-sm font-semibold text-[#161B26] mt-2">{s.price_range || "Price on Request"}</p>
                         </div>
                       </Link>
                     ))}
@@ -1232,11 +1168,11 @@ const ProjectDetailDynamic = ({ slugOverride }: ProjectDetailDynamicProps = {}) 
 
       {/* FULLSCREEN LIGHTBOX */}
       {lightboxOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#141923]/90 backdrop-blur-md flex items-center justify-center p-4">
           <button
             type="button"
             onClick={() => setLightboxOpen(false)}
-            className="absolute top-4 right-4 p-2 rounded-full bg-slate-900 border border-slate-700 text-slate-300 hover:text-white"
+            className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white"
           >
             <X className="w-6 h-6" />
           </button>
@@ -1244,17 +1180,17 @@ const ProjectDetailDynamic = ({ slugOverride }: ProjectDetailDynamicProps = {}) 
             <img
               src={activeVisualSrc}
               alt={`${project.name} preview`}
-              className="max-h-[78vh] w-auto object-contain rounded-xl border border-slate-800 shadow-2xl"
+              className="max-h-[78vh] w-auto object-contain rounded-xl shadow-2xl"
             />
           </div>
         </div>
       )}
 
       {/* MOBILE STICKY BOTTOM CTA */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 p-2.5 px-3 grid grid-cols-3 gap-2 shadow-2xl">
-        <a href={`tel:${PHONE}`} className="call-btn flex flex-col items-center justify-center bg-slate-900 border border-slate-800 text-amber-400 py-2 rounded-xl text-xs font-bold"><Phone size={16} />Call</a>
-        <a href={WA(waMsg)} target="_blank" rel="noopener noreferrer" className="whatsapp-btn flex flex-col items-center justify-center bg-emerald-600 text-white py-2 rounded-xl text-xs font-bold"><MessageCircle size={16} />WhatsApp</a>
-        <button type="button" onClick={() => openPopup("Sticky Bar", project.name)} className="flex flex-col items-center justify-center bg-amber-500 text-slate-950 py-2 rounded-xl text-xs font-extrabold"><Calendar size={16} />Enquire</button>
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5DFD3] p-2.5 px-3 grid grid-cols-3 gap-2 shadow-2xl">
+        <a href={`tel:${PHONE}`} className="call-btn flex items-center justify-center gap-1.5 border border-[#D6CFC2] text-[#161B26] py-2.5 rounded-full text-xs font-semibold"><Phone size={14} className="text-[#8C6418]" />Call</a>
+        <a href={WA(waMsg)} target="_blank" rel="noopener noreferrer" className="whatsapp-btn flex items-center justify-center gap-1.5 bg-[#1C6E4C] text-white py-2.5 rounded-full text-xs font-semibold"><MessageCircle size={14} />WhatsApp</a>
+        <button type="button" onClick={() => openPopup("Sticky Bar", project.name)} className="flex items-center justify-center gap-1.5 bg-[#C99A3B] text-[#141923] py-2.5 rounded-full text-xs font-semibold"><Calendar size={14} />Enquire</button>
       </div>
 
       <LeadCapturePopup open={open} onOpenChange={setOpen} source={source} projectName={projectName || project.name} />

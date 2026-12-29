@@ -22,6 +22,8 @@ const Team4AriaMiyapurPage = lazy(() => import("./pages/Team4AriaMiyapurPage"));
 const RajapushpaSierraPage = lazy(() => import("./pages/RajapushpaSierraPage"));
 const CandeurEterniaPage = lazy(() => import("./pages/CandeurEterniaPage"));
 const GodrejKukatpallyPage = lazy(() => import("./pages/GodrejKukatpallyPage"));
+const GodrejRegalPavilionPage = lazy(() => import("./pages/GodrejRegalPavilionPage"));
+const GodrejEpoquePage = lazy(() => import("./pages/GodrejEpoquePage"));
 const RaghavaHaloPage = lazy(() => import("./pages/RaghavaHaloPage"));
 const ArithaDhanwinTowersPage = lazy(() => import("./pages/ArithaDhanwinTowersPage"));
 const SanviKowsalyaVasudhaPage = lazy(() => import("./pages/SanviKowsalyaVasudhaPage"));
@@ -230,6 +232,13 @@ const App = () => (
         <Route path="/projects/rajapushpa-sierra-tellapur-hyderabad" element={<RajapushpaSierraPage />} />
         <Route path="/projects/candeur-eternia-bachupally-hyderabad" element={<CandeurEterniaPage />} />
         <Route path="/projects/godrej-kukatpally-hyderabad" element={<GodrejKukatpallyPage />} />
+        <Route path="/projects/godrej-regal-pavilion-rajendra-nagar-hyderabad" element={<GodrejRegalPavilionPage />} />
+        <Route path="/projects/godrej-regal-pavilion" element={<Navigate to="/projects/godrej-regal-pavilion-rajendra-nagar-hyderabad" replace />} />
+        <Route path="/projects/godrej-regal-pavilion-hyderabad" element={<Navigate to="/projects/godrej-regal-pavilion-rajendra-nagar-hyderabad" replace />} />
+        <Route path="/projects/godrej-epoque-neopolis-kokapet" element={<GodrejEpoquePage />} />
+        <Route path="/projects/godrej-epoque" element={<Navigate to="/projects/godrej-epoque-neopolis-kokapet" replace />} />
+        <Route path="/projects/godrej-epoque-kokapet" element={<Navigate to="/projects/godrej-epoque-neopolis-kokapet" replace />} />
+        <Route path="/projects/godrej-epoque-kokapet-hyderabad" element={<Navigate to="/projects/godrej-epoque-neopolis-kokapet" replace />} />
         <Route path="/projects/raghava-halo-kondapur-hyderabad" element={<RaghavaHaloPage />} />
         <Route path="/projects/aritha-gbr-dhanwin-towers-bowrampet-hyderabad" element={<ArithaDhanwinTowersPage />} />
         <Route path="/projects/sanvis-kowsalya-vasudha-mallampet" element={<SanviKowsalyaVasudhaPage />} />
