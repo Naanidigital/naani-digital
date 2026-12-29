@@ -17,6 +17,7 @@ import { resolve } from "path";
 const gatesPath = resolve("src/config/projectGates.ts");
 const isBrigadeApproved = (existsSync(gatesPath) && /brigadeKompally:\s*true/.test(readFileSync(gatesPath, "utf8"))) || process.env.PUBLISH_BRIGADE_KOMPALLY === "true";
 const isCasagrandApproved = (existsSync(gatesPath) && /casagrandEvon:\s*true/.test(readFileSync(gatesPath, "utf8"))) || process.env.PUBLISH_CASAGRAND_EVON === "true";
+const isPrestigeApproved = (existsSync(gatesPath) && /prestigeKompally:\s*true/.test(readFileSync(gatesPath, "utf8"))) || process.env.PUBLISH_PRESTIGE_KOMPALLY === "true";
 
 const SITE = "https://www.naani.in";
 const IS_STAGING_MODE =
@@ -80,8 +81,12 @@ const STATIC_URLS = [
   ["/projects/urbanrise-on-cloud-33-bachupally", "0.90", "weekly"],
   ["/projects/urbanrise-sky-habitat-miyapur", "0.90", "weekly"],
   ["/projects/sunyuga-vantara", "0.90", "weekly"],
+  ["/projects/godrej-kukatpally-hyderabad", "0.90", "weekly"],
+  ["/projects/godrej-regal-pavilion-rajendra-nagar-hyderabad", "0.90", "weekly"],
+  ["/projects/godrej-epoque-neopolis-kokapet", "0.90", "weekly"],
   ...(isBrigadeApproved ? [["/projects/brigade-kompally", "0.90", "weekly"]] : []),
   ...(isCasagrandApproved ? [["/projects/casagrand-evon-kompally", "0.90", "weekly"]] : []),
+  ...(isPrestigeApproved ? [["/projects/prestige-kompally", "0.90", "weekly"]] : []),
   ["/about-us", "0.7", "monthly"],
   ["/contact-us", "0.7", "monthly"],
   ["/list-your-property", "0.6", "monthly"],
@@ -178,7 +183,7 @@ const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     const { data: blogArticles, error: blogErr } = await blogClient
       .from(articlesTbl)
       .select(`
-        id, slug, title, subtitle, excerpt, author_name, content_body, faqs,
+        id, slug, title, subtitle, excerpt, author_name, author_role, content_body, faqs,
         featured_image_url, featured_image_alt, seo_title, meta_description,
         canonical_url, og_image_url, focus_keyword, secondary_keywords,
         reading_time_minutes, published_at, content_updated_at, noindex,

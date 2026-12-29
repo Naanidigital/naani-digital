@@ -101,6 +101,21 @@
     <priority>0.90</priority>
   </url>
   <url>
+    <loc>https://www.naani.in/projects/godrej-kukatpally-hyderabad</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://www.naani.in/projects/godrej-regal-pavilion-rajendra-nagar-hyderabad</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://www.naani.in/projects/godrej-epoque-neopolis-kokapet</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
     <loc>https://www.naani.in/projects/brigade-kompally</loc>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
